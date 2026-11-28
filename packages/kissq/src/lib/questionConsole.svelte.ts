@@ -67,6 +67,7 @@ export class QuestionConsoleClass {
 
 			case 'clickStar':
 				this.Game.history.push(new AddStarHistoryEntry(message.attendantID));
+				this.Game.showBanner({ type: 'star', target: 'single', attendantID: message.attendantID });
 				break;
 
 			case 'clickBatsu':
