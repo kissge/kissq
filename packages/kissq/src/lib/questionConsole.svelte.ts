@@ -1,5 +1,5 @@
 import { createContext } from 'svelte';
-import { SvelteURLSearchParams } from 'svelte/reactivity';
+import { SvelteDate, SvelteURLSearchParams } from 'svelte/reactivity';
 
 import { qZero, type Media } from '$lib/question';
 import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
@@ -141,6 +141,10 @@ export class QuestionConsoleClass {
 				this.Game.gameTitle = message.title;
 				break;
 
+			case 'resetStartTime':
+				this.Game.gameStartedAt = new SvelteDate();
+				break;
+
 			case 'activateConventionAssist':
 				this.Game.isConventionAssistActive = true;
 				break;
@@ -229,6 +233,7 @@ export type IncomingMessage =
 	  }
 	| { command: 'reorderAttendants'; attendantID: AttendantID; newOrder: number }
 	| { command: 'setGameTitle'; title: string }
+	| { command: 'resetStartTime' }
 	| { command: 'activateConventionAssist' }
 	| { command: 'toggleQRCode' }
 	| { command: 'toggleWinner' }

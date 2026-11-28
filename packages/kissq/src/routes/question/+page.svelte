@@ -822,7 +822,14 @@
 
 	{#if showTimer}
 		<div class="timer-wrapper" transition:fade>
-			<div>{gameStartedAt.toLocaleTimeString('ja-JP')}</div>
+			<div>
+				<button
+					{@attach tooltip('ゲーム開始時刻をリセット')}
+					onclick={() => postMessage({ command: 'resetStartTime' })}
+				>
+					{gameStartedAt.toLocaleTimeString('ja-JP')}
+				</button>
+			</div>
 			<div class="timer-bar">
 				<div
 					class="timer-bar-inner"
