@@ -651,10 +651,6 @@
 						</select>
 					{/if}
 
-					{#if previousTrophyGetters?.includes(ai)}
-						<span transition:fade {@attach tooltip('直前のゲームで勝ち抜けています')}>🏆</span>
-					{/if}
-
 					{#if att.life !== 'removed'}
 						{#if battleMode === 'team' && teams}
 							<div class="team-name">
@@ -749,6 +745,16 @@
 										★
 									</button>
 								{/if}
+							</div>
+						{/if}
+
+						{#if previousTrophyGetters?.includes(ai)}
+							<div
+								class="previous-trophy"
+								transition:fade
+								{@attach tooltip('直前のゲームで勝ち抜けています')}
+							>
+								🏆
 							</div>
 						{/if}
 					{/if}
@@ -1184,6 +1190,13 @@
 			&.with-team {
 				top: 2.5em;
 			}
+		}
+
+		.previous-trophy {
+			position: absolute;
+			top: -0.5em;
+			right: -0.25em;
+			font-size: 1.2em;
 		}
 
 		small button {
