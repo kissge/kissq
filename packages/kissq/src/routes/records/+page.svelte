@@ -59,7 +59,7 @@
 
 	let likesRanking = $derived(countAndSort(questions.map((q) => q.likedBy ?? []).flat()));
 
-	onMount(() => {
+	onMount(async () => {
 		client = getAPIClient();
 
 		const search = new URLSearchParams(location.search);
@@ -68,6 +68,8 @@
 		hideBatsu =
 			search.get('hideBatsu') === 'true' && attendants.every((att) => att.totalScore.batsu === 0);
 		starName = search.get('starName') || undefined;
+
+		await fetchRemoteQuestions();
 
 		if (attendants.every(({ totalScore: { maru, batsu } }) => maru === 0 && batsu === 0)) {
 			showTotalRanking = false;
@@ -78,8 +80,6 @@
 		if (questions.every(({ likedBy }) => !likedBy || likedBy.length === 0)) {
 			showLikesRanking = false;
 		}
-
-		fetchRemoteQuestions();
 	});
 
 	async function fetchRemoteQuestions() {
