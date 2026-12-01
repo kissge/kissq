@@ -460,6 +460,7 @@
 		{/if}
 	</button>
 	<button
+		disabled={Game.attendants.length === 0}
 		onclick={() => {
 			Game.orderingMode = 'manual';
 			Game.orderedAttendants
@@ -612,6 +613,7 @@
 		プレイヤーリストを全削除する
 	</button>
 	<button
+		disabled={Game.attendants.length === 0}
 		onclick={() => {
 			if (
 				Game.history.length > 0 &&
@@ -639,6 +641,7 @@
 		プレイヤーの一部情報をクリアする
 	</button>
 	<button
+		disabled={Game.attendants.length === 0}
 		onclick={() => transferAttendantsDialog.open()}
 		{@attach tooltip(
 			'他サービスと連携した別のタブのkissQなどに、このタブでのプレイヤーリストをコピー・ペーストできます。',
@@ -662,6 +665,7 @@
 		歴代のゲームの戦績履歴
 	</button>
 	<button
+		disabled={Game.attendants.length === 0}
 		onclick={() => (QuestionConsole.showWinner = !QuestionConsole.showWinner)}
 		{@attach tooltip('優勝者等を表彰するいい感じの画面を表示します。', { placement: 'left' })}
 	>
