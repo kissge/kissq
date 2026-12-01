@@ -318,6 +318,9 @@
 
 	function showQuestion(index: number, syncCloud: boolean = false) {
 		currentIndex = index;
+		if (correctAnswererInput === THROUGH) {
+			questions[currentIndex].slashOffset = undefined;
+		}
 		postMessage({
 			command: 'updateQuestion',
 			...questions[currentIndex]
