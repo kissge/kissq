@@ -2,7 +2,7 @@
 	import 'toastify-js/src/toastify.css';
 
 	import { watch } from 'runed';
-	import { onMount, untrack } from 'svelte';
+	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { SvelteDate } from 'svelte/reactivity';
 	import { fade, fly } from 'svelte/transition';
@@ -214,18 +214,20 @@
 
 	let isMounted = $state(false);
 
-	const Keys = [
-		['Q', 'A'],
-		['W', 'S'],
-		['E', 'D'],
-		['R', 'F'],
-		['T', 'G'],
-		['Y', 'H'],
-		['U', 'J'],
-		['I', 'K'],
-		['O', 'L'],
-		['P', ';']
-	];
+	const Keys = [0, 0].flatMap((_, i) =>
+		[
+			['Q', 'A'],
+			['W', 'S'],
+			['E', 'D'],
+			['R', 'F'],
+			['T', 'G'],
+			['Y', 'H'],
+			['U', 'J'],
+			['I', 'K'],
+			['O', 'L'],
+			['P', ';']
+		].map((keys) => (i === 0 ? keys : keys.map((k) => '⇧' + k)))
+	);
 
 	function processWindowMessage(event: MessageEvent<OutgoingMessage>) {
 		switch (event.data.command) {
@@ -273,15 +275,13 @@
 				(event.target as HTMLElement | null)?.isContentEditable ||
 				event.ctrlKey ||
 				event.altKey ||
-				event.metaKey ||
-				event.shiftKey
+				event.metaKey
 			) {
 				return;
 			}
 
-			const button = document.querySelector(
-				`button.labeled[data-label="${event.key.toUpperCase()}"]`
-			) as HTMLElement | null;
+			const label = (event.shiftKey ? '⇧' : '') + event.key.toUpperCase();
+			const button = document.querySelector<HTMLElement>(`button.labeled[data-label="${label}"]`);
 			if (button) {
 				button.classList.add('active');
 				setTimeout(() => button.click(), 0);
@@ -1337,10 +1337,12 @@
 		&:after {
 			position: absolute;
 			top: -0.5em;
-			right: -0.5em;
+			right: -1em;
 			z-index: 1;
 			display: block;
-			width: 1em;
+			min-width: 1em;
+			padding: 0.2em 0.2em;
+			line-height: 1;
 			color: white;
 			content: attr(data-label);
 			background: rgb(89 89 228);
