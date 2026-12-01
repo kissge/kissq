@@ -179,7 +179,7 @@
 							scoreMode = 'total';
 							return;
 						case 'total':
-							scoreMode = 'stars';
+							scoreMode = Game.starName ? 'stars' : 'game';
 							return;
 						case 'stars':
 							scoreMode = 'game';
@@ -190,7 +190,7 @@
 				} else {
 					switch (scoreMode) {
 						case 'game':
-							scoreMode = 'stars';
+							scoreMode = Game.starName ? 'stars' : 'game';
 							return;
 						case 'total':
 							NotAvailable();
