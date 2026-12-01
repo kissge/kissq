@@ -14,11 +14,11 @@
 
 	let nameDialog: HTMLDialogElement;
 
-	let questions = $state<CompanionParsedQuestion[]>();
+	let questions = $state<CompanionParsedQuestion[]>([]);
 
 	let showSpinner = $state(false);
 
-	let likes = $derived(Object.fromEntries(questions?.map((q) => [q.id, q.likedBy.length]) || []));
+	let likes = $derived(Object.fromEntries(questions.map((q) => [q.id, q.likedBy.length]) || []));
 
 	async function fetchQuestions() {
 		if (!client || !sessionID) {
@@ -34,12 +34,12 @@
 		}
 
 		const data = await response.json();
-		const doScroll = questions?.at(-1)?.id === currentSlide;
+		const doScroll = questions.at(-1)?.id === currentSlide;
 		questions = data.map(parseComment);
 		if (doScroll) {
 			setTimeout(() => {
 				document
-					.querySelector(`[data-question-id="${questions!.at(-1)?.id}"]`)
+					.querySelector(`[data-question-id="${questions.at(-1)?.id}"]`)
 					?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 			}, 200);
 		}
@@ -54,10 +54,8 @@
 			nameDialog.showModal();
 		}
 
-		void fetchQuestions().catch((error) => console.error('Failed to fetch questions', error));
-		const timerID = setInterval(() => {
-			void fetchQuestions().catch((error) => console.error('Failed to fetch questions', error));
-		}, 3000);
+		void fetchQuestions();
+		const timerID = setInterval(fetchQuestions, 3000);
 		return () => clearInterval(timerID);
 	});
 </script>
@@ -75,16 +73,9 @@
 				if (target == null) {
 					showSpinner = true;
 					document
-						.querySelector(`[data-question-id="${questions!.at(-1)?.id}"]`)
+						.querySelector(`[data-question-id="${questions.at(-1)?.id}"]`)
 						?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-					fetchQuestions()
-						.then(() => {
-							showSpinner = false;
-						})
-						.catch((error) => {
-							console.error('Failed to fetch questions', error);
-							showSpinner = false;
-						});
+					fetchQuestions().then(() => (showSpinner = false));
 				} else {
 					currentSlide = Number.parseInt(target);
 				}
@@ -108,7 +99,7 @@
 			</p>
 		</div>
 
-		{#each questions ?? [] as question (question.id)}
+		{#each questions as question (question.id)}
 			{@const [, front, body] = question.comment.match(/(^(?:【.+?】)*)(.*)/s) ?? []}
 			<div class="slide" data-question-id={question.id}>
 				<div class="scrollable">
@@ -185,7 +176,7 @@
 				最初のデータが送られてくるのをお待ちください……
 			</div>
 		{/each}
-		{#if (questions?.length ?? 0) > 0}
+		{#if (questions.length ?? 0) > 0}
 			<div class="slide" style:opacity={showSpinner ? 1 : 0}>
 				<div class="spinner"></div>
 			</div>

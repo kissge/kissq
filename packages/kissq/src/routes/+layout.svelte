@@ -11,10 +11,38 @@
 
 	let { children } = $props();
 
+	const knownErrors = {
+		'Failed to fetch': '通信エラー',
+		'Uncaught TypeError: Failed to fetch': '通信エラー',
+		'ResizeObserver loop completed with undelivered notifications.': false
+	} as Record<string, string | false>;
+	function handleError(event: ErrorEvent | PromiseRejectionEvent) {
+		event.preventDefault();
+		console.error('Error event:', event);
+		const rawMessage = 'message' in event ? event.message : event.reason.message;
+
+		if (knownErrors[rawMessage] === false) {
+			// Ignore
+			return;
+		}
+
+		Toastify({
+			text: `エラーが発生しました: ${knownErrors[rawMessage] ?? rawMessage}`
+		}).showToast();
+	}
+
 	onMount(() => {
 		if (isSafari) {
 			Toastify({ text: 'SafariじゃなくてChromeかEdgeを使ってください＞＜' }).showToast();
 		}
+
+		window.addEventListener('error', handleError);
+		window.addEventListener('unhandledrejection', handleError);
+
+		return () => {
+			window.removeEventListener('error', handleError);
+			window.removeEventListener('unhandledrejection', handleError);
+		};
 	});
 </script>
 
