@@ -37,6 +37,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 					shown_at: string | null;
 					correct_answerer: string | null;
 					slash_offset: number | null;
+					stars: number;
 					user_name: string | null;
 				}>();
 
@@ -50,6 +51,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 					shownAt: string | null;
 					correctAnswerer: string | null;
 					slashOffset: number | undefined;
+					stars: number;
 					likedBy: string[];
 				}[]
 			>(
@@ -64,6 +66,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 						shown_at,
 						correct_answerer,
 						slash_offset,
+						stars,
 						user_name
 					}
 				) => {
@@ -81,6 +84,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 							shownAt: shown_at,
 							correctAnswerer: correct_answerer,
 							slashOffset: slash_offset ?? undefined,
+							stars,
 							likedBy: user_name != null ? [user_name] : []
 						});
 					}
@@ -162,19 +166,20 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 				sessionID: z.string(),
 				questionID: z.number(),
 				correctAnswerer: z.string().nullable(),
-				slashOffset: z.number().nullable()
+				slashOffset: z.number().nullable(),
+				stars: z.number()
 			})
 		),
 		async (c) => {
 			try {
-				const { sessionID, questionID, correctAnswerer, slashOffset } = c.req.valid('json');
+				const { sessionID, questionID, correctAnswerer, slashOffset, stars } = c.req.valid('json');
 				await c.env.Database.prepare(
 					`UPDATE questions
 					 SET shown = TRUE, shown_at = CURRENT_TIMESTAMP,
-					     correct_answerer = ?, slash_offset = ?
+					     correct_answerer = ?, slash_offset = ?, stars = ?
 					 WHERE id = ? AND session_id = ?`
 				)
-					.bind(correctAnswerer, slashOffset, questionID, sessionID)
+					.bind(correctAnswerer, slashOffset, stars, questionID, sessionID)
 					.run();
 
 				return c.json({ success: true });

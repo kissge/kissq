@@ -61,6 +61,7 @@
 	let companionSessionID = $state('');
 	let client = $state<APIClient>();
 	let correctAnswererInput = $state<AttendantID | THROUGH | null>(null);
+	let starInput = $state<boolean>(false);
 
 	let conventionAssist: ReturnType<typeof ConventionAssist>;
 	let showConventionAssist = $state(false);
@@ -339,7 +340,8 @@
 								? currentState?.attendants[correctAnswererInput]?.name ||
 									`プレイヤー${correctAnswererInput + 1}`
 								: correctAnswererInput,
-						slashOffset: questions[currentIndex].slashOffset ?? null
+						slashOffset: questions[currentIndex].slashOffset ?? null,
+						stars: starInput ? 1 : 0
 					}
 				});
 				await fetchRemoteQuestions();
@@ -404,6 +406,8 @@
 					: curr.type === 'through'
 						? THROUGH
 						: correctAnswererInput;
+
+			starInput = !curr ? false : curr.type === 'add-star';
 		}
 	);
 
@@ -950,6 +954,13 @@
 										</option>
 									{/each}
 								</select>
+
+								{#if starName}
+									<label>
+										<input type="checkbox" bind:checked={starInput} /> ★
+									</label>
+								{/if}
+
 								<button
 									class:shown
 									{@attach tooltip('ローカル & クラウド')}
@@ -1319,6 +1330,11 @@
 			color: white;
 			background-color: #966;
 			border-radius: 0.5em;
+		}
+
+		label {
+			display: flex;
+			align-items: center;
 		}
 	}
 

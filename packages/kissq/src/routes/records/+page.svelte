@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 
 	import { getAPIClient, type APIClient } from '$lib/api';
-	import { parseComment, type RawQuestion } from '$lib/question';
+	import { parseComment, type APIQuestion } from '$lib/question';
 	import { AttendantID, BrandedArray, THROUGH } from '$lib/types';
 	import { collapseArray, countAndSort, getRankingOf, splitQuestion } from '$lib/utils';
 
@@ -23,7 +23,7 @@
 	let showStarRanking = $state(true);
 	let showLikesRanking = $state(true);
 
-	let rawQuestions = $state<RawQuestion[]>([]);
+	let rawQuestions = $state<APIQuestion[]>([]);
 	let questions = $derived(
 		[
 			...rawQuestions.filter(({ shown }) => shown),
@@ -157,7 +157,10 @@
 						{#if q.correctAnswerer === THROUGH}
 							<p class="through">スルー</p>
 						{:else if q.correctAnswerer}
-							<p class="correct">⭕️ {q.correctAnswerer}</p>
+							<p class="correct">
+								⭕️ {q.correctAnswerer}
+								{'⭐️'.repeat(q.stars)}
+							</p>
 						{/if}
 					</td>
 				</tr>

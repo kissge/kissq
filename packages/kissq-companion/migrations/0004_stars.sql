@@ -1,0 +1,3 @@
+-- Migration number: 0004 	 2026-12-01T09:29:07.090Z
+
+ALTER TABLE questions ADD COLUMN stars INTEGER NOT NULL DEFAULT 0;

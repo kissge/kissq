@@ -20,6 +20,7 @@ export interface BaseQuestion {
 export interface RawQuestion extends BaseQuestion {
 	shown?: 0 | 1;
 	correctAnswerer?: string | null;
+	stars?: number;
 	likedBy?: string[];
 }
 
@@ -55,7 +56,7 @@ export type Media =
 			type: 'youtube';
 			videoID: string;
 	  };
-type APIQuestion = InferResponseType<
+export type APIQuestion = InferResponseType<
 	APIClient['api']['questions'][':session_id']['$get'],
 	200
 >[number];

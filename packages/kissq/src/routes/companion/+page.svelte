@@ -122,6 +122,7 @@
 					{#if question.correctAnswerer}
 						<p class="answerer">
 							{question.correctAnswerer === THROUGH ? 'スルー' : `⭕️ ${question.correctAnswerer}`}
+							{'⭐️'.repeat(question.stars)}
 						</p>
 					{/if}
 					{#if front}
