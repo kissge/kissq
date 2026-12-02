@@ -158,8 +158,7 @@
 							<p class="through">スルー</p>
 						{:else if q.correctAnswerer}
 							<p class="correct">
-								⭕️ {q.correctAnswerer}
-								{'⭐️'.repeat(q.stars)}
+								⭕️ {q.correctAnswerer}{' '}{'⭐️'.repeat(q.stars)}
 							</p>
 						{/if}
 					</td>
