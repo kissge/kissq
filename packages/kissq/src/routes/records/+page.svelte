@@ -131,7 +131,7 @@
 	<p class="rule"></p>
 </header>
 
-<main>
+<main contenteditable>
 	<table>
 		<tbody>
 			{#each questions as q, i (i)}
