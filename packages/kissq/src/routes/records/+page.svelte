@@ -33,7 +33,7 @@
 	let usedQuestionCount = $derived(rawQuestions.filter(({ shown }) => shown).length);
 
 	let totalRanks = $derived(
-		getRankingOf(attendants, (att) => [att.totalScore.maru, att.totalScore.batsu])
+		getRankingOf(attendants, (att) => [att.totalScore.maru, -att.totalScore.batsu])
 	);
 	let totalRanking = $derived(
 		attendants
