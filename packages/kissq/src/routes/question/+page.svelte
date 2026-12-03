@@ -1042,6 +1042,23 @@
 	>
 		記録集
 	</button>
+	<button
+		disabled={!gameSerialized?.companionSessionID || !client}
+		onclick={async () => {
+			if (
+				gameSerialized?.companionSessionID &&
+				client &&
+				window.confirm('問題の表示状況・いいねをリセットします。よろしいですか？')
+			) {
+				await client.api.question.reset.$post({
+					json: { sessionID: gameSerialized.companionSessionID }
+				});
+				void fetchRemoteQuestions();
+			}
+		}}
+	>
+		コンパニオンリセット
+	</button>
 
 	<div class="spacer"></div>
 

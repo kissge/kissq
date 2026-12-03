@@ -188,6 +188,33 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 			}
 		}
 	)
+	.post(
+		'/api/question/reset',
+		zValidator('json', z.object({ sessionID: z.string() })),
+		async (c) => {
+			try {
+				const { sessionID } = c.req.valid('json');
+				await c.env.Database.prepare(
+					`UPDATE questions
+					 SET shown = FALSE, shown_at = NULL, correct_answerer = NULL,
+					     slash_offset = NULL, stars = 0
+					 WHERE session_id = ?`
+				)
+					.bind(sessionID)
+					.run();
+				await c.env.Database.prepare(
+					`DELETE FROM likes
+					 WHERE session_id = ?`
+				)
+					.bind(sessionID)
+					.run();
+
+				return c.json({ success: true });
+			} catch (error) {
+				throw new HTTPException(400, { message: parseError(error) });
+			}
+		}
+	)
 	.get(
 		'/api/likes/:session_id',
 		zValidator('param', z.object({ session_id: z.string() })),
