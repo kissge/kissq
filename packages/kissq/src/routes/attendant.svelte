@@ -50,9 +50,22 @@
 	let Layout = getLayoutContext();
 	let QuestionConsole = getQuestionConsoleContext();
 
+	class Name {
+		get name() {
+			return nameFocused
+				? Game.attendants[ai].name
+				: han2zen(Game.attendants[ai].name.replace(/^[\s\r\n]+|[\s\r\n]+$/g, ''));
+		}
+		set name(value: string) {
+			Game.attendants[ai].name = value;
+		}
+	}
+
 	let isUnlocked = $state(false);
 
 	let att = $derived(Game.currentState.attendants[ai]);
+	let nameFocused = $state(false);
+	let nameObject = $state(new Name());
 
 	let showRate = $derived(
 		Game.history.length === 0 &&
@@ -151,8 +164,9 @@
 	</button>
 {/if}
 <div
-	bind:textContent={Game.attendants[ai].name}
+	bind:textContent={nameObject.name}
 	onfocus={(event) => {
+		nameFocused = true;
 		if (!Game.attendants[ai].name) {
 			const selection = window.getSelection();
 			const range = document.createRange();
@@ -163,13 +177,7 @@
 			(event.target as HTMLElement).focus();
 		}
 	}}
-	onblur={() => {
-		const tmp = han2zen(Game.attendants[ai].name.replace(/^[\s\r\n]+|[\s\r\n]+$/g, ''));
-		if (tmp !== Game.attendants[ai].name || !tmp) {
-			Game.attendants[ai].name = ' ';
-			setTimeout(() => (Game.attendants[ai].name = tmp), 1);
-		}
-	}}
+	onblur={() => (nameFocused = false)}
 	onpaste={(e) =>
 		Game.handlePasteEvent(e, ord).forEach((attendant) =>
 			QuestionConsole.postMessage({ command: 'attendantAdded', attendant })
