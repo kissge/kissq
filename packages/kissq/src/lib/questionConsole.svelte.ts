@@ -1,5 +1,5 @@
 import { createContext } from 'svelte';
-import { SvelteDate, SvelteURLSearchParams } from 'svelte/reactivity';
+import { SvelteDate } from 'svelte/reactivity';
 
 import { qZero, type Media } from '$lib/question';
 import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
@@ -10,6 +10,7 @@ import { Rule, type RulePOJO } from './rule';
 import { BrandedArray, TeamID, type AttendantID } from './types';
 
 import type { Attendant } from './attendant';
+import type { GameClassSerialized } from './game';
 import type { WasedashikiMode } from './serial';
 import type { GameState } from './state';
 
@@ -26,11 +27,8 @@ export class QuestionConsoleClass {
 	currentQuestion = $state(qZero);
 
 	openSubWindow(openInNewTab: boolean) {
-		// Why not using location.search? I forgot
-		const search = '?' + new SvelteURLSearchParams(location.search).toString();
 		this.subWindow =
-			window.open('./question' + search, 'questionWindow', openInNewTab ? undefined : 'popup') ??
-			undefined;
+			window.open('./question', 'questionWindow', openInNewTab ? undefined : 'popup') ?? undefined;
 	}
 
 	processWindowMessage(event: MessageEvent) {
@@ -188,7 +186,8 @@ export class QuestionConsoleClass {
 						effect3Name: this.Game.effect3Name,
 						starName: this.Game.starName,
 						teams: this.Game.teams,
-						gameStartedAt: this.Game.gameStartedAt.getTime()
+						gameStartedAt: this.Game.gameStartedAt.getTime(),
+						gameSerialized: this.Game.toJSON()
 					} satisfies OutgoingMessage)
 				)
 			);
@@ -259,6 +258,7 @@ export type OutgoingMessage =
 			starName: string | undefined;
 			teams: BrandedArray<string, TeamID>;
 			gameStartedAt: number;
+			gameSerialized: GameClassSerialized;
 	  }
 	| {
 			command: 'attendantAdded';

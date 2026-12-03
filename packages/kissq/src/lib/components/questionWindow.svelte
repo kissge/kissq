@@ -6,6 +6,7 @@
 	import { base } from '$app/paths';
 	import { getAPIClient, type APIClient } from '$lib/api';
 	import seLike from '$lib/assets/like.ogg';
+	import { getGameContext } from '$lib/gameContext';
 	import { getQuestionConsoleContext } from '$lib/questionConsole.svelte';
 	import { playSound } from '$lib/sound';
 	import { tooltip } from '$lib/tooltip.svelte';
@@ -13,17 +14,18 @@
 
 	let { blur }: { blur: boolean } = $props();
 
+	let Game = getGameContext();
 	let QuestionConsole = getQuestionConsoleContext();
 
-	const sessionID =
-		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null;
-	const companionURL =
+	let companionURL = $derived(
 		typeof location === 'undefined'
 			? null
-			: location.origin + base + '/companion?session=' + sessionID;
-	const qrCodeURL =
+			: location.origin + base + '/companion?session=' + Game.companionSessionID
+	);
+	let qrCodeURL = $derived(
 		'https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=' +
-		encodeURIComponent(companionURL ?? '');
+			encodeURIComponent(companionURL ?? '')
+	);
 	let client: APIClient | undefined;
 	let totalLikes = $state(-1);
 	let currentLikes = $state(0);
@@ -50,16 +52,18 @@
 		});
 	});
 
-	onMount(() => {
-		if (sessionID) {
+	$effect(() => {
+		if (Game.companionSessionID && !client) {
 			client = getAPIClient();
 		}
+	});
 
+	onMount(() => {
 		const timerID = setInterval(async () => {
-			if (client && sessionID && QuestionConsole.showQuestionWindow) {
+			if (client && Game.companionSessionID && QuestionConsole.showQuestionWindow) {
 				try {
 					const response = await client.api.likes[':session_id'].$get({
-						param: { session_id: sessionID }
+						param: { session_id: Game.companionSessionID }
 					});
 					if (!response.ok) {
 						throw new Error(`Failed to fetch likes: ${response.status}`);

@@ -55,6 +55,9 @@ export abstract class GameClassBase {
 	abstract addAttendant(options: { name?: string; teamID?: number }): void;
 	abstract clickBatsu(attendantID: AttendantID, playSounds_?: boolean): Promise<void>;
 
+	companionSessionID: string | null =
+		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null;
+
 	get _windowTitle() {
 		return `kissQ -
 		${this.gameTitle ? this.gameTitle + ' - ' : ''}
@@ -269,6 +272,7 @@ export class GameClassSerialized {
 	bulkAdjustmentScore: number | null = null;
 	// bulkAdjustmentTarget (ephemeral)
 	gameStartedAt: string = ''; // <------------ !!!!!
+	companionSessionID: string | null = null;
 
 	serializedAt: Date = new Date();
 }

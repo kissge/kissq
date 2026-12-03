@@ -60,7 +60,9 @@
 		Game.loadFromSerialized(data!.Game, target);
 		Wasedashiki.buttonMapping = data!.buttonMapping;
 
-		Toastify({ text: '記録から復元しました。' }).showToast();
+		Toastify({
+			text: '記録から復元しました。' + (Game.companionSessionID ? '（コンパニオンモード）' : '')
+		}).showToast();
 
 		removeRecovery();
 		show = false;

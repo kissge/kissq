@@ -22,6 +22,7 @@
 	import ConventionAssist from './conventionAssist.svelte';
 
 	import type { Attendant } from '$lib/attendant';
+	import type { GameClassSerialized } from '$lib/game';
 	import type { HistoryEntry } from '$lib/historyEntry';
 	import type { IncomingMessage, OutgoingMessage } from '$lib/questionConsole.svelte';
 	import type { WasedashikiMode } from '$lib/serial';
@@ -57,8 +58,8 @@
 	let teams = $state<BrandedArray<string, TeamID>>();
 	let order = $state<'added' | 'same' | 'reverse'>('added');
 	let gameStartedAt = $state(new SvelteDate());
+	let gameSerialized = $state<GameClassSerialized>();
 
-	let companionSessionID = $state('');
 	let client = $state<APIClient>();
 	let correctAnswererInput = $state<AttendantID | THROUGH | null>(null);
 	let starInput = $state<boolean>(false);
@@ -251,7 +252,7 @@
 				starName = event.data.starName;
 				teams = event.data.teams;
 				gameStartedAt = new SvelteDate(event.data.gameStartedAt);
-
+				gameSerialized = event.data.gameSerialized;
 				if (battleMode === 'team') {
 					order = 'added';
 				}
@@ -329,11 +330,11 @@
 
 		rawQuestions[index].shown = 1;
 
-		if (syncCloud && client && companionSessionID && index > 0) {
+		if (syncCloud && client && gameSerialized?.companionSessionID && index > 0) {
 			(async () => {
 				await client.api.question.show.$post({
 					json: {
-						sessionID: companionSessionID,
+						sessionID: gameSerialized.companionSessionID!,
 						questionID: index,
 						correctAnswerer:
 							typeof correctAnswererInput === 'number'
@@ -357,9 +358,9 @@
 	}
 
 	async function fetchRemoteQuestions() {
-		if (client && companionSessionID) {
+		if (client && gameSerialized?.companionSessionID) {
 			const response = await client.api.questions[':session_id'].$get({
-				param: { session_id: companionSessionID },
+				param: { session_id: gameSerialized.companionSessionID },
 				query: { shown: 'all', orderBy: 'id' }
 			});
 			if (!response.ok) {
@@ -392,6 +393,15 @@
 		}
 	});
 
+	$effect(() => {
+		if (!client && gameSerialized?.companionSessionID) {
+			client = getAPIClient();
+			fetchRemoteQuestions().then(() =>
+				Toastify({ text: '問題をクラウドから同期しました' }).showToast()
+			);
+		}
+	});
+
 	watch(
 		() => historyDisplay.at(-1),
 		(curr, prev) => {
@@ -414,17 +424,9 @@
 	onMount(() => {
 		import('kisscsvimport');
 
-		companionSessionID = new URLSearchParams(location.search).get('session') ?? '';
-		if (companionSessionID) {
-			client = getAPIClient();
-			fetchRemoteQuestions().then(() =>
-				Toastify({ text: '問題をクラウドから同期しました' }).showToast()
-			);
-		} else {
-			const stored = window.localStorage.getItem('questions');
-			if (stored) {
-				rawQuestions = JSON.parse(stored);
-			}
+		const stored = window.localStorage.getItem('questions');
+		if (stored) {
+			rawQuestions = JSON.parse(stored);
 		}
 
 		fontSize = Number(window.localStorage.getItem('kissQ.consoleFontSize') ?? fontSize);
@@ -492,12 +494,12 @@
 		currentIndex = 0;
 		window.localStorage.setItem('questions', JSON.stringify(rawQuestions));
 
-		if (companionSessionID && client) {
+		if (gameSerialized?.companionSessionID && client) {
 			console.log(
 				await (
 					await client.api.questions.$put({
 						json: {
-							sessionID: companionSessionID,
+							sessionID: gameSerialized.companionSessionID,
 							questions
 						}
 					})
@@ -801,7 +803,7 @@
 			).length ?? 0}人）
 			<button
 				onclick={() => {
-					if (companionSessionID) {
+					if (gameSerialized?.companionSessionID) {
 						showTimer = !showTimer;
 					} else {
 						Toastify({ text: 'コンパニオンモードが無効です' }).showToast();
@@ -875,10 +877,10 @@
 					<td
 						rowspan={1 +
 							(comment || media || (likedBy?.length ?? 0) > 0 ? 1 : 0) +
-							(companionSessionID && index > 0 ? 1 : 0)}
+							(gameSerialized?.companionSessionID && index > 0 ? 1 : 0)}
 					>
 						<button
-							{@attach !!companionSessionID && tooltip('ローカルのみ')}
+							{@attach !!gameSerialized?.companionSessionID && tooltip('ローカルのみ')}
 							onclick={() => showQuestion(index)}
 						>
 							{index}.
@@ -939,7 +941,7 @@
 					</tr>
 				{/if}
 
-				{#if companionSessionID && index > 0}
+				{#if gameSerialized?.companionSessionID && index > 0}
 					<tr class="companion">
 						<td colspan="2">
 							<div>
@@ -987,7 +989,7 @@
 		class="labeled"
 		data-label="N"
 		disabled={currentIndex === 0}
-		{@attach !!companionSessionID && tooltip('ローカルのみ')}
+		{@attach !!gameSerialized?.companionSessionID && tooltip('ローカルのみ')}
 		onclick={() => showQuestion(currentIndex - 1)}
 	>
 		← 前問
@@ -996,7 +998,7 @@
 		class="labeled"
 		data-label="M"
 		disabled={currentIndex === questions.length - 1}
-		{@attach !!companionSessionID && tooltip('ローカルのみ')}
+		{@attach !!gameSerialized?.companionSessionID && tooltip('ローカルのみ')}
 		onclick={() => showQuestion(currentIndex + 1)}
 	>
 		次問 →
@@ -1014,16 +1016,20 @@
 	>
 		大会アシスト{#if showConventionAssist}を非表示に{/if}
 	</button>
-	<button disabled={!companionSessionID} onclick={() => postMessage({ command: 'toggleQRCode' })}>
+	<button
+		disabled={!gameSerialized?.companionSessionID}
+		onclick={() => postMessage({ command: 'toggleQRCode' })}
+	>
 		QR表示
 	</button>
-	<button disabled={!companionSessionID} onclick={(e) => fetchRemoteQuestions()}>
+	<button disabled={!gameSerialized?.companionSessionID} onclick={(e) => fetchRemoteQuestions()}>
 		クラウドから同期
 	</button>
 	<button
-		disabled={!companionSessionID}
+		disabled={!gameSerialized?.companionSessionID}
 		onclick={() => {
 			const search = new URLSearchParams(location.search);
+			search.set('session', gameSerialized?.companionSessionID ?? '');
 			search.set('attendants', JSON.stringify(latestAttendants));
 			search.set('hideBatsu', String(rules[0].batsu === 0));
 			if (starName) {
