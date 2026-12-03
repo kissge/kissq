@@ -312,6 +312,11 @@
 		style:grid-template-rows={`repeat(${Math.ceil(Game.orderedAttendants.length / Layout.columnCount)}, ${Game.activeRules.length > 1 ? 'auto' : ''} 1fr auto auto)`}
 		style:height={`calc(100dvh - ${Layout.headerClientHeight}px - ${Layout.footerClientHeight}px - 23px${QuestionConsole.showQuestionWindow ? ' - 6.25em - 0.7rem' : ''})`}
 		bind:this={Layout.container}
+		onclickcapture={(event) => {
+			if (event.target === Layout.container) {
+				document.querySelectorAll('[contenteditable]').forEach((el) => (el as HTMLElement).blur());
+			}
+		}}
 	>
 		{#each Game.orderedAttendants as ai, ord (ai)}
 			<div
