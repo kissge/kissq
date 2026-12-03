@@ -119,6 +119,22 @@
 		link.click();
 		document.body.removeChild(link);
 	}
+
+	function linkifyOnPaste(event: ClipboardEvent) {
+		const url = event.clipboardData?.getData('text/plain').trim();
+		if (!url || !/^https?:\/\/\S+$/.test(url)) return;
+
+		const selection = window.getSelection();
+		if (!selection || selection.isCollapsed) return;
+
+		const target = event.currentTarget as HTMLElement;
+		const range = selection.getRangeAt(0);
+		if (!target.contains(range.commonAncestorContainer)) return;
+
+		event.preventDefault();
+		// execCommand is deprecated but keeps the edit on the native undo stack
+		document.execCommand('createLink', false, url);
+	}
 </script>
 
 <svelte:head>
@@ -126,8 +142,8 @@
 </svelte:head>
 
 <header>
-	<h1 contenteditable bind:textContent={title}></h1>
-	<h2 contenteditable bind:textContent={subtitle}></h2>
+	<h1 contenteditable bind:textContent={title} onpaste={linkifyOnPaste}></h1>
+	<h2 contenteditable bind:textContent={subtitle} onpaste={linkifyOnPaste}></h2>
 	<p class="rule"></p>
 </header>
 
@@ -342,6 +358,11 @@
 		font-weight: normal;
 		color: #667481;
 		letter-spacing: 0.12em;
+	}
+
+	header h1 :global(a) {
+		color: inherit;
+		text-decoration: none;
 	}
 
 	.rule {
