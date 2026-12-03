@@ -141,6 +141,7 @@
 	li > div {
 		display: flex;
 		gap: 0.25em;
+		align-items: flex-start;
 
 		span {
 			flex: 1;
