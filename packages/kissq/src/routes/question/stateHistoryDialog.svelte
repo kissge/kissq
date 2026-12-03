@@ -21,17 +21,22 @@
 	let dialog: HTMLDialogElement;
 	export async function open(): Promise<void> {
 		isUnlocked = await isUnlocked_();
-		savedStates = JSON.parse(localStorage.getItem('kissQ.stateHistory') || '[]');
+		savedStates = (JSON.parse(localStorage.getItem('kissQ.stateHistory') || '[]') as string[])
+			.map((str) => ({
+				str,
+				parsed: JSON.parse(str) as RecoveryData
+			}))
+			.sort((a, b) => b.parsed.Game.gameStartedAt.localeCompare(a.parsed.Game.gameStartedAt));
 
 		dialog.showModal();
 		dialog.scrollTop = 0;
 	}
 
 	let isUnlocked = $state(false);
-	let savedStates = $state<string[]>([]);
+	let savedStates = $state<{ str: string; parsed: RecoveryData }[]>([]);
 
 	function save(): void {
-		localStorage.setItem('kissQ.stateHistory', JSON.stringify(savedStates));
+		localStorage.setItem('kissQ.stateHistory', JSON.stringify(savedStates.map(({ str }) => str)));
 	}
 </script>
 
@@ -39,15 +44,14 @@
 	<h1>ステートの保存・復元</h1>
 
 	<ul>
-		{#each savedStates as stateJSONString, index (stateJSONString)}
-			{@const state = JSON.parse(stateJSONString) as RecoveryData}
+		{#each savedStates as { str, parsed }, index (str)}
 			<li animate:flip={{ duration: 500 }}>
 				<div>
 					<span>
-						<strong>{state.Game.gameTitle || '無題のゲーム'}</strong>
-						{new Date(state.Game.gameStartedAt).toLocaleString()}
+						<strong>{parsed.Game.gameTitle || '無題のゲーム'}</strong>
+						{new Date(parsed.Game.gameStartedAt).toLocaleString()}
 						（{new Intl.RelativeTimeFormat('ja', { style: 'long' }).format(
-							minutesAgo(state.Game.gameStartedAt),
+							minutesAgo(parsed.Game.gameStartedAt),
 							'minute'
 						)}）
 					</span>
@@ -56,12 +60,12 @@
 						onclick={() => {
 							window.opener.postMessage({
 								command: 'restoreState',
-								state
+								state: $state.snapshot(parsed) as RecoveryData
 							} satisfies IncomingMessage);
 							Toastify({
 								text:
 									'ステートを復元しました。' +
-									(state.Game.companionSessionID ? '（コンパニオンモード）' : '')
+									(parsed.Game.companionSessionID ? '（コンパニオンモード）' : '')
 							}).showToast();
 							dialog.close();
 						}}
@@ -105,9 +109,15 @@
 					}
 				}
 
-				savedStates.unshift(
-					JSON.stringify({ Game: gameSerialized, buttonMapping } satisfies RecoveryData)
-				);
+				const parsed = { Game: gameSerialized, buttonMapping } satisfies RecoveryData;
+				const str = JSON.stringify(parsed);
+
+				if (savedStates.some((s) => s.str === str)) {
+					Toastify({ text: '完全に同一のステートは保存できません' }).showToast();
+					return;
+				}
+
+				savedStates.unshift({ str, parsed });
 				save();
 			}}
 		>
@@ -117,8 +127,15 @@
 </dialog>
 
 <style>
-	dialog {
+	dialog[open] {
+		display: grid;
+		grid-template-rows: auto 1fr auto;
 		user-select: none;
+	}
+
+	ul {
+		padding-right: 1em;
+		overflow-y: auto;
 	}
 
 	li > div {
