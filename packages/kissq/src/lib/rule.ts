@@ -317,7 +317,7 @@ export class Rule {
 					arr.push(`${this.lose}点で失格`);
 				}
 				if (this.maru === 'rank') {
-					arr.push('1問正解で（現在の順位）点獲得');
+					arr.push('1問正解で（現在の順位）点獲得（例：5位のプレイヤーが正解すると5点獲得）');
 				} else {
 					arr.push(`1問正解で${this.maru}点獲得`);
 				}
@@ -345,7 +345,9 @@ export class Rule {
 				}
 
 				if (this.maru === 'rank') {
-					arr.push('※ 1問正解で正解数 +（現在の順位）');
+					arr.push(
+						'※ 1問正解で正解数 +（現在の順位）（例：5位のプレイヤーが正解すると正解数が5増える）'
+					);
 				} else if (this.maru !== 1) {
 					arr.push(`※ 1問正解で正解数 +${this.maru}`);
 				}
@@ -369,7 +371,9 @@ export class Rule {
 				}
 
 				if (this.maru === 'rank') {
-					arr.push('※ 1問正解で正答ポイント +（現在の順位）');
+					arr.push(
+						'※ 1問正解で正答ポイント +（現在の順位）（例：5位のプレイヤーが正解すると正答ポイントが5増える）'
+					);
 				} else if (this.maru !== 1) {
 					arr.push(`※ 1問正解で正答ポイント +${this.maru}`);
 				}
@@ -388,7 +392,9 @@ export class Rule {
 				arr.push(`はじめ、ポイントを${this.lose}点持った状態でスタート`);
 
 				if (this.maru === 'rank') {
-					arr.push('1問正解で自分以外全員のポイントが（現在の自分の順位）点減る');
+					arr.push(
+						'1問正解で自分以外全員のポイントが（現在の自分の順位）点減る（例：5位のプレイヤーが正解すると、他のプレイヤーのポイントが5点減る）'
+					);
 				} else {
 					arr.push(`1問正解で自分以外全員のポイントが${this.maru}点減る`);
 				}
