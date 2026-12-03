@@ -8,6 +8,7 @@
 	import { rebuildHistoryEntry } from '$lib/historyEntry';
 	import { loadRecovery, removeRecovery, type RecoveryData } from '$lib/restore';
 	import { Rule } from '$lib/rule';
+	import { minutesAgo } from '$lib/utils';
 	import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
 
 	const Game = getGameContext();
@@ -19,17 +20,8 @@
 
 	let target = $state<'attendants' | 'rules' | 'scores'>('scores');
 
-	/** 何分前に保存されたか */
-	let savedAgo = $derived.by(() => {
-		if (!data) {
-			return 0;
-		}
-
-		const savedAt = new Date(data.Game.serializedAt).getTime();
-		const now = Date.now();
-
-		return Math.round((savedAt - now) / 60_000);
-	});
+	/** 何分前に保存されたか（負の数） */
+	let savedAgo = $derived(minutesAgo(data?.Game.serializedAt));
 
 	$effect(() => {
 		// 何か操作をした時点で非表示にする

@@ -55,6 +55,7 @@
 
 	$effect(() => {
 		if (Game.companionSessionID && !client) {
+			Toastify({ text: 'コンパニオンモードに接続しました。' }).showToast();
 			client = getAPIClient();
 		}
 	});

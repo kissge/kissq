@@ -49,14 +49,12 @@ export abstract class GameClassBase {
 	abstract bulkAdjust(): void;
 	abstract addBulkAdjustmentTarget(attendantID: AttendantID): void;
 	abstract gameStartedAt: SvelteDate;
+	abstract companionSessionID: string | null;
 
 	abstract Logger?: LoggerClass;
 
 	abstract addAttendant(options: { name?: string; teamID?: number }): void;
 	abstract clickBatsu(attendantID: AttendantID, playSounds_?: boolean): Promise<void>;
-
-	companionSessionID: string | null =
-		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null;
 
 	get _windowTitle() {
 		return `kissQ -

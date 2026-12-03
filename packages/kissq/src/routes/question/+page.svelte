@@ -16,10 +16,11 @@
 	import { Rule } from '$lib/rule';
 	import { getTimeElapsedString } from '$lib/time';
 	import { tooltip } from '$lib/tooltip.svelte';
-	import { THROUGH, AttendantID, BrandedArray, type TeamID } from '$lib/types';
+	import { THROUGH, AttendantID, BrandedArray, type TeamID, ButtonID } from '$lib/types';
 	import { collapseArray, getGroupSymbol, splitQuestion } from '$lib/utils';
 
 	import ConventionAssist from './conventionAssist.svelte';
+	import StateHistoryDialog from './stateHistoryDialog.svelte';
 
 	import type { Attendant } from '$lib/attendant';
 	import type { GameClassSerialized } from '$lib/game';
@@ -50,7 +51,7 @@
 		({ currentRank: 1 | 2 | 'late'; totalRank: number; delay: number } | null)[]
 	>([]);
 	/** attendant ID -> button ID */
-	let buttonMapping = $state<Record<AttendantID, number>>({});
+	let buttonMapping = $state<Record<AttendantID, ButtonID>>({});
 	let wasedashikiMode = $state<WasedashikiMode>();
 	let effect2Name = $state<string>();
 	let effect3Name = $state<string>();
@@ -202,6 +203,7 @@
 
 	let ruleEditDialog: ReturnType<typeof RuleEditDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
+	let stateHistoryDialog: ReturnType<typeof StateHistoryDialog>;
 
 	let attendantElements: HTMLElement[] = $state([]);
 	let isDragging = $state<AttendantID | null>(null);
@@ -1085,6 +1087,9 @@
 			（を{isKeyboardEnabled ? '無効' : '有効'}に）
 		</small>
 	</button>
+
+	<h3>かなりべんりな機能</h3>
+	<button onclick={() => stateHistoryDialog.open()}>ステートの保存・復元🔒</button>
 </div>
 
 <ConventionAssist
@@ -1110,6 +1115,7 @@
 ></csv-import-dialog>
 <RuleEditDialog bind:this={ruleEditDialog} {apply} />
 <RuleTeamEditDialog bind:this={ruleTeamEditDialog} {apply} />
+<StateHistoryDialog bind:this={stateHistoryDialog} {gameSerialized} {buttonMapping} />
 
 <style>
 	input,

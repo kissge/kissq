@@ -56,6 +56,9 @@ export class SingleGameClass extends GameClassBase {
 	bulkAdjustmentScore = $state<number | null>(null);
 	bulkAdjustmentTarget = $state<boolean[]>([]);
 	gameStartedAt = $state(new SvelteDate());
+	companionSessionID = $state<string | null>(
+		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null
+	);
 
 	Logger?: LoggerClass;
 

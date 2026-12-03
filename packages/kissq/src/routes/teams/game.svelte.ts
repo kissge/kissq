@@ -49,6 +49,9 @@ export class TeamGameClass extends GameClassBase {
 	starName = $state<string>();
 	isConventionAssistActive = $state(false);
 	gameStartedAt = $state(new SvelteDate());
+	companionSessionID = $state<string | null>(
+		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null
+	);
 
 	// dummy
 	orderingMode = 'manual' as const;

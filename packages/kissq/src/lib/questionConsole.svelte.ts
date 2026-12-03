@@ -7,10 +7,11 @@ import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
 import { getGameContext } from './gameContext';
 import { AddStarHistoryEntry, ChangeGroupHistoryEntry, type HistoryEntry } from './historyEntry';
 import { Rule, type RulePOJO } from './rule';
-import { BrandedArray, TeamID, type AttendantID } from './types';
+import { BrandedArray, type ButtonID, TeamID, type AttendantID } from './types';
 
 import type { Attendant } from './attendant';
 import type { GameClassSerialized } from './game';
+import type { RecoveryData } from './restore';
 import type { WasedashikiMode } from './serial';
 import type { GameState } from './state';
 
@@ -156,6 +157,11 @@ export class QuestionConsoleClass {
 				this.showWinner = !this.showWinner;
 				break;
 
+			case 'restoreState':
+				this.Game.loadFromSerialized(message.state.Game, 'scores');
+				this.Wasedashiki.buttonMapping = message.state.buttonMapping;
+				break;
+
 			case 'ping':
 				this.syncState();
 				break;
@@ -237,6 +243,7 @@ export type IncomingMessage =
 	| { command: 'activateConventionAssist' }
 	| { command: 'toggleQRCode' }
 	| { command: 'toggleWinner' }
+	| { command: 'restoreState'; state: RecoveryData }
 	| { command: 'ping' };
 
 export type OutgoingMessage =
@@ -251,7 +258,7 @@ export type OutgoingMessage =
 			orderingMode: 'ranking' | 'manual';
 			previousTrophyGetters: AttendantID[];
 			answerers: ({ currentRank: 1 | 2 | 'late'; totalRank: number; delay: number } | null)[];
-			buttonMapping: Record<AttendantID, number>;
+			buttonMapping: Record<AttendantID, ButtonID>;
 			wasedashikiMode: WasedashikiMode | undefined;
 			effect2Name: string | undefined;
 			effect3Name: string | undefined;

@@ -138,5 +138,17 @@ export function NotAvailable(..._args: unknown[]): never {
 	throw new Error('Not available');
 }
 
+/** 渡された日時が何分前（負）・何分後（正）か（四捨五入） */
+export function minutesAgo(time: string | number | Date | undefined): number {
+	if (!time) {
+		return 0;
+	}
+
+	const savedAt = new Date(time).getTime();
+	const now = Date.now();
+
+	return Math.round((savedAt - now) / 60_000);
+}
+
 export type OptionalKeys<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | undefined };
 export type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
