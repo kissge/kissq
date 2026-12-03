@@ -121,8 +121,9 @@
 					</p>
 					{#if question.correctAnswerer}
 						<p class="answerer">
-							{question.correctAnswerer === THROUGH ? 'スルー' : `⭕️ ${question.correctAnswerer}`}
-							{'⭐️'.repeat(question.stars)}
+							{question.correctAnswerer === THROUGH
+								? 'スルー'
+								: `⭕️ ${question.correctAnswerer}`}{' '}{'⭐️'.repeat(question.stars)}
 						</p>
 					{/if}
 					{#if front}
@@ -305,7 +306,7 @@
 		font-size: min(4svw, 3svh);
 		color: #fff;
 		word-break: break-word;
-		text-wrap: pretty;
+		/* text-wrap: pretty; */
 		white-space: pre-wrap;
 		scroll-snap-align: center;
 		border-radius: 10px;
@@ -363,9 +364,11 @@
 		}
 	}
 
+	/*
 	.question {
 		text-align: justify;
 	}
+	*/
 
 	.char {
 		&.kind-dimmed {
