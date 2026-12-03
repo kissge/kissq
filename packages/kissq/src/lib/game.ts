@@ -265,6 +265,7 @@ export class GameClassSerialized {
 	enableRating: boolean = false;
 	effect2Name: string | undefined;
 	effect3Name: string | undefined;
+	starName: string | undefined;
 	isConventionAssistActive: boolean = false;
 	// showBanner (injected)
 	bulkAdjustmentScore: number | null = null;
@@ -278,3 +279,35 @@ export class GameClassSerialized {
 const Keys = Object.keys(new GameClassSerialized()).filter(
 	(key) => key !== 'serializedAt'
 ) as (keyof Omit<GameClassSerialized, 'serializedAt'>)[];
+
+type _keys = Exclude<
+	Exclude<
+		keyof GameClassBase,
+		| 'currentState'
+		| 'activeRulesText'
+		| 'orderedAttendants'
+		| 'attendantsPerTeam'
+		| 'showBanner'
+		| 'bulkAdjust'
+		| 'addBulkAdjustmentTarget'
+		| 'Logger'
+		| 'addAttendant'
+		| 'clickBatsu'
+		| '_windowTitle'
+		| 'latestAttendants'
+		| 'toJSON'
+		| 'clearHistory'
+		| 'updateRules'
+		| 'clickMaru'
+		| 'clickEffect2'
+		| 'clickEffect3'
+		| 'clickThrough'
+		| 'clickUndo'
+		| 'setChance'
+		| 'loadFromSerialized'
+		| 'ratingList'
+	>,
+	Exclude<keyof GameClassSerialized, 'serializedAt'>
+>;
+type _check = _keys extends never ? (never extends _keys ? 'OK' : 'Error') : 'Error';
+const _OK = 'OK' satisfies _check;
