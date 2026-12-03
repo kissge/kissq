@@ -2,6 +2,7 @@
 	import confetti from 'canvas-confetti';
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
+	import Toastify from 'toastify-js';
 
 	import { base } from '$app/paths';
 	import { getAPIClient, type APIClient } from '$lib/api';
@@ -151,9 +152,24 @@
 {/if}
 
 {#if typeof location !== 'undefined' && QuestionConsole.showQRCode}
-	<div transition:fly={{ y: 200, duration: 300 }} class="qr-code">
+	<a
+		href={companionURL}
+		target="_blank"
+		transition:fly={{ y: 200, duration: 300 }}
+		class="qr-code"
+		onclick={(event) => {
+			if (event.shiftKey || event.ctrlKey || event.metaKey) {
+				return;
+			}
+
+			event.preventDefault();
+			navigator.clipboard.writeText(companionURL ?? '').then(() => {
+				Toastify({ text: 'URLをコピーしました。' }).showToast();
+			});
+		}}
+	>
 		<img src={qrCodeURL} alt="QRコード" />
-	</div>
+	</a>
 {/if}
 
 <style>
