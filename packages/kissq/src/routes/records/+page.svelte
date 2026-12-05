@@ -542,6 +542,17 @@
 		@page {
 			size: A4 portrait;
 			margin: 14mm 13mm 16mm;
+
+			@bottom-center {
+				font-family: serif;
+				content: counter(page);
+			}
+		}
+
+		@page :first {
+			@bottom-center {
+				content: normal;
+			}
 		}
 
 		header {
