@@ -127,9 +127,13 @@
 						</p>
 					{/if}
 					{#if front}
-						<p class="comment-front">{front.trim()}</p>
+						<p class="comment-front">
+							{#each front.trim().match(/【(.+?)】/g) as match, i (i)}
+								<span>{match.slice(1, -1)}</span>
+							{/each}
+						</p>
 					{/if}
-					<p>
+					<p class="comment-body">
 						{body.trim()}
 					</p>
 					{#if question.media}
@@ -304,10 +308,10 @@
 		min-height: 0;
 		padding: 0.5em;
 		font-size: min(4svw, 3svh);
+		line-height: 1.3;
 		color: #fff;
 		word-break: break-word;
 		/* text-wrap: pretty; */
-		white-space: pre-wrap;
 		scroll-snap-align: center;
 		border-radius: 10px;
 		box-shadow: 0 0 7px #fff;
@@ -334,6 +338,13 @@
 
 		p {
 			margin: 0;
+			white-space: pre-wrap;
+
+			&.answer,
+			&.answerer,
+			&.comment-front {
+				margin-top: 1em;
+			}
 		}
 
 		button {
@@ -409,8 +420,23 @@
 		text-align: right;
 	}
 
-	.comment-front {
-		font-size: 0.8em;
+	.scrollable .comment-front {
+		margin-bottom: 0.3em;
+		font-size: 0.7em;
+
+		span {
+			display: inline-block;
+			padding: 0.2em 0.4em;
+			margin-right: 0.3em;
+			margin-bottom: 0.3em;
+			color: #000;
+			background: white;
+			border-radius: 0.5em;
+		}
+	}
+
+	.scrollable .comment-body {
+		margin-bottom: 1em;
 	}
 
 	.comment-img {
