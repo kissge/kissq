@@ -128,7 +128,7 @@
 					{/if}
 					{#if front}
 						<p class="comment-front">
-							{#each front.trim().match(/【(.+?)】/g) as match, i (i)}
+							{#each front.trim().match(/【(.+?)】/g)! as match, i (i)}
 								<span>{match.slice(1, -1)}</span>
 							{/each}
 						</p>
