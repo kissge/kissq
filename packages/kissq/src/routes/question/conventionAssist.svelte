@@ -6,6 +6,7 @@
 
 	import type { Attendant } from '$lib/attendant';
 	import type { GameState } from '$lib/state';
+	import type { Team } from '$lib/team';
 
 	let {
 		show = $bindable(),
@@ -20,7 +21,7 @@
 		show: boolean;
 		latestAttendants: BrandedArray<Attendant, AttendantID>;
 		currentState: GameState | undefined;
-		teams: BrandedArray<string, TeamID> | undefined;
+		teams: BrandedArray<Team, TeamID> | undefined;
 		reset: () => void;
 		setAttendantList: (attendants: BrandedArray<Attendant, AttendantID>) => void;
 		setGameTitle: (title: string) => void;
@@ -36,7 +37,7 @@
 			attendantIDs: [] as AttendantID[],
 			attendants: BrandedArray<Attendant, AttendantID>([]),
 			state: undefined as GameState | undefined,
-			teams: undefined as BrandedArray<string, TeamID> | undefined
+			teams: undefined as BrandedArray<Team, TeamID> | undefined
 		}
 	]);
 
@@ -110,7 +111,7 @@
 		for (const g of games) {
 			if (g.status === 'in-progress') {
 				g.state = _currentState;
-				g.teams = $state.snapshot(teams) as BrandedArray<string, TeamID> | undefined;
+				g.teams = $state.snapshot(teams) as BrandedArray<Team, TeamID> | undefined;
 				g.attendants = BrandedArray<Attendant, AttendantID>(
 					$state.snapshot(latestAttendants as Attendant[])
 				);
@@ -307,7 +308,7 @@
 										class="team-name"
 										style:background={`hsl(${(360 / (_teams?.length ?? 0)) * atts[cai].team}, 90%, 40%)`}
 									>
-										{_teams ? _teams[ti] || `チーム${ti + 1}` : '???'}
+										{_teams ? _teams[ti].name || `チーム${ti + 1}` : '???'}
 									</span>
 
 									{att.team?.teamScore} pt{#if att.team?.teamScore !== 1}s{/if}

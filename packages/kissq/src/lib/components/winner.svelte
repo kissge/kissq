@@ -62,7 +62,7 @@
 						.map(([rank, teamIDs]) =>
 							maybeUndefined({
 								rank: Number.parseInt(rank),
-								teams: teamIDs.map((ti) => ({ name: Game.teams[ti] || `チーム${ti + 1}` }))
+								teams: teamIDs.map((ti) => ({ name: Game.teams[ti].name || `チーム${ti + 1}` }))
 							})
 						)
 						.toSorted((a, b) => a!.rank - b!.rank)

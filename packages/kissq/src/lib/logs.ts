@@ -83,7 +83,7 @@ export class LoggerClass {
 			gameTitle: this.Game.gameTitle,
 			questionCount: this.Game.currentState.questionCount - 1,
 			rules: this.Game.activeRulesText,
-			teams: this.battleMode === 'team' ? this.Game.teams : undefined,
+			teams: this.battleMode === 'team' ? this.Game.teams.map(({ name }) => name) : undefined,
 			state: this._stateToLog()
 		});
 
@@ -174,7 +174,7 @@ export class LoggerClass {
 			questionCount: this.Game.currentState.questionCount - 1,
 			rules: this.Game.activeRulesText,
 			state: this._stateToLog(),
-			teams: this.battleMode === 'team' ? this.Game.teams : undefined
+			teams: this.battleMode === 'team' ? this.Game.teams.map(({ name }) => name) : undefined
 		};
 
 		window.localStorage.setItem('logs', JSON.stringify(logs));

@@ -14,6 +14,7 @@ import type { GameClassSerialized } from './game';
 import type { RecoveryData } from './restore';
 import type { WasedashikiMode } from './serial';
 import type { GameState } from './state';
+import type { Team } from './team';
 
 const urlParams = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 
@@ -263,7 +264,7 @@ export type OutgoingMessage =
 			effect2Name: string | undefined;
 			effect3Name: string | undefined;
 			starName: string | undefined;
-			teams: BrandedArray<string, TeamID>;
+			teams: BrandedArray<Team, TeamID>;
 			gameStartedAt: number;
 			gameSerialized: GameClassSerialized;
 	  }

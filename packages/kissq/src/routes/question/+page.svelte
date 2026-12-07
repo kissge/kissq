@@ -28,6 +28,7 @@
 	import type { IncomingMessage, OutgoingMessage } from '$lib/questionConsole.svelte';
 	import type { WasedashikiMode } from '$lib/serial';
 	import type { AttendantState, GameState } from '$lib/state';
+	import type { Team } from '$lib/team';
 	import type { ImportedQuestion } from 'kisscsvimport';
 
 	const opener = (typeof window !== 'undefined' ? window.opener : {}) as Window;
@@ -56,7 +57,7 @@
 	let effect2Name = $state<string>();
 	let effect3Name = $state<string>();
 	let starName = $state<string>();
-	let teams = $state<BrandedArray<string, TeamID>>();
+	let teams = $state<BrandedArray<Team, TeamID>>();
 	let order = $state<'added' | 'same' | 'reverse'>('added');
 	let gameStartedAt = $state(new SvelteDate());
 	let gameSerialized = $state<GameClassSerialized>();

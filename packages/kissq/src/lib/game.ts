@@ -17,13 +17,14 @@ import { AttendantID, BrandedArray, type TeamID } from './types';
 import type { Attendant } from './attendant';
 import type { WasedashikiMode } from './serial';
 import type { GameEvent, GameState } from './state';
+import type { Team } from './team';
 import type { WasedashikiClass } from './wasedashiki.svelte';
 
 export abstract class GameClassBase {
 	abstract readonly battleMode: 'single' | 'team';
 
 	abstract attendants: BrandedArray<Attendant, AttendantID>;
-	abstract teams: BrandedArray<string, TeamID>;
+	abstract teams: BrandedArray<Team, TeamID>;
 	abstract rules: Rule[];
 	abstract history: HistoryEntry[];
 	abstract gameTitle: string;
@@ -249,7 +250,7 @@ export abstract class GameClassBase {
 export class GameClassSerialized {
 	battleMode: 'single' | 'team' = 'single';
 	attendants = BrandedArray<Attendant, AttendantID>([]);
-	teams: string[] = [];
+	teams = BrandedArray<Team, TeamID>([]);
 	rules: RulePOJO[] = []; // <------------ !!!!!
 	history: HistoryEntry[] = [];
 	gameTitle: string = '';

@@ -13,6 +13,7 @@ import { AttendantID, BrandedArray, TeamID } from '$lib/types';
 import { getRankingOf } from '$lib/utils';
 
 import type { WasedashikiMode } from '$lib/serial';
+import type { Team } from '$lib/team';
 
 export class SingleGameClass extends GameClassBase {
 	battleMode = 'single' as const;
@@ -63,7 +64,7 @@ export class SingleGameClass extends GameClassBase {
 	Logger?: LoggerClass;
 
 	// dummy
-	teams = BrandedArray<string, TeamID>([]);
+	teams = BrandedArray<Team, TeamID>([]);
 	attendantsPerTeam = BrandedArray<({ att: Attendant; ai: AttendantID }[] | undefined)[], TeamID>(
 		[]
 	);

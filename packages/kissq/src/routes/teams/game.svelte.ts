@@ -13,12 +13,13 @@ import { getRankingOf } from '$lib/utils';
 
 import type { LoggerClass } from '$lib/logs';
 import type { WasedashikiMode } from '$lib/serial';
+import type { Team } from '$lib/team';
 
 export class TeamGameClass extends GameClassBase {
 	battleMode = 'team' as const;
 
 	attendants = $state(BrandedArray<Attendant, AttendantID>([]));
-	teams = $state(BrandedArray<string, TeamID>([]));
+	teams = $state(BrandedArray<Team, TeamID>([]));
 	rules = $state([
 		Rule.from({
 			mode: 'aql',

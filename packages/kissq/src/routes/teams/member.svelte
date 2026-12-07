@@ -98,7 +98,10 @@
 		}
 
 		if (DnD.dropTarget.ti === Game.teams.length) {
-			Game.teams.push('');
+			Game.teams.push({
+				name: '',
+				manualOrder: Game.teams.length
+			});
 		}
 
 		Game.attendants[ai].team = DnD.dropTarget.ti;

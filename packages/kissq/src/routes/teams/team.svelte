@@ -41,7 +41,7 @@
 </div>
 
 <div class="team-name">
-	<input placeholder={`チーム${ti + 1}`} bind:value={Game.teams[ti]} />
+	<input placeholder={`チーム${ti + 1}`} bind:value={Game.teams[ti].name} />
 </div>
 
 <div
@@ -97,7 +97,7 @@
 						.filter((_, i) => Game.attendants[i].team === ti)
 						.every(({ name }) => !name) ||
 					confirm(
-						`${Game.teams[ti] || `チーム${ti + 1}`}を削除しますか？\nこの操作は元に戻せません。`
+						`${Game.teams[ti].name || `チーム${ti + 1}`}を削除しますか？\nこの操作は元に戻せません。`
 					)
 				) {
 					Game.attendants = Game.attendants

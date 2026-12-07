@@ -68,7 +68,7 @@
 						manualOrder: ai
 					}))
 			);
-			Game.teams = teams.map(() => '');
+			Game.teams = teams.map(() => ({ name: '', manualOrder: Game.teams.length }));
 			Wasedashiki.buttonMapping = {};
 			Wasedashiki.answerers = [];
 			Wasedashiki.lastButtonID = undefined;
@@ -77,7 +77,13 @@
 		if (Game.teams.length > teamCount) {
 			Game.teams.splice(teamCount);
 		} else if (Game.teams.length < teamCount) {
-			Game.teams.push(...Array.from({ length: teamCount - Game.teams.length }, () => ''));
+			let order = Game.teams.length;
+			Game.teams.push(
+				...Array.from({ length: teamCount - Game.teams.length }, () => ({
+					name: '',
+					manualOrder: ++order
+				}))
+			);
 		}
 
 		close();

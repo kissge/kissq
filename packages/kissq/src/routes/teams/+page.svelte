@@ -34,7 +34,9 @@
 	import CombinationDialog from './combinationDialog.svelte';
 	import { DnDClass, setDnDContext } from './dnd.svelte';
 	import { TeamGameClass, setTeamGameContext } from './game.svelte';
-	import Team from './team.svelte';
+	import TeamComponent from './team.svelte';
+
+	import type { Team } from '$lib/team';
 
 	let Game = new TeamGameClass();
 	setTeamGameContext(Game);
@@ -142,8 +144,11 @@
 			);
 		}
 
-		Game.teams = BrandedArray<string, TeamID>(
-			Array.from(new Set(Game.attendants.map(({ team }) => team)), () => '')
+		Game.teams = BrandedArray<Team, TeamID>(
+			Array.from(new Set(Game.attendants.map(({ team }) => team)), (_, manualOrder) => ({
+				name: '',
+				manualOrder
+			}))
 		);
 
 		reconnect()
@@ -218,7 +223,7 @@
 					animate:flip={{ duration: 200 }}
 					class:won={Game.currentState.teams[TeamID(ti)].teamLife === 'won'}
 				>
-					<Team {seats} ti={TeamID(ti)} />
+					<TeamComponent {seats} ti={TeamID(ti)} />
 				</div>
 			{:else}
 				<div class="no-team" {@attach wave()}>🍔チームがありません🍔</div>
@@ -260,7 +265,10 @@
 		<UndoButton />
 		<button
 			onclick={() => {
-				Game.teams.push('');
+				Game.teams.push({
+					name: '',
+					manualOrder: Game.teams.length
+				});
 				Game.attendants.push({
 					name: '',
 					group: 0,
@@ -371,7 +379,7 @@
 						manualOrder: 0
 					}
 				]);
-				Game.teams = BrandedArray<string, TeamID>(['']);
+				Game.teams = BrandedArray<Team, TeamID>([{ name: '', manualOrder: 0 }]);
 				Wasedashiki.buttonMapping = {};
 				Wasedashiki.answerers = [];
 				Wasedashiki.lastButtonID = undefined;

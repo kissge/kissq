@@ -4,6 +4,7 @@ import { arrayCompare, NotAvailable } from './utils';
 
 import type { Attendant } from './attendant';
 import type { HistoryEntry } from './historyEntry';
+import type { Team } from './team';
 
 export type Life = 'alive' | 'won' | 'lost' | 'removed';
 export class AttendantState {
@@ -770,7 +771,7 @@ export class GameState {
 	constructor(
 		attendants: BrandedArray<Attendant, AttendantID>,
 		rules: Rule[],
-		teams: BrandedArray<string, TeamID> = BrandedArray<string, TeamID>([])
+		teams: BrandedArray<Team, TeamID> = BrandedArray<Team, TeamID>([])
 	) {
 		this.attendants = attendants.map(
 			({ name, nickname, group, trophyCount, totalScore, manualOrder }, attendantID) =>
