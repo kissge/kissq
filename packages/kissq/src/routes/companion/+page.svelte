@@ -357,6 +357,10 @@
 			display: block;
 			padding: 1em;
 			text-align: justify;
+
+			p {
+				margin: 1em 0;
+			}
 		}
 
 		.scrollable {
@@ -401,7 +405,8 @@
 		}
 	}
 
-	.answer {
+	.slide .answer {
+		margin-bottom: 1em;
 		font-weight: bold;
 		text-align: right;
 
