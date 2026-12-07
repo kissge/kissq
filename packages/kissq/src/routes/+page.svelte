@@ -26,7 +26,7 @@
 	import UnlockDialog from '$lib/components/unlockDialog.svelte';
 	import WasedashikiDebug from '$lib/components/wasedashikiDebug.svelte';
 	import Winner from '$lib/components/winner.svelte';
-	import { EditHistoryEntry } from '$lib/historyEntry';
+	import { ChangeGroupHistoryEntry, EditHistoryEntry } from '$lib/historyEntry';
 	import { LayoutClass, setLayoutContext } from '$lib/layout.svelte';
 	import { LoggerClass, setLoggerContext } from '$lib/logs';
 	import { QuestionConsoleClass, setQuestionConsoleContext } from '$lib/questionConsole.svelte';
@@ -596,6 +596,25 @@
 	</button>
 
 	<h3>プレイヤー情報の操作</h3>
+	<button
+		disabled={Game.attendants.length === 0 || Game.attendants.every((att) => att.group === 0)}
+		onclick={() => {
+			if (Game.history.length === 0) {
+				Game.attendants.forEach((att) => (att.group = 0));
+			} else {
+				Game.attendants.forEach((att, ai) => {
+					if (att.group !== 0) {
+						Game.history.push(new ChangeGroupHistoryEntry(ai, 0));
+					}
+				});
+			}
+		}}
+		{@attach tooltip('プレイヤーリストを空にした上で、初期状態にリセットします。', {
+			placement: 'left'
+		})}
+	>
+		全プレイヤーをAグループに変更する
+	</button>
 	<button
 		onclick={() => {
 			if (
