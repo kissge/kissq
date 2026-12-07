@@ -31,8 +31,8 @@ export class LayoutClass {
 		}
 
 		const totalHeight = innerHeight - this.headerClientHeight - this.footerClientHeight + 1;
-		document.querySelectorAll('.attendant .name').forEach((el) => {
-			(el as HTMLElement).style.display = 'none';
+		document.querySelectorAll<HTMLElement>('.attendant .name').forEach((el) => {
+			el.style.display = 'none';
 		});
 
 		let bestCols = Infinity;
@@ -60,8 +60,8 @@ export class LayoutClass {
 		const bestRows = Math.ceil(attCount / bestCols);
 		bestCols = Math.ceil(attCount / bestRows);
 
-		document.querySelectorAll('.attendant .name').forEach((el) => {
-			(el as HTMLElement).style.display = '';
+		document.querySelectorAll<HTMLElement>('.attendant .name').forEach((el) => {
+			el.style.display = '';
 		});
 
 		this.container.style.gridTemplateColumns = `repeat(${bestCols}, 1fr)`;

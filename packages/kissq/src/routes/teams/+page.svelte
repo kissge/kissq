@@ -88,7 +88,7 @@
 
 			wallpaper = result.wallpaper;
 			trophy = result.trophy;
-			const main = document.querySelector('main') as HTMLElement;
+			const main = document.querySelector<HTMLElement>('main')!;
 			main.style.backgroundImage = wallpaper ? `url(${wallpaper})` : '';
 			main.style.setProperty('--trophy-image', trophy ? `url(${trophy})` : '');
 			window.localStorage.setItem('wallpaper', wallpaper || '');
@@ -218,7 +218,7 @@
 					animate:flip={{ duration: 200 }}
 					class:won={Game.currentState.teams[TeamID(ti)].teamLife === 'won'}
 				>
-					<Team {seats} ti={ti as TeamID} />
+					<Team {seats} ti={TeamID(ti)} />
 				</div>
 			{:else}
 				<div class="no-team" {@attach wave()}>🍔チームがありません🍔</div>

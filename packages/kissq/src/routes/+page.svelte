@@ -144,7 +144,7 @@
 
 			wallpaper = result.wallpaper;
 			trophy = result.trophy;
-			const main = document.querySelector('main') as HTMLElement;
+			const main = document.querySelector<HTMLElement>('main')!;
 			main.style.backgroundImage = wallpaper ? `url(${wallpaper})` : '';
 			main.style.setProperty('--trophy-image', trophy ? `url(${trophy})` : '');
 			window.localStorage.setItem('wallpaper', wallpaper || '');
@@ -314,7 +314,7 @@
 		bind:this={Layout.container}
 		onclickcapture={(event) => {
 			if (event.target === Layout.container) {
-				document.querySelectorAll('[contenteditable]').forEach((el) => (el as HTMLElement).blur());
+				document.querySelectorAll<HTMLElement>('[contenteditable]').forEach((el) => el.blur());
 			}
 		}}
 	>

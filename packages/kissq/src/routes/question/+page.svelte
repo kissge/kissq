@@ -384,7 +384,7 @@
 	}
 
 	$effect(() => {
-		const root = document.querySelector(':root') as HTMLElement;
+		const root = document.querySelector<HTMLElement>(':root')!;
 		root.style.setProperty('--root-font-size', `${fontSize}px`);
 		root.style.setProperty('--base-zoom-level', baseZoomLevel.toString());
 	});
@@ -603,7 +603,7 @@
 	</div>
 	{#if currentState && orderedAttendants}
 		<div>
-			{#each orderedAttendants as { att, ai, ord: ord2, startOfTeam, startOfSeat }, ord (ai)}
+			{#each orderedAttendants as { att, ai, ord: ord2 }, ord (ai)}
 				<div
 					class={[
 						'attendant',

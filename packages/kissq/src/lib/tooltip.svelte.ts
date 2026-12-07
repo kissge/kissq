@@ -21,11 +21,11 @@ export const tooltipInteractive = (content: string) =>
 		offset: [0, 0],
 		placement: 'top-start',
 		onTrigger(instance) {
-			document.querySelectorAll('[data-tippy-root]:has(button)').forEach((e) => {
+			document.querySelectorAll<HTMLElement>('[data-tippy-root]:has(button)').forEach((e) => {
 				if (e.id === `tippy-${instance.id}`) {
-					(e as HTMLElement).style.display = '';
+					e.style.display = '';
 				} else {
-					(e as HTMLElement).style.display = 'none';
+					e.style.display = 'none';
 				}
 			});
 		}

@@ -18,10 +18,9 @@
 	});
 
 	$effect(() => {
-		(document.querySelector(':root') as HTMLElement).style.setProperty(
-			'--root-font-size',
-			`${fontSize / 5}em`
-		);
+		document
+			.querySelector<HTMLElement>(':root')!
+			.style.setProperty('--root-font-size', `${fontSize / 5}em`);
 	});
 </script>
 
