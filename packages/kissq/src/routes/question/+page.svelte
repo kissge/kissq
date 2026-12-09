@@ -905,14 +905,18 @@
 						class="question-header"
 					>
 						<button
-							{@attach !!gameSerialized?.companionSessionID && tooltip('ローカルのみ')}
+							{@attach gameSerialized?.companionSessionID
+								? tooltip('問題を画面に表示（ローカルのみ）')
+								: tooltip('問題を画面に表示')}
 							onclick={() => showQuestion(index)}
 						>
 							{index}.
 						</button>
 						<button
 							class="edit-button"
-							{@attach !!gameSerialized?.companionSessionID && tooltip('ローカルのみ')}
+							{@attach gameSerialized?.companionSessionID
+								? tooltip('問題を編集（ローカルのみ）')
+								: tooltip('問題を編集')}
 							onclick={() => editQuestion(index)}
 						>
 							編集
@@ -1408,7 +1412,8 @@
 			opacity: 0;
 		}
 
-		tr:hover .edit-button {
+		tr:hover .edit-button,
+		tr:has(+ tr .comment:hover) .edit-button {
 			opacity: 1;
 		}
 	}
