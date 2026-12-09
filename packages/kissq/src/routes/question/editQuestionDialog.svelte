@@ -74,6 +74,7 @@
 		width: 100%;
 		margin-top: 0.5em;
 		margin-bottom: 1em;
+		font-size: 0.8em;
 	}
 
 	label:hover {
