@@ -20,6 +20,7 @@
 	import { collapseArray, getGroupSymbol, splitQuestion } from '$lib/utils';
 
 	import ConventionAssist from './conventionAssist.svelte';
+	import EditQuestionDialog from './editQuestionDialog.svelte';
 	import StateHistoryDialog from './stateHistoryDialog.svelte';
 
 	import type { Attendant } from '$lib/attendant';
@@ -205,6 +206,7 @@
 	let ruleEditDialog: ReturnType<typeof RuleEditDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 	let stateHistoryDialog: ReturnType<typeof StateHistoryDialog>;
+	let editQuestionDialog: ReturnType<typeof EditQuestionDialog>;
 
 	let attendantElements: HTMLElement[] = $state([]);
 	let isDragging = $state<AttendantID | null>(null);
@@ -374,6 +376,20 @@
 		}
 	}
 
+	async function editQuestion(questionID: number) {
+		const result = await editQuestionDialog.open(rawQuestions[questionID]);
+
+		if (result) {
+			rawQuestions[questionID] = result;
+
+			if (currentIndex === questionID) {
+				showQuestion(currentIndex, false);
+			}
+
+			window.localStorage.setItem('questions', JSON.stringify(rawQuestions));
+		}
+	}
+
 	function charPopup(char: string, nextChar: string | undefined) {
 		function _(c: string | undefined) {
 			return !c ? '🔚' : c === '\n' ? '⏎' : /\s/.test(c) ? '␣' : c;
@@ -494,8 +510,13 @@
 
 	async function onImport(questions: ImportedQuestion[]) {
 		rawQuestions = [qZero, ...questions.map((q) => ({ ...q, slashOffset: undefined }))];
-		currentIndex = 0;
 		window.localStorage.setItem('questions', JSON.stringify(rawQuestions));
+
+		if (rawQuestions.length < currentIndex + 1) {
+			currentIndex = 0;
+		} else {
+			showQuestion(currentIndex, false);
+		}
 
 		if (gameSerialized?.companionSessionID && client) {
 			console.log(
@@ -881,12 +902,20 @@
 						rowspan={1 +
 							(comment || media || (likedBy?.length ?? 0) > 0 ? 1 : 0) +
 							(gameSerialized?.companionSessionID && index > 0 ? 1 : 0)}
+						class="question-header"
 					>
 						<button
 							{@attach !!gameSerialized?.companionSessionID && tooltip('ローカルのみ')}
 							onclick={() => showQuestion(index)}
 						>
 							{index}.
+						</button>
+						<button
+							class="edit-button"
+							{@attach !!gameSerialized?.companionSessionID && tooltip('ローカルのみ')}
+							onclick={() => editQuestion(index)}
+						>
+							編集
 						</button>
 					</td>
 					<td class:error={!question?.trim?.()}>
@@ -1134,6 +1163,7 @@
 <RuleEditDialog bind:this={ruleEditDialog} {apply} />
 <RuleTeamEditDialog bind:this={ruleTeamEditDialog} {apply} />
 <StateHistoryDialog bind:this={stateHistoryDialog} {gameSerialized} {buttonMapping} />
+<EditQuestionDialog bind:this={editQuestionDialog} />
 
 <style>
 	input,
@@ -1295,6 +1325,12 @@
 			background-color: #ffff99;
 		}
 
+		.question-header {
+			button {
+				width: 100%;
+			}
+		}
+
 		tr.companion {
 			td > div {
 				display: flex;
@@ -1365,6 +1401,15 @@
 		label {
 			display: flex;
 			align-items: center;
+		}
+
+		.edit-button {
+			font-size: 0.7em;
+			opacity: 0;
+		}
+
+		tr:hover .edit-button {
+			opacity: 1;
 		}
 	}
 
