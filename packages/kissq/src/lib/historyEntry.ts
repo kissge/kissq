@@ -8,6 +8,12 @@ abstract class HistoryEntry {
 	abstract toString(state: SuccinctGameState): string;
 	abstract reducer(state: GameState): GameState;
 	abstract reducerTeam(state: GameState): GameState;
+
+	uid: string;
+
+	constructor() {
+		this.uid = Math.random().toString(36).slice(2);
+	}
 }
 
 interface SuccinctGameState {
@@ -28,13 +34,15 @@ type HistoryEntryType =
 
 export type { HistoryEntryType as HistoryEntry };
 
-export class MaruHistoryEntry implements HistoryEntry {
+export class MaruHistoryEntry extends HistoryEntry {
 	type = 'maru' as const;
 
 	constructor(
 		public attendantID: AttendantID,
 		public multiplier: number = 1
-	) {}
+	) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} 正解`;
@@ -169,14 +177,16 @@ export class MaruHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class BatsuHistoryEntry implements HistoryEntry {
+export class BatsuHistoryEntry extends HistoryEntry {
 	type = 'batsu' as const;
 
 	constructor(
 		public attendantID: AttendantID,
 		public increaseQuestionCount: boolean,
 		public penalty: Penalty | null = null
-	) {}
+	) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} 誤答`;
@@ -260,7 +270,7 @@ export class BatsuHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class ThroughHistoryEntry implements HistoryEntry {
+export class ThroughHistoryEntry extends HistoryEntry {
 	type = 'through' as const;
 
 	toString(): string {
@@ -278,10 +288,12 @@ export class ThroughHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class RemoveHistoryEntry implements HistoryEntry {
+export class RemoveHistoryEntry extends HistoryEntry {
 	type = 'remove' as const;
 
-	constructor(public attendantID: AttendantID) {}
+	constructor(public attendantID: AttendantID) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} 削除`;
@@ -302,10 +314,12 @@ export class RemoveHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class WinHistoryEntry implements HistoryEntry {
+export class WinHistoryEntry extends HistoryEntry {
 	type = 'win' as const;
 
-	constructor(public attendantID: AttendantID) {}
+	constructor(public attendantID: AttendantID) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} 勝利`;
@@ -353,10 +367,12 @@ export class WinHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class LoseHistoryEntry implements HistoryEntry {
+export class LoseHistoryEntry extends HistoryEntry {
 	type = 'lose' as const;
 
-	constructor(public attendantID: AttendantID) {}
+	constructor(public attendantID: AttendantID) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} 失格`;
@@ -374,13 +390,15 @@ export class LoseHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class EditHistoryEntry implements HistoryEntry {
+export class EditHistoryEntry extends HistoryEntry {
 	type = 'edit' as const;
 
 	constructor(
 		public attendantID: AttendantID,
 		public newState: AttendantStateValue
-	) {}
+	) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} 手編集`;
@@ -433,13 +451,15 @@ export class EditHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class BulkAdjustHistoryEntry implements HistoryEntry {
+export class BulkAdjustHistoryEntry extends HistoryEntry {
 	type = 'bulk-adjust' as const;
 
 	constructor(
 		public attendantIDs: AttendantID[],
 		public scoreDiff: number
-	) {}
+	) {
+		super();
+	}
 
 	toString(): string {
 		return `${this.attendantIDs.length}人まとめて ${this.scoreDiff > 0 ? '+' : ''}${this.scoreDiff}`;
@@ -458,13 +478,15 @@ export class BulkAdjustHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class ChangeGroupHistoryEntry implements HistoryEntry {
+export class ChangeGroupHistoryEntry extends HistoryEntry {
 	type = 'change-group' as const;
 
 	constructor(
 		public attendantID: AttendantID,
 		public newGroup: number
-	) {}
+	) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} グループ変更`;
@@ -483,10 +505,12 @@ export class ChangeGroupHistoryEntry implements HistoryEntry {
 	}
 }
 
-export class AddStarHistoryEntry implements HistoryEntry {
+export class AddStarHistoryEntry extends HistoryEntry {
 	type = 'add-star' as const;
 
-	constructor(public attendantID: AttendantID) {}
+	constructor(public attendantID: AttendantID) {
+		super();
+	}
 
 	toString(state: SuccinctGameState): string {
 		return `${state.attendants[this.attendantID].name || 'プレイヤー ' + (this.attendantID + 1)} ★付与`;

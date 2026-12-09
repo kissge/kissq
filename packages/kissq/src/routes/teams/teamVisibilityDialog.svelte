@@ -89,12 +89,6 @@
 		user-select: none;
 	}
 
-	h1 {
-		margin-top: 0;
-		margin-bottom: 0.5em;
-		font-size: 1em;
-	}
-
 	.team-list {
 		display: flex;
 		flex-direction: column;
