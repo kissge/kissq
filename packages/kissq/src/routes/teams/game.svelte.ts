@@ -13,7 +13,7 @@ import { getRankingOf } from '$lib/utils';
 
 import type { LoggerClass } from '$lib/logs';
 import type { WasedashikiMode } from '$lib/serial';
-import type { Team } from '$lib/team';
+import type { Team, TeamDetails } from '$lib/team';
 
 export class TeamGameClass extends GameClassBase {
 	battleMode = 'team' as const;
@@ -81,13 +81,11 @@ export class TeamGameClass extends GameClassBase {
 	attendantsPerTeam = $derived.by(() => {
 		const atts = this.attendants.reduce(
 			(acc, att, ai) => {
-				// oxlint-disable-next-line typescript/no-unnecessary-condition
-				acc[att.team] ??= [];
-				acc[att.team][att.seat] ??= [];
-				acc[att.team][att.seat]!.push({ att, ai });
+				acc[att.team].seats[att.seat] ??= [];
+				acc[att.team].seats[att.seat]!.push({ att, ai });
 				return acc;
 			},
-			this.teams.map<({ att: Attendant; ai: AttendantID }[] | undefined)[]>(() => [])
+			this.teams.map<TeamDetails>((team, ti) => ({ ...team, ti, seats: [] }))
 		);
 
 		return atts;
@@ -115,7 +113,7 @@ export class TeamGameClass extends GameClassBase {
 			name: han2zen(name ?? ''),
 			group: 0,
 			team: teamID,
-			seat: Math.max(0, this.attendantsPerTeam[teamID].length - 1),
+			seat: Math.max(0, this.attendantsPerTeam[teamID].seats.length - 1),
 			trophyCount: 0,
 			starCount: 0,
 			totalScore: { maru: 0, batsu: 0 },
@@ -131,7 +129,7 @@ export class TeamGameClass extends GameClassBase {
 		const added: Attendant[] = [];
 		if (lines.length >= 2) {
 			event.preventDefault();
-			const atts = this.attendantsPerTeam[teamID].flat().filter((a) => a != null);
+			const atts = this.attendantsPerTeam[teamID].seats.flat().filter((a) => a != null);
 			const offset = atts.findIndex(({ ai }) => ai === attendantID);
 			lines.forEach((line, i) => {
 				if (offset + i < atts.length) {

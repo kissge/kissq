@@ -65,9 +65,6 @@ export class SingleGameClass extends GameClassBase {
 
 	// dummy
 	teams = BrandedArray<Team, TeamID>([]);
-	attendantsPerTeam = BrandedArray<({ att: Attendant; ai: AttendantID }[] | undefined)[], TeamID>(
-		[]
-	);
 
 	penaltyRoulette?: { run: (choices: Penalty[]) => Promise<number> };
 

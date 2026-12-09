@@ -35,6 +35,7 @@
 	import { DnDClass, setDnDContext } from './dnd.svelte';
 	import { TeamGameClass, setTeamGameContext } from './game.svelte';
 	import TeamComponent from './team.svelte';
+	import TeamVisibilityDialog from './teamVisibilityDialog.svelte';
 
 	import type { Team } from '$lib/team';
 
@@ -147,7 +148,8 @@
 		Game.teams = BrandedArray<Team, TeamID>(
 			Array.from(new Set(Game.attendants.map(({ team }) => team)), (_, manualOrder) => ({
 				name: '',
-				manualOrder
+				manualOrder,
+				hidden: false
 			}))
 		);
 
@@ -217,13 +219,15 @@
 		bind:clientHeight={Layout.attendantsWrapperClientHeight}
 	>
 		<div class="attendants" bind:clientHeight={Layout.attendantsClientHeight}>
-			{#each Game.attendantsPerTeam as seats, ti (ti)}
+			{#each Game.attendantsPerTeam
+				.toSorted((a, b) => a.manualOrder - b.manualOrder)
+				.filter((team) => !team.hidden) as { seats, ti } (ti)}
 				<div
 					class="team"
 					animate:flip={{ duration: 200 }}
-					class:won={Game.currentState.teams[TeamID(ti)].teamLife === 'won'}
+					class:won={Game.currentState.teams[ti].teamLife === 'won'}
 				>
-					<TeamComponent {seats} ti={TeamID(ti)} />
+					<TeamComponent {seats} {ti} />
 				</div>
 			{:else}
 				<div class="no-team" {@attach wave()}>🍔チームがありません🍔</div>
@@ -267,7 +271,8 @@
 			onclick={() => {
 				Game.teams.push({
 					name: '',
-					manualOrder: Game.teams.length
+					manualOrder: Game.teams.length,
+					hidden: false
 				});
 				Game.attendants.push({
 					name: '',
@@ -279,8 +284,11 @@
 					totalScore: { maru: 0, batsu: 0 },
 					manualOrder: Game.attendants.length
 				});
-			}}>＋ チーム追加</button
+			}}
 		>
+			＋ チーム追加
+		</button>
+		<TeamVisibilityDialog />
 		<button
 			onclick={() => {
 				if (
@@ -379,7 +387,7 @@
 						manualOrder: 0
 					}
 				]);
-				Game.teams = BrandedArray<Team, TeamID>([{ name: '', manualOrder: 0 }]);
+				Game.teams = BrandedArray<Team, TeamID>([{ name: '', manualOrder: 0, hidden: false }]);
 				Wasedashiki.buttonMapping = {};
 				Wasedashiki.answerers = [];
 				Wasedashiki.lastButtonID = undefined;

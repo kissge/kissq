@@ -68,7 +68,7 @@
 						manualOrder: ai
 					}))
 			);
-			Game.teams = teams.map(() => ({ name: '', manualOrder: Game.teams.length }));
+			Game.teams = teams.map(() => ({ name: '', manualOrder: Game.teams.length, hidden: false }));
 			Wasedashiki.buttonMapping = {};
 			Wasedashiki.answerers = [];
 			Wasedashiki.lastButtonID = undefined;
@@ -81,7 +81,8 @@
 			Game.teams.push(
 				...Array.from({ length: teamCount - Game.teams.length }, () => ({
 					name: '',
-					manualOrder: ++order
+					manualOrder: ++order,
+					hidden: false
 				}))
 			);
 		}

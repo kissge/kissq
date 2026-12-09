@@ -100,7 +100,8 @@
 		if (DnD.dropTarget.ti === Game.teams.length) {
 			Game.teams.push({
 				name: '',
-				manualOrder: Game.teams.length
+				manualOrder: Game.teams.length,
+				hidden: false
 			});
 		}
 

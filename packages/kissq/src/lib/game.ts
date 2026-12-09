@@ -36,10 +36,6 @@ export abstract class GameClassBase {
 	abstract activeRulesText: string;
 	abstract orderingMode: 'ranking' | 'manual';
 	abstract orderedAttendants: AttendantID[];
-	abstract attendantsPerTeam: BrandedArray<
-		({ att: Attendant; ai: AttendantID }[] | undefined)[],
-		TeamID
-	>;
 	abstract enableRating: boolean;
 	abstract effect2Name: string | undefined;
 	abstract effect3Name: string | undefined;
@@ -287,7 +283,6 @@ type _keys = Exclude<
 		| 'currentState'
 		| 'activeRulesText'
 		| 'orderedAttendants'
-		| 'attendantsPerTeam'
 		| 'showBanner'
 		| 'bulkAdjust'
 		| 'addBulkAdjustmentTarget'
