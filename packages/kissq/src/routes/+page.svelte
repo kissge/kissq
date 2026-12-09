@@ -36,6 +36,7 @@
 	import { AttendantState } from '$lib/state';
 	import { tooltip } from '$lib/tooltip.svelte';
 	import { AttendantID, BrandedArray, TeamID } from '$lib/types';
+	import { getGroupSymbol } from '$lib/utils';
 	import { setWasedashikiContext, WasedashikiClass } from '$lib/wasedashiki.svelte';
 	import { wave } from '$lib/waveEffect';
 
@@ -447,6 +448,10 @@
 	popover
 	id="other-menu"
 	onclick={(e) => {
+		if ((e.target as HTMLElement | null)?.tagName === 'SELECT') {
+			return;
+		}
+
 		const t = e.currentTarget;
 		setTimeout(() => t.hidePopover(), 300);
 	}}
@@ -596,25 +601,35 @@
 	</button>
 
 	<h3>プレイヤー情報の操作</h3>
-	<button
-		disabled={Game.attendants.length === 0 || Game.attendants.every((att) => att.group === 0)}
-		onclick={() => {
-			if (Game.history.length === 0) {
-				Game.attendants.forEach((att) => (att.group = 0));
-			} else {
-				Game.attendants.forEach((att, ai) => {
-					if (att.group !== 0) {
-						Game.history.push(new ChangeGroupHistoryEntry(ai, 0));
-					}
-				});
-			}
-		}}
-		{@attach tooltip('プレイヤーリストを空にした上で、初期状態にリセットします。', {
-			placement: 'left'
-		})}
-	>
-		全プレイヤーをAグループに変更する
-	</button>
+	<div class:disabled={Game.attendants.length === 0 || Game.rules.length === 1}>
+		全プレイヤーを
+		<select
+			onchange={(event) => {
+				const select = event.target as HTMLSelectElement;
+				const newGroup = Number.parseInt(select.value);
+
+				if (Game.history.length === 0) {
+					Game.attendants.forEach((att) => (att.group = newGroup));
+				} else {
+					Game.attendants.forEach((att, ai) => {
+						if (att.group !== newGroup) {
+							Game.history.push(new ChangeGroupHistoryEntry(ai, newGroup));
+						}
+					});
+				}
+
+				select.value = '';
+			}}
+		>
+			<option></option>
+			{#each Game.rules as rule, gi (gi)}
+				{#if !rule.isRemoved}
+					<option value={gi}>{getGroupSymbol(gi)}</option>
+				{/if}
+			{/each}
+		</select>
+		グループに変更する
+	</div>
 	<button
 		onclick={() => {
 			if (

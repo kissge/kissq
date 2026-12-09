@@ -260,6 +260,24 @@ main.main {
 			background-color: #003 !important;
 		}
 	}
+
+	& > div {
+		padding: 0.2em 0.5em;
+		margin-left: 0.5em;
+		font-size: 0.8em;
+		text-align: left;
+		cursor: default;
+		user-select: none;
+		background: none;
+
+		&.disabled {
+			color: #aaa;
+		}
+
+		select {
+			font-size: 1em;
+		}
+	}
 }
 
 [popover] {
