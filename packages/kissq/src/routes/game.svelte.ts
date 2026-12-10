@@ -37,7 +37,8 @@ export class SingleGameClass extends GameClassBase {
 			bulkAdjustment: null,
 			multiplyMinimum: 0,
 			attendantLimitOverall: null,
-			combo: null
+			combo: null,
+			autoUpgrade: false
 		})
 	]);
 	history = $state<HistoryEntry[]>([]);
@@ -62,6 +63,9 @@ export class SingleGameClass extends GameClassBase {
 	);
 
 	Logger!: LoggerClass;
+	onGroupUpgrade?: (
+		targets: { attendantID: AttendantID; beforeGroupID: number; afterGroupID: number }[]
+	) => void;
 
 	// dummy
 	teams = BrandedArray<Team, TeamID>([]);

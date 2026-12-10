@@ -38,7 +38,8 @@ export class TeamGameClass extends GameClassBase {
 			bulkAdjustment: null,
 			multiplyMinimum: 0,
 			attendantLimitOverall: null,
-			combo: null
+			combo: null,
+			autoUpgrade: false
 		})
 	]);
 	history = $state<HistoryEntry[]>([]);
@@ -66,6 +67,9 @@ export class TeamGameClass extends GameClassBase {
 	addBulkAdjustmentTarget = () => {};
 
 	Logger!: LoggerClass;
+	onGroupUpgrade?: (
+		targets: { attendantID: AttendantID; beforeGroupID: number; afterGroupID: number }[]
+	) => void;
 
 	currentState = $derived(
 		this.history.reduce(

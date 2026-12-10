@@ -42,6 +42,7 @@
 
 	import AttendantComponent from './attendant.svelte';
 	import { SingleGameClass, setSingleGameContext } from './game.svelte';
+	import GroupUpgradeOverlay from './groupUpgradeOverlay.svelte';
 
 	let Game = new SingleGameClass();
 	setSingleGameContext(Game);
@@ -54,7 +55,7 @@
 	let Logger = new LoggerClass('single');
 	setLoggerContext(Logger);
 
-	Game.inject({ Logger });
+	Game.inject({ Logger, onGroupUpgrade });
 
 	let attendantFLIPDelay = $state(0);
 
@@ -107,6 +108,7 @@
 	let penaltyRoulette: ReturnType<typeof PenaltyRoulette>;
 	let unlockDialog: ReturnType<typeof UnlockDialog>;
 	let transferAttendantsDialog: ReturnType<typeof TransferAttendantsDialog>;
+	let groupUpgradeOverlay: ReturnType<typeof GroupUpgradeOverlay>;
 
 	$effect(() => {
 		if (Game.history.length === 0) {
@@ -165,6 +167,12 @@
 		if (result) {
 			Game.history.push(new EditHistoryEntry(attendantID, result));
 		}
+	}
+
+	function onGroupUpgrade(
+		targets: { attendantID: AttendantID; beforeGroupID: number; afterGroupID: number }[]
+	) {
+		groupUpgradeOverlay.show(targets);
 	}
 
 	let isShiftKeyDown = $state(false);
@@ -795,6 +803,7 @@
 <UnlockDialog bind:this={unlockDialog} />
 <TransferAttendantsDialog bind:this={transferAttendantsDialog} />
 <RestorePopup />
+<GroupUpgradeOverlay bind:this={groupUpgradeOverlay} />
 
 <style>
 	:global(html) {

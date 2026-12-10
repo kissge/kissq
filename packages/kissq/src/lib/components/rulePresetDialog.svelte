@@ -53,6 +53,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: true,
 						isRemoved: false
 					},
 					{
@@ -73,6 +74,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: true,
 						isRemoved: false
 					},
 					{
@@ -93,6 +95,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: true,
 						isRemoved: false
 					},
 					{
@@ -113,6 +116,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: true,
 						isRemoved: false
 					}
 				],
@@ -139,6 +143,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: false,
 						isRemoved: false
 					},
 					{
@@ -159,6 +164,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: false,
 						isRemoved: false
 					},
 					{
@@ -179,6 +185,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: false,
 						isRemoved: false
 					}
 				],
@@ -209,6 +216,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: false,
 						isRemoved: false
 					},
 					{
@@ -229,6 +237,7 @@
 						multiplyMinimum: 0,
 						attendantLimitOverall: null,
 						combo: null,
+						autoUpgrade: false,
 						isRemoved: false
 					}
 				],

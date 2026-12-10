@@ -44,6 +44,8 @@ export class Rule {
 		public attendantLimitOverall: number | null,
 		/** 連答ルール */
 		public combo: ComboType | null,
+		/** 自動アップグレード */
+		public autoUpgrade: boolean | null,
 		/** 削除済みかどうか */
 		public isRemoved: boolean = false
 	) {}
@@ -548,6 +550,10 @@ export class Rule {
 			arr.push(`全体で勝ち抜けが${this.attendantLimitOverall}人出たら終了`);
 		}
 
+		if (this.autoUpgrade) {
+			arr.push('勝ち抜けたプレイヤーは次のゲームで自動的に上位グループ（A → B → C → …）に移動');
+		}
+
 		return arr;
 	}
 
@@ -587,6 +593,7 @@ export class Rule {
 			rule.multiplyMinimum ?? 0,
 			rule.attendantLimitOverall ?? null,
 			rule.combo ?? null,
+			rule.autoUpgrade ?? false,
 			rule.isRemoved
 		);
 	}

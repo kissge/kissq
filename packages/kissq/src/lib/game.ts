@@ -49,6 +49,9 @@ export abstract class GameClassBase {
 	abstract companionSessionID: string | null;
 
 	abstract Logger: LoggerClass;
+	abstract onGroupUpgrade?: (
+		targets: { attendantID: AttendantID; beforeGroupID: number; afterGroupID: number }[]
+	) => void;
 
 	abstract addAttendant(options: { name?: string; teamID?: number }): void;
 	abstract clickBatsu(attendantID: AttendantID, playSounds_?: boolean): Promise<void>;
@@ -82,8 +85,17 @@ export abstract class GameClassBase {
 		]) as GameClassSerialized;
 	}
 
-	inject({ Logger }: { Logger: LoggerClass }) {
+	inject({
+		Logger,
+		onGroupUpgrade
+	}: {
+		Logger: LoggerClass;
+		onGroupUpgrade?: (
+			targets: { attendantID: AttendantID; beforeGroupID: number; afterGroupID: number }[]
+		) => void;
+	}) {
 		this.Logger = Logger;
+		this.onGroupUpgrade = onGroupUpgrade;
 	}
 
 	clearHistory(Wasedashiki: WasedashikiClass) {
@@ -130,6 +142,23 @@ export abstract class GameClassBase {
 				return [AttendantID(newIndex)];
 			}
 		});
+
+		if (this.onGroupUpgrade && this.rules[0].autoUpgrade) {
+			const targets = [];
+			for (const attendantID of this.previousTrophyGetters) {
+				const beforeGroupID = this.attendants[attendantID].group;
+				const afterGroupID = beforeGroupID + 1;
+
+				if (afterGroupID < this.rules.length) {
+					this.attendants[attendantID].group = afterGroupID;
+					targets.push({ attendantID, beforeGroupID, afterGroupID });
+				}
+			}
+
+			if (targets.length > 0) {
+				this.onGroupUpgrade(targets);
+			}
+		}
 
 		this.history = [];
 		this.gameStartedAt = new SvelteDate();
@@ -295,6 +324,8 @@ type _keys = Exclude<
 		| 'bulkAdjust'
 		| 'addBulkAdjustmentTarget'
 		| 'Logger'
+		| 'inject'
+		| 'onGroupUpgrade'
 		| 'addAttendant'
 		| 'clickBatsu'
 		| '_windowTitle'

@@ -168,6 +168,7 @@
 				multiplyMinimum: rule.multiplyMinimum,
 				attendantLimitOverall: rule.attendantLimitOverall,
 				combo: rule.combo,
+				autoUpgrade: rule.autoUpgrade,
 				isRemoved: rule.isRemoved
 			})
 		)
@@ -339,6 +340,7 @@
 								multiplyMinimum: 0,
 								attendantLimitOverall: null,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -371,6 +373,7 @@
 								multiplyMinimum: 0,
 								attendantLimitOverall: null,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -403,6 +406,7 @@
 								multiplyMinimum: 0,
 								attendantLimitOverall: null,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -435,6 +439,7 @@
 								multiplyMinimum: 0,
 								attendantLimitOverall: null,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -467,6 +472,7 @@
 								multiplyMinimum: 0,
 								attendantLimitOverall: null,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}

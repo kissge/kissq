@@ -204,6 +204,7 @@
 					? null
 					: rules[0].attendantLimitOverall,
 				combo: rule.combo,
+				autoUpgrade: rule.autoUpgrade,
 				isRemoved: rule.isRemoved
 			})
 		)
@@ -475,6 +476,14 @@
 						無制限
 					</label>
 				</div>
+
+				<div>進行</div>
+				<div>
+					<label>
+						<input type="checkbox" bind:checked={rules[0].autoUpgrade} />
+						勝ち抜けると次のゲームで自動的に上位グループに移動
+					</label>
+				</div>
 			</div>
 		{:else}
 			<div class="table">
@@ -510,6 +519,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -546,6 +556,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -582,6 +593,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -618,6 +630,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -654,6 +667,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -690,6 +704,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -726,6 +741,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -762,6 +778,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -798,6 +815,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -834,6 +852,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -870,6 +889,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: null,
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
@@ -906,6 +926,7 @@
 								isAttendantLimitOverallNull: true,
 								attendantLimitOverall: 1,
 								combo: '1212',
+								autoUpgrade: false,
 								isRemoved: false
 							});
 						}}
