@@ -144,7 +144,7 @@
 {#if Game.activeRules.length > 1}
 	<button
 		class="group"
-		style:background-color={`hsl(${(360 / Game.rules.length) * Game.currentState.attendants[ai].group}, 70%, 40%)`}
+		style:background-color={Game.getGroupColor(Game.currentState.attendants[ai].group)}
 		onclick={(event) => {
 			// Click with Shift key pressed or not
 			changeGroup(ai, event.shiftKey ? Game.rules.length - 1 : 1);

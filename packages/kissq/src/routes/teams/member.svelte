@@ -142,7 +142,7 @@
 		{#if Game.activeRules.length > 1}
 			<button
 				class="group"
-				style:background-color={`hsl(${(360 / Game.rules.length) * Game.currentState.attendants[ai].group}, 70%, 40%)`}
+				style:background-color={Game.getGroupColor(Game.currentState.attendants[ai].group)}
 				onclick={() => changeGroup(ai, 1)}
 				{@attach tooltip('このプレイヤーの所属ルールグループを変更します。')}
 			>

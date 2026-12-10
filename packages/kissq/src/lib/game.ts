@@ -201,6 +201,10 @@ export abstract class GameClassBase {
 		});
 	}
 
+	getGroupColor(groupID: number): string {
+		return `hsl(${(360 / this.rules.length) * groupID}, 70%, 40%)`;
+	}
+
 	loadFromSerialized(
 		serialized: GameClassSerialized,
 		target: 'attendants' | 'rules' | 'scores'
@@ -304,6 +308,7 @@ type _keys = Exclude<
 		| 'clickThrough'
 		| 'clickUndo'
 		| 'setChance'
+		| 'getGroupColor'
 		| 'loadFromSerialized'
 		| 'ratingList'
 	>,
