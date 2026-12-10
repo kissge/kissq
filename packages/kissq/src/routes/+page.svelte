@@ -53,7 +53,8 @@
 	setLayoutContext(Layout);
 	let Logger = new LoggerClass('single');
 	setLoggerContext(Logger);
-	Game.Logger = Logger;
+
+	Game.inject({ Logger });
 
 	let attendantFLIPDelay = $state(0);
 

@@ -65,7 +65,7 @@ export class TeamGameClass extends GameClassBase {
 	bulkAdjust = () => {};
 	addBulkAdjustmentTarget = () => {};
 
-	Logger?: LoggerClass;
+	Logger!: LoggerClass;
 
 	currentState = $derived(
 		this.history.reduce(

@@ -48,7 +48,7 @@ export abstract class GameClassBase {
 	abstract gameStartedAt: SvelteDate;
 	abstract companionSessionID: string | null;
 
-	abstract Logger?: LoggerClass;
+	abstract Logger: LoggerClass;
 
 	abstract addAttendant(options: { name?: string; teamID?: number }): void;
 	abstract clickBatsu(attendantID: AttendantID, playSounds_?: boolean): Promise<void>;
@@ -82,6 +82,10 @@ export abstract class GameClassBase {
 		]) as GameClassSerialized;
 	}
 
+	inject({ Logger }: { Logger: LoggerClass }) {
+		this.Logger = Logger;
+	}
+
 	clearHistory(Wasedashiki: WasedashikiClass) {
 		this.previousTrophyGetters = [];
 		this.currentState.attendants.forEach((att, ai) => {
@@ -98,7 +102,7 @@ export abstract class GameClassBase {
 		});
 		this.totalQuestionCount += this.currentState.questionCount - 1;
 
-		this.Logger!.push();
+		this.Logger.push();
 
 		const newAttendants = BrandedArray<Attendant, AttendantID>([...this.attendants]);
 		const removedIndex: number[] = [];

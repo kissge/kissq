@@ -49,9 +49,10 @@
 	setLayoutContext(Layout);
 	let Logger = new LoggerClass('team');
 	setLoggerContext(Logger);
-	Game.Logger = Logger;
 	let DnD = new DnDClass();
 	setDnDContext(DnD);
+
+	Game.inject({ Logger });
 
 	let wallpaper = $state<string | null>(null);
 	let trophy = $state<string | null>(null);

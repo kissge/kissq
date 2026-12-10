@@ -61,7 +61,7 @@ export class SingleGameClass extends GameClassBase {
 		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null
 	);
 
-	Logger?: LoggerClass;
+	Logger!: LoggerClass;
 
 	// dummy
 	teams = BrandedArray<Team, TeamID>([]);
