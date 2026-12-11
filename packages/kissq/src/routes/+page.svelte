@@ -620,14 +620,24 @@
 				if (Game.history.length === 0) {
 					Game.attendants.forEach((att) => (att.group = newGroup));
 				} else {
-					Game.attendants.forEach((att, ai) => {
+					let dangerous = false;
+					Game.currentState.attendants.forEach((att, ai) => {
 						if (att.group !== newGroup) {
+							if (Game.rules[att.group].mode !== Game.rules[newGroup].mode) {
+								dangerous = true;
+							}
 							Game.history.push(new ChangeGroupHistoryEntry(ai, newGroup));
 						}
 					});
+
+					if (dangerous) {
+						Toastify({
+							text: 'ルールモードの変更を伴う危険なグループ変更がありました。'
+						}).showToast();
+					}
 				}
 
-				select.value = '';
+				setTimeout(() => (select.value = ''), 300);
 			}}
 		>
 			<option></option>
