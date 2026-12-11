@@ -118,13 +118,17 @@ export class QuestionConsoleClass {
 				}
 
 				if (message.diff.group != undefined) {
-					const prev = this.Game.history.at(-1);
-					if (prev?.type === 'change-group' && prev.attendantID === message.attendantID) {
-						this.Game.history.pop();
+					if (this.Game.history.length === 0) {
+						this.Game.attendants[message.attendantID].group = message.diff.group;
+					} else {
+						const prev = this.Game.history.at(-1);
+						if (prev?.type === 'change-group' && prev.attendantID === message.attendantID) {
+							this.Game.history.pop();
+						}
+						this.Game.history.push(
+							new ChangeGroupHistoryEntry(message.attendantID, message.diff.group)
+						);
 					}
-					this.Game.history.push(
-						new ChangeGroupHistoryEntry(message.attendantID, message.diff.group)
-					);
 				}
 
 				if (message.diff.nickname != undefined) {

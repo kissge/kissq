@@ -669,17 +669,31 @@
 					{#if activeRules.length > 1}
 						<select
 							bind:value={currentState.attendants[ai].group}
-							onchange={(event) => {
+							oninput={(event) => {
 								const newGroup = Number.parseInt((event.target as HTMLSelectElement).value);
+								if (
+									history.length > 0 &&
+									rules[currentState!.attendants[ai].group].mode !== rules[newGroup].mode
+								) {
+									Toastify({
+										text: 'ゲーム途中でルールモードが変わる危険な変更です。ぶっ壊れたら元に戻してください。'
+									}).showToast();
+								}
+							}}
+							onchange={() =>
 								postMessage({
 									command: 'updateAttendant',
 									attendantID: ai,
-									diff: { group: newGroup }
-								});
-							}}
+									diff: { group: currentState!.attendants[ai].group }
+								})}
 						>
 							{#each activeRules as { i } (i)}
-								<option value={i}>{getGroupSymbol(i)}</option>
+								<option value={i}>
+									{getGroupSymbol(i)}
+									{#if history.length > 0 && rules[currentState.attendants[ai].group].mode !== rules[i].mode}
+										⚠️
+									{/if}
+								</option>
 							{/each}
 						</select>
 					{/if}

@@ -82,13 +82,20 @@
 		const origRule = Game.rules[Game.currentState.attendants[ai].group];
 		const origGroup = Game.currentState.attendants[ai].group;
 		let newGroup = origGroup;
+		const skipped: number[] = [];
 
-		do {
+		while (true) {
 			newGroup = (newGroup + diff) % Game.rules.length;
-		} while (
-			Game.rules[newGroup].isRemoved ||
-			(Game.history.length > 0 && Game.rules[newGroup].mode !== origRule.mode)
-		);
+
+			if (Game.rules[newGroup].isRemoved) {
+				continue;
+			} else if (Game.history.length > 0 && Game.rules[newGroup].mode !== origRule.mode) {
+				skipped.push(newGroup);
+				continue;
+			} else {
+				break;
+			}
+		}
 
 		if (Game.history.length === 0) {
 			Game.attendants[ai].group = newGroup;
@@ -100,9 +107,15 @@
 
 			if (newGroup === origGroup) {
 				Toastify({
-					text: '変更できるグループがありません。ゲームモードが違うグループに変更できるのはゲーム開始直後のみです。'
+					text: '変更できるグループがありません。ゲームモードが違うグループに変更できるのはゲーム開始直後のみです。どうしても変えたい場合は操作盤から変更してください。'
 				}).showToast();
 			} else {
+				if (skipped.length > 0) {
+					Toastify({
+						text: `ゲームモードが違う${skipped.map(getGroupSymbol).join(', ')}グループを飛ばしました。このグループに変更できるのはゲーム開始直後のみです。どうしても変えたい場合は操作盤から変更してください。`
+					}).showToast();
+				}
+
 				Game.history.push(new ChangeGroupHistoryEntry(ai, newGroup));
 			}
 		}
