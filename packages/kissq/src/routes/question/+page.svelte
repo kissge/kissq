@@ -70,6 +70,8 @@
 	let conventionAssist: ReturnType<typeof ConventionAssist>;
 	let showConventionAssist = $state(false);
 
+	let showQuestionCount = $state(true);
+
 	let timeElapsed = $state('');
 	let showTimer = $state(false);
 	let timeTargetString = $state('');
@@ -833,7 +835,13 @@
 	{/if}
 
 	<div>
-		Next: Q{currentState?.questionCount}
+		<button
+			onclick={() => (showQuestionCount = !showQuestionCount)}
+			class="question-count"
+			{@attach tooltip('問題数の表示/非表示')}
+		>
+			Next: Q{showQuestionCount ? currentState?.questionCount : '???'}
+		</button>
 		{#if rules[0]?.questionLimit != null}
 			/ {rules[0].questionLimit}
 		{/if}
@@ -1500,6 +1508,13 @@
 		&:hover input {
 			border-color: #888;
 		}
+	}
+
+	.question-count {
+		padding: 0;
+		margin: 0;
+		background: none;
+		border: none;
 	}
 
 	.answerer-1st {
