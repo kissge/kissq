@@ -700,7 +700,10 @@
 
 					{#if att.life !== 'removed'}
 						{#if battleMode === 'team' && teams}
-							<div class="team-name">
+							<div
+								class="team-name"
+								style:background={`hsl(${(360 / teams.length) * latestAttendants[ai].team}, 90%, 40%)`}
+							>
 								{teams[latestAttendants[ai].team].name || `T-${latestAttendants[ai].team + 1}`}
 							</div>
 							<div class="seat-number">{latestAttendants[ai].seat + 1}</div>
@@ -1229,7 +1232,10 @@
 			.team-name {
 				max-width: 4em;
 				height: 1em;
+				line-height: 1em;
+				color: white;
 				text-align: center;
+				white-space: nowrap;
 				text-fit: shrink;
 			}
 
