@@ -66,7 +66,7 @@
 					</div>
 				</div>
 			{:else if isBannerVisible.target === 'team'}
-				{Game.teams[isBannerVisible.teamID] || 'チーム ' + (isBannerVisible.teamID + 1)}
+				{Game.teams[isBannerVisible.teamID].name || 'チーム ' + (isBannerVisible.teamID + 1)}
 			{/if}
 
 			{#if isBannerVisible.type === 'won'}
