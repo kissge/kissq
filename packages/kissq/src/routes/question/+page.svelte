@@ -701,7 +701,7 @@
 					{#if att.life !== 'removed'}
 						{#if battleMode === 'team' && teams}
 							<div class="team-name">
-								{teams[latestAttendants[ai].team] || `T-${latestAttendants[ai].team + 1}`}
+								{teams[latestAttendants[ai].team].name || `T-${latestAttendants[ai].team + 1}`}
 							</div>
 							<div class="seat-number">{latestAttendants[ai].seat + 1}</div>
 						{/if}
