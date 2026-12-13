@@ -52,21 +52,6 @@
 {/if}
 
 <style>
-	.overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 9998;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		font-size: 3em;
-		font-weight: bold;
-		color: white;
-		user-select: none;
-		background-color: rgba(0, 0, 0, 0.6);
-	}
-
 	.table {
 		display: grid;
 		grid-template-columns: 1fr auto;
