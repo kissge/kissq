@@ -3,7 +3,7 @@
 
 	import { getQuestionConsoleContext } from '$lib/questionConsole.svelte';
 	import { tooltip } from '$lib/tooltip.svelte';
-	import { TeamID } from '$lib/types';
+	import { BrandedArray, TeamID } from '$lib/types';
 
 	import { getDnDContext } from './dnd.svelte';
 	import { getTeamGameContext } from './game.svelte';
@@ -100,14 +100,16 @@
 						`${Game.teams[ti].name || `チーム${ti + 1}`}を削除しますか？\nこの操作は元に戻せません。`
 					)
 				) {
-					Game.attendants = Game.attendants
-						.filter((_, i) => Game.attendants[i].team !== ti)
-						.map((att) => {
-							if (att.team > ti) {
-								return { ...att, team: TeamID(att.team - 1) };
-							}
-							return att;
-						});
+					Game.attendants = BrandedArray<Attendant, AttendantID>(
+						Game.attendants
+							.filter((_, i) => Game.attendants[i].team !== ti)
+							.map((att) => {
+								if (att.team > ti) {
+									return { ...att, team: TeamID(att.team - 1) };
+								}
+								return att;
+							})
+					);
 					Game.teams.splice(ti, 1);
 				}
 			}}
