@@ -318,7 +318,7 @@
 						onclick={() => {
 							usePreset({
 								mode: 'aql',
-								chance: 'endless',
+								chance: 'single',
 								win: 200,
 								isLoseNull: true,
 								lose: -3,
@@ -351,7 +351,7 @@
 						onclick={() => {
 							usePreset({
 								mode: 'aql',
-								chance: 'endless',
+								chance: 'single',
 								win: 70,
 								isLoseNull: true,
 								lose: -3,
@@ -384,7 +384,7 @@
 						onclick={() => {
 							usePreset({
 								mode: 'aql',
-								chance: 'endless',
+								chance: 'single',
 								win: 24,
 								isLoseNull: true,
 								lose: -3,

@@ -23,10 +23,10 @@ export class TeamGameClass extends GameClassBase {
 	rules = $state([
 		Rule.from({
 			mode: 'aql',
-			chance: 'endless',
+			chance: 'single',
 			win: 200,
 			lose: null,
-			questionLimit: null,
+			questionLimit: 40,
 			attendantLimit: null,
 			maru: 1,
 			batsu: 'updown',
