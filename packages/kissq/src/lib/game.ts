@@ -114,6 +114,16 @@ export abstract class GameClassBase {
 		});
 		this.totalQuestionCount += this.currentState.questionCount - 1;
 
+		if (this.battleMode === 'team') {
+			this.currentState.teams.forEach(({ teamLife }, ti) => {
+				this.teams[ti].totalStats = {
+					won: this.teams[ti].totalStats.won + (teamLife === 'won' ? 1 : 0),
+					lost: this.teams[ti].totalStats.lost + (teamLife === 'lost' ? 1 : 0),
+					draw: this.teams[ti].totalStats.draw + (teamLife === 'draw' ? 1 : 0)
+				};
+			});
+		}
+
 		this.Logger.push();
 
 		const newAttendants = BrandedArray<Attendant, AttendantID>([...this.attendants]);

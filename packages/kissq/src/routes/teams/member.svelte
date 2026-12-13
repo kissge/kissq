@@ -101,7 +101,8 @@
 			Game.teams.push({
 				name: '',
 				manualOrder: Game.teams.length,
-				hidden: false
+				hidden: false,
+				totalStats: { won: 0, lost: 0, draw: 0 }
 			});
 		}
 

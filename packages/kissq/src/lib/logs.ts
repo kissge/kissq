@@ -4,7 +4,7 @@ import { getGameContext } from './gameContext';
 import { AttendantID, type BrandedArray, type TeamID } from './types';
 
 import type { WasedashikiMode } from './serial';
-import type { Life } from './state';
+import type { Life, TeamLife } from './state';
 
 export type LogStateEntry = LogStateSingleEntry | LogStateTeamEntry;
 
@@ -35,7 +35,7 @@ export type LogStateTeamEntry = {
 	score: number;
 	life: Life;
 	teamScore: number;
-	teamLife: Life;
+	teamLife: TeamLife;
 	i: AttendantID;
 };
 

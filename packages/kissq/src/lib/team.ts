@@ -5,6 +5,11 @@ export interface Team {
 	name: string;
 	manualOrder: number;
 	hidden: boolean;
+	totalStats: {
+		won: number;
+		lost: number;
+		draw: number;
+	};
 }
 
 export interface TeamDetails extends Team {

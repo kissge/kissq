@@ -7,6 +7,7 @@ import type { HistoryEntry } from './historyEntry';
 import type { Team } from './team';
 
 export type Life = 'alive' | 'won' | 'lost' | 'removed';
+export type TeamLife = Life | 'draw';
 export class AttendantState {
 	lastPenalty: Penalty | null = null;
 
@@ -543,11 +544,12 @@ export type AttendantStateValue = typeof _;
 
 export class TeamState {
 	teamScore: number = 0;
-	teamLife: Life = 'alive';
+	teamLife: TeamLife = 'alive';
 
 	constructor(
 		public attendantIDsPerSeat: (AttendantID[] | undefined)[],
 		public attendants: BrandedArray<AttendantState, AttendantID>,
+		public hidden: boolean,
 		public lifeChangedAt: number | null = null
 	) {
 		if (this.attendants[AttendantID(0)].rule.mode === 'aql') {
@@ -569,7 +571,7 @@ export class TeamState {
 		yasuCount: number | 'next';
 		otherScoreDiff: number | 'transit';
 		teamScore: number;
-		teamLife: Life;
+		teamLife: TeamLife;
 	} {
 		let { maruCount, score, life, trophyCount, yasuCount, otherScoreDiff } = this.attendants[
 			attendantID
@@ -632,7 +634,7 @@ export class TeamState {
 		life: Life;
 		yasuCount: number | 'next';
 		teamScore: number;
-		teamLife: Life;
+		teamLife: TeamLife;
 	} {
 		const { maruCount, batsuCount, score, life, yasuCount } = this.attendants[
 			attendantID
@@ -799,7 +801,10 @@ export class GameState {
 				},
 				teams.map(() => [])
 			)
-			.map((attendantIDsPerSeat) => new TeamState(attendantIDsPerSeat, this.attendants));
+			.map(
+				(attendantIDsPerSeat, ti) =>
+					new TeamState(attendantIDsPerSeat, this.attendants, teams[ti].hidden)
+			);
 
 		if (teams.length > 0) {
 			this.attendants.forEach((att) => {
@@ -916,6 +921,41 @@ export class GameState {
 	checkIfFinished(): this {
 		if (this.ifFinished) {
 			this.latestEvent = { type: 'finished' };
+
+			const visibleTeams = this.teams
+				.map((team, ti) => ({ team, ti }))
+				.filter(({ team }) => !team.hidden);
+
+			if (visibleTeams.length === 0) {
+				return this;
+			}
+
+			if (visibleTeams.every(({ team }) => team.teamScore === visibleTeams[0].team.teamScore)) {
+				// 全チーム同じスコアなら全チーム引き分け
+				visibleTeams.forEach(({ ti }) => {
+					this.teams[ti].teamLife = 'draw';
+				});
+			} else {
+				const bestScore = visibleTeams.reduce(
+					(max, { team }) => Math.max(max, team.teamScore),
+					-Infinity
+				);
+				const winningTeams = new Set(
+					visibleTeams.filter(({ team }) => team.teamScore === bestScore).map(({ ti }) => ti)
+				);
+
+				for (const team of visibleTeams) {
+					this.teams[team.ti].teamLife = winningTeams.has(team.ti) ? 'won' : 'lost';
+				}
+
+				if (winningTeams.size === 1) {
+					this.latestEvent = {
+						type: 'won',
+						target: 'team',
+						teamID: winningTeams.values().next().value!
+					};
+				}
+			}
 		}
 
 		return this;

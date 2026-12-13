@@ -68,7 +68,12 @@
 						manualOrder: ai
 					}))
 			);
-			Game.teams = teams.map(() => ({ name: '', manualOrder: Game.teams.length, hidden: false }));
+			Game.teams = teams.map(() => ({
+				name: '',
+				manualOrder: Game.teams.length,
+				hidden: false,
+				totalStats: { won: 0, lost: 0, draw: 0 }
+			}));
 			Wasedashiki.buttonMapping = {};
 			Wasedashiki.answerers = [];
 			Wasedashiki.lastButtonID = undefined;
@@ -82,7 +87,8 @@
 				...Array.from({ length: teamCount - Game.teams.length }, () => ({
 					name: '',
 					manualOrder: ++order,
-					hidden: false
+					hidden: false,
+					totalStats: { won: 0, lost: 0, draw: 0 }
 				}))
 			);
 		}

@@ -150,7 +150,8 @@
 			Array.from(new Set(Game.attendants.map(({ team }) => team)), (_, manualOrder) => ({
 				name: '',
 				manualOrder,
-				hidden: false
+				hidden: false,
+				totalStats: { won: 0, lost: 0, draw: 0 }
 			}))
 		);
 
@@ -273,7 +274,8 @@
 				Game.teams.push({
 					name: '',
 					manualOrder: Game.teams.length,
-					hidden: false
+					hidden: false,
+					totalStats: { won: 0, lost: 0, draw: 0 }
 				});
 				Game.attendants.push({
 					name: '',
@@ -388,7 +390,9 @@
 						manualOrder: 0
 					}
 				]);
-				Game.teams = BrandedArray<Team, TeamID>([{ name: '', manualOrder: 0, hidden: false }]);
+				Game.teams = BrandedArray<Team, TeamID>([
+					{ name: '', manualOrder: 0, hidden: false, totalStats: { won: 0, lost: 0, draw: 0 } }
+				]);
 				Wasedashiki.buttonMapping = {};
 				Wasedashiki.answerers = [];
 				Wasedashiki.lastButtonID = undefined;
