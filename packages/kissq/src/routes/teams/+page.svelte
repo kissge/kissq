@@ -562,17 +562,6 @@
 		}
 	}
 
-	#other-menu:popover-open {
-		position: absolute;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.2em;
-		margin-bottom: 0.25em;
-		position-area: top;
-		border: 0;
-		box-shadow: 0 0 5px #0008;
-	}
-
 	:global(.tippy-box:has(button)) {
 		font-size: 1.2em;
 		text-align: center;
