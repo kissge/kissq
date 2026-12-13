@@ -254,7 +254,7 @@
 
 	<Footer>
 		<button
-			onclick={Game.clickThrough}
+			onclick={() => Game.clickThrough()}
 			class={{
 				blink: Game.currentState.attendants.some(
 					({ yasuCount, rule: { yasuMode, yasuPerBatsu } }) =>
