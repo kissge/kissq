@@ -17,6 +17,7 @@ export interface Attendant {
 export function loadFromHash(team?: boolean): {
 	attendants: BrandedArray<Attendant, AttendantID>;
 	buttonMapping?: Record<AttendantID, ButtonID>;
+	totalQuestionCount: number;
 } | null {
 	try {
 		const url = new URL(document.URL);
@@ -32,6 +33,8 @@ export function loadFromHash(team?: boolean): {
 
 		const attendants = names.attendants as BrandedArray<Attendant, AttendantID>;
 		const buttonMapping = names.buttonMapping as Record<AttendantID, ButtonID> | undefined;
+		const totalQuestionCount =
+			'totalQuestionCount' in names ? (names.totalQuestionCount as number) : 0;
 
 		if (team && attendants.every(({ team, seat }) => team === 0 && seat === 0)) {
 			const half = Math.ceil(attendants.length / 2);
@@ -41,7 +44,7 @@ export function loadFromHash(team?: boolean): {
 			});
 		}
 
-		return { attendants, buttonMapping };
+		return { attendants, buttonMapping, totalQuestionCount };
 	} catch {
 		return null;
 	}

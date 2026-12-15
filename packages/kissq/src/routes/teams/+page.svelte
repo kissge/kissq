@@ -136,6 +136,7 @@
 			const groups = Math.max(...data.attendants.map(({ group }) => group));
 			Game.rules = Array.from({ length: groups + 1 }, () => Game.rules[0]);
 			Game.attendants = data.attendants;
+			Game.totalQuestionCount = data.totalQuestionCount;
 			Wasedashiki.buttonMapping = data.buttonMapping ?? {};
 			Wasedashiki.buttonMappingRestored = Object.keys(Wasedashiki.buttonMapping).length > 0;
 		} else {

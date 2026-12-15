@@ -46,7 +46,8 @@
 			? encodeURIComponent(
 					JSON.stringify({
 						attendants: Game.latestAttendants,
-						buttonMapping: Wasedashiki.buttonMapping
+						buttonMapping: Wasedashiki.buttonMapping,
+						totalQuestionCount: Game.totalQuestionCount
 					})
 				)
 			: ''
