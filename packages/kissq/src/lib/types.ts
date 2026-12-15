@@ -31,6 +31,10 @@ export type BrandedArray<T, Index extends number> = StripArrayMember<Array<T>> &
 	[K in Index]: T;
 } & {
 	at(index: Index): T | undefined;
+	filter<S extends T>(
+		predicate: (value: T, index: Index, array: T[]) => value is S,
+		thisArg?: any
+	): S[];
 	filter(callbackfn: (value: T, index: Index, array: BrandedArray<T, Index>) => unknown): T[];
 	findIndex(callbackfn: (value: T, index: Index, array: BrandedArray<T, Index>) => unknown): Index;
 	flat(): (T extends Array<infer U> ? U : T)[];

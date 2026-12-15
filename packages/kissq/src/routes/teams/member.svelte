@@ -125,9 +125,11 @@
 		}
 
 		// teamが空になったかもしれないので、前に詰める
-		const emptyTeams = Array.from({ length: Game.currentState.teams.length }, (_, ti) =>
-			Game.currentState.teams[TeamID(ti)].attendantIDsPerSeat.flat().length > 0 ? null : ti
-		).filter((v): v is number => v != null);
+		const emptyTeams = Game.currentState.teams
+			.map((_, ti) =>
+				Game.currentState.teams[TeamID(ti)].attendantIDsPerSeat.flat().length > 0 ? null : ti
+			)
+			.filter((v) => v != null);
 		for (const att of Game.attendants) {
 			att.team = TeamID(att.team - emptyTeams.filter((t) => t < att.team).length);
 		}
