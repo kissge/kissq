@@ -1,6 +1,8 @@
 import { untrack } from 'svelte';
 
-import { TeamID, type AttendantID, type BrandedArray, type ButtonID } from './types';
+import { BrandedArray, TeamID, type AttendantID, type ButtonID } from './types';
+
+import type { Team } from './team';
 
 export interface Attendant {
 	name: string;
@@ -14,11 +16,7 @@ export interface Attendant {
 	nickname?: string;
 }
 
-export function loadFromHash(team?: boolean): {
-	attendants: BrandedArray<Attendant, AttendantID>;
-	buttonMapping?: Record<AttendantID, ButtonID>;
-	totalQuestionCount: number;
-} | null {
+export function loadFromHash(team?: boolean): StoredState | null {
 	try {
 		const url = new URL(document.URL);
 		if (url.hash.length <= 1) {
@@ -34,9 +32,18 @@ export function loadFromHash(team?: boolean): {
 		const attendants = names.attendants as BrandedArray<Attendant, AttendantID>;
 		const buttonMapping = names.buttonMapping as Record<AttendantID, ButtonID> | undefined;
 		const totalQuestionCount =
-			'totalQuestionCount' in names ? (names.totalQuestionCount as number) : 0;
+			'totalQuestionCount' in names ? (names.totalQuestionCount as number | undefined) : undefined;
+		let teams = 'teams' in names ? (names.teams as BrandedArray<Team, TeamID>) : undefined;
 
-		if (team && attendants.every(({ team, seat }) => team === 0 && seat === 0)) {
+		if (
+			team &&
+			(!teams || teams.length === 0) &&
+			attendants.every(({ team, seat }) => team === 0 && seat === 0)
+		) {
+			teams = BrandedArray<Team, TeamID>([
+				{ name: '', manualOrder: 0, hidden: false, totalStats: { won: 0, lost: 0, draw: 0 } },
+				{ name: '', manualOrder: 1, hidden: false, totalStats: { won: 0, lost: 0, draw: 0 } }
+			]);
 			const half = Math.ceil(attendants.length / 2);
 			attendants.forEach((attendant, index) => {
 				attendant.team = TeamID(Math.floor(index / half));
@@ -44,35 +51,41 @@ export function loadFromHash(team?: boolean): {
 			});
 		}
 
-		return { attendants, buttonMapping, totalQuestionCount };
+		return { attendants, buttonMapping, totalQuestionCount, teams };
 	} catch {
 		return null;
 	}
 }
 
 export function saveToHash(
-	attendants: BrandedArray<Attendant, AttendantID> | undefined,
-	buttonMapping: Record<AttendantID, ButtonID>
+	attendants: BrandedArray<Attendant, AttendantID>,
+	buttonMapping: Record<AttendantID, ButtonID>,
+	teams: BrandedArray<Team, TeamID>
 ): void {
-	if (!attendants) {
-		return;
-	}
 	const data = {
 		attendants: attendants.map((att) => ({
 			...att,
 			totalScore: { maru: 0, batsu: 0 },
 			trophyCount: 0
 		})),
-		buttonMapping
-	};
-	void data;
+		buttonMapping,
+		teams: teams.map((team) => ({
+			...team,
+			totalStats: { won: 0, lost: 0, draw: 0 }
+		}))
+	} satisfies Omit<Required<StoredState>, 'totalQuestionCount'>;
+
+	const hash = encodeURIComponent(JSON.stringify(data));
 
 	untrack(() => {
-		if (data.attendants.every(({ name }) => name === '')) {
+		if (
+			data.attendants.every(({ name }) => name === '') &&
+			data.teams.every(({ name }) => name === '')
+		) {
 			window.history.replaceState(null, '', ' ');
 		} else {
 			const url = new URL(document.URL);
-			url.hash = encodeURIComponent(JSON.stringify(data));
+			url.hash = hash;
 			location.replace(url);
 		}
 	});
@@ -89,4 +102,11 @@ export function han2zen(str: string) {
 					.map(({ segment: c }) => String.fromCodePoint(c.codePointAt(0)! + 0xfee0))
 					.join('')
 			);
+}
+
+export interface StoredState {
+	attendants: BrandedArray<Attendant, AttendantID>;
+	buttonMapping: Record<AttendantID, ButtonID> | undefined;
+	totalQuestionCount?: number;
+	teams?: BrandedArray<Team, TeamID>;
 }

@@ -83,13 +83,28 @@ export class TeamGameClass extends GameClassBase {
 	);
 
 	attendantsPerTeam = $derived.by(() => {
+		const teams = this.teams.map<TeamDetails | undefined>((team, ti) => ({
+			...team,
+			ti,
+			seats: []
+		}));
+		for (const att of this.attendants) {
+			teams[att.team] ??= {
+				name: '',
+				manualOrder: att.team,
+				hidden: false,
+				totalStats: { won: 0, lost: 0, draw: 0 },
+				ti: att.team,
+				seats: []
+			};
+		}
 		const atts = this.attendants.reduce(
 			(acc, att, ai) => {
 				acc[att.team].seats[att.seat] ??= [];
 				acc[att.team].seats[att.seat]!.push({ att, ai });
 				return acc;
 			},
-			this.teams.map<TeamDetails>((team, ti) => ({ ...team, ti, seats: [] }))
+			teams as BrandedArray<TeamDetails, TeamID>
 		);
 
 		return atts;

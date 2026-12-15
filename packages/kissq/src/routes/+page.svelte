@@ -212,7 +212,8 @@
 			const groups = Math.max(...data.attendants.map(({ group }) => group));
 			Game.rules = Array.from({ length: groups + 1 }, () => Game.rules[0]);
 			Game.attendants = data.attendants;
-			Game.totalQuestionCount = data.totalQuestionCount;
+			Game.totalQuestionCount = data.totalQuestionCount ?? 0;
+			Game.teams = data.teams ?? Game.teams;
 			Wasedashiki.buttonMapping = data.buttonMapping ?? {};
 			Wasedashiki.buttonMappingRestored = Object.keys(Wasedashiki.buttonMapping).length > 0;
 		} else {
@@ -297,7 +298,7 @@
 	});
 
 	$effect(() => {
-		saveToHash(Game.latestAttendants, Wasedashiki.buttonMapping);
+		saveToHash(Game.latestAttendants, Wasedashiki.buttonMapping, Game.teams);
 	});
 </script>
 

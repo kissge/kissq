@@ -14,6 +14,8 @@
 	import LimitIndicator from './limitIndicator.svelte';
 	import RuleDetailsDialog from './ruleDetailsDialog.svelte';
 
+	import type { StoredState } from '$lib/attendant';
+
 	let {
 		battleMode,
 		showTotalOverride,
@@ -47,8 +49,9 @@
 					JSON.stringify({
 						attendants: Game.latestAttendants,
 						buttonMapping: Wasedashiki.buttonMapping,
-						totalQuestionCount: Game.totalQuestionCount
-					})
+						totalQuestionCount: Game.totalQuestionCount,
+						teams: Game.teams
+					} satisfies StoredState)
 				)
 			: ''
 	);
