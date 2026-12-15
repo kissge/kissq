@@ -14,12 +14,14 @@
 		seats,
 		ti,
 		atts,
-		si
+		si,
+		showTotalOverride
 	}: {
 		seats: ({ att: Attendant; ai: AttendantID }[] | undefined)[];
 		ti: TeamID;
 		atts: { att: Attendant; ai: AttendantID }[];
 		si: number;
+		showTotalOverride: boolean;
 	} = $props();
 
 	let Game = getTeamGameContext();
@@ -46,13 +48,15 @@
 {#if !atts.every(({ ai }) => Game.currentState.attendants[ai].life === 'removed')}
 	<div
 		class="grid-wrapper"
-		class:group-by-seat={Game.currentState.defaultRule.mode === 'aql' ||
-			Game.currentState.defaultRule.mode === 'product'}
+		class:group-by-seat={(Game.currentState.defaultRule.mode === 'aql' ||
+			Game.currentState.defaultRule.mode === 'product') &&
+			!showTotalOverride}
 	>
 		<div
 			class="seat-id"
 			style:grid-row={`${rowStart} / span ${atts.length}`}
 			style:display={atts.length > 0 &&
+			!showTotalOverride &&
 			(Game.currentState.defaultRule.mode === 'aql' ||
 				Game.currentState.defaultRule.mode === 'product')
 				? ''
@@ -66,6 +70,7 @@
 			class="seat-total"
 			style:grid-row={`${rowStart} / span ${atts.length}`}
 			style:display={atts.length > 0 &&
+			!showTotalOverride &&
 			(Game.currentState.defaultRule.mode === 'aql' ||
 				Game.currentState.defaultRule.mode === 'product')
 				? ''
@@ -87,7 +92,7 @@
 		</div>
 
 		{#each atts.filter(({ ai }) => Game.currentState.attendants[ai]?.life !== 'removed') as { ai }, mi (mi)}
-			<Member {ti} {si} {ai} {mi} {rowStart} {batsuCount} />
+			<Member {ti} {si} {ai} {mi} {rowStart} {batsuCount} {showTotalOverride} />
 		{/each}
 	</div>
 {/if}

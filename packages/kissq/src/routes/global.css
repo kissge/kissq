@@ -282,6 +282,7 @@ main.main {
 }
 
 .overlay {
+	all: unset;
 	position: fixed;
 	inset: 0;
 	z-index: 9998;
@@ -294,6 +295,13 @@ main.main {
 	color: white;
 	user-select: none;
 	background-color: rgba(0, 0, 0, 0.6);
+
+	&:hover,
+	&:focus,
+	&:active,
+	&.active {
+		box-shadow: none !important;
+	}
 }
 
 [popover] {

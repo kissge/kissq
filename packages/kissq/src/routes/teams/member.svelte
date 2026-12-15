@@ -18,7 +18,8 @@
 		ai,
 		mi,
 		rowStart,
-		batsuCount
+		batsuCount,
+		showTotalOverride
 	}: {
 		ti: TeamID;
 		si: number;
@@ -26,6 +27,7 @@
 		mi: number;
 		rowStart: number;
 		batsuCount: number;
+		showTotalOverride: boolean;
 	} = $props();
 
 	let Game = getTeamGameContext();
@@ -72,6 +74,7 @@
 	class:first-member={si === 0 && mi === 0}
 	class:with-seat={Game.currentState.defaultRule.mode === 'aql' ||
 		Game.currentState.defaultRule.mode === 'product'}
+	class:showTotalOverride
 	{@attach Game.currentState.teams[ti].teamLife === 'alive' &&
 		(Game.currentState.defaultRule.mode === 'aql' ? batsuCount < 2 : true) &&
 		sAtt?.life === 'alive' &&
@@ -227,6 +230,13 @@
 			</span>
 		{/key}
 	</div>
+
+	{#if showTotalOverride}
+		<div class="total-stats">
+			{sAtt.totalScore.maru + sAtt.trueMaruCount}〇{sAtt.totalScore.batsu + sAtt.trueBatsuCount}×
+		</div>
+	{/if}
+
 	{#if Game.currentState.teams[ti].teamLife === 'alive' && (Game.currentState.defaultRule.mode === 'aql' ? batsuCount < 2 : true) && sAtt?.life === 'alive' && sAtt.yasuDisplay === 0}
 		<div class="buttons" data-attendant-id={ai}>
 			<div style=" position: absolute; pointer-events: none;opacity: 0">
@@ -311,6 +321,15 @@
 
 		&.with-seat {
 			grid-column: 2 / -2;
+		}
+
+		&.showTotalOverride {
+			grid-column: 1 / -1;
+			.drag-handle,
+			.yasu,
+			.score {
+				display: none;
+			}
 		}
 
 		&[draggable='true'] {
@@ -423,6 +442,10 @@
 			&:is(:hover > *) {
 				color: #000;
 			}
+		}
+
+		.total-stats {
+			padding: 0 0.5em;
 		}
 
 		.buttons {

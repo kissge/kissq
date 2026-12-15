@@ -108,6 +108,17 @@ export class TeamGameClass extends GameClassBase {
 		return getRankingOf(this.currentState.teams, (t) => t.sortScore());
 	}
 
+	get latestTeamDetails(): BrandedArray<TeamDetails, TeamID> {
+		return this.attendantsPerTeam.map(({ totalStats, ...team }) => ({
+			...team,
+			totalStats: {
+				won: totalStats.won + (this.currentState.teams[team.ti].teamLife === 'won' ? 1 : 0),
+				lost: totalStats.lost + (this.currentState.teams[team.ti].teamLife === 'lost' ? 1 : 0),
+				draw: totalStats.draw + (this.currentState.teams[team.ti].teamLife === 'draw' ? 1 : 0)
+			}
+		}));
+	}
+
 	addAttendant({ name, teamID }: { name?: string; teamID?: TeamID }): Attendant {
 		if (teamID === undefined) {
 			throw new Error('teamID is required');

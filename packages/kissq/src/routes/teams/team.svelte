@@ -14,10 +14,12 @@
 
 	let {
 		seats,
-		ti
+		ti,
+		showTotalOverride
 	}: {
 		seats: ({ att: Attendant; ai: AttendantID }[] | undefined)[];
 		ti: TeamID;
+		showTotalOverride: boolean;
 	} = $props();
 
 	let Game = getTeamGameContext();
@@ -33,7 +35,10 @@
 </script>
 
 <div class="life">
-	{#if Game.currentState.teams[ti].teamLife === 'won' || Game.currentState.ifFinished}
+	{#if showTotalOverride}
+		{Game.latestTeamDetails[ti].totalStats.won}勝{Game.latestTeamDetails[ti].totalStats.lost}敗{Game
+			.latestTeamDetails[ti].totalStats.draw}分
+	{:else if Game.currentState.teams[ti].teamLife === 'won' || Game.currentState.ifFinished}
 		<div class="won">{Game.currentState.teamRanks[ti]} 位</div>
 	{:else if Game.currentState.teams[ti].teamLife === 'lost'}
 		<div class="lost">失格</div>
@@ -44,26 +49,30 @@
 	<input placeholder={`チーム${ti + 1}`} bind:value={Game.teams[ti].name} />
 </div>
 
-<div
-	class="team-score"
-	style:background={`hsl(${(360 / Game.currentState.teams.length) * ti}, 90%, 40%)`}
-	{@attach tooltip('チームの総得点')}
->
-	{#key Game.currentState.teams[ti].teamScore}
-		<span in:fade>
-			{Game.currentState.teams[ti].teamScore}
-		</span>
-	{/key}
-</div>
+{#if !showTotalOverride}
+	<div
+		class="team-score"
+		style:background={`hsl(${(360 / Game.currentState.teams.length) * ti}, 90%, 40%)`}
+		{@attach tooltip('チームの総得点')}
+	>
+		{#key Game.currentState.teams[ti].teamScore}
+			<span in:fade>
+				{Game.currentState.teams[ti].teamScore}
+			</span>
+		{/key}
+	</div>
+{/if}
 
 <div
 	class="members"
-	class:with-seat={Game.currentState.defaultRule.mode === 'aql' ||
-		Game.currentState.defaultRule.mode === 'product'}
+	class:with-seat={(Game.currentState.defaultRule.mode === 'aql' ||
+		Game.currentState.defaultRule.mode === 'product') &&
+		!showTotalOverride}
+	class:showTotalOverride
 >
 	{#each seats as atts, si (atts?.map(({ ai }) => ai).join(',') ?? si)}
 		{#if atts}
-			<Seat {seats} {ti} {atts} {si} />
+			<Seat {seats} {ti} {atts} {si} {showTotalOverride} />
 		{/if}
 	{/each}
 
@@ -154,9 +163,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		padding: 0 0.5em;
 		font-size: 0.8em;
 		font-weight: bold;
 		color: #fff;
+		white-space: nowrap;
 		text-shadow:
 			0px 10px 50px #444,
 			0px 10px 50px #444;
@@ -193,6 +204,10 @@
 		&.with-seat {
 			grid-template-columns: 2em 1fr 2em 2.5em;
 			padding-right: 0;
+		}
+
+		&.showTotalOverride {
+			grid-template-columns: 1fr auto;
 		}
 	}
 

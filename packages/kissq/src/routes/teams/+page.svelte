@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isUnlocked } from 'kissunlocklib';
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { fade, fly } from 'svelte/transition';
@@ -57,6 +58,8 @@
 	let wallpaper = $state<string | null>(null);
 	let trophy = $state<string | null>(null);
 
+	let showTotalOverride = $state(false);
+
 	let logDialog: ReturnType<typeof LogDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 	let starEditDialog: ReturnType<typeof StarEditDialog>;
@@ -97,6 +100,12 @@
 			main.style.setProperty('--trophy-image', trophy ? `url(${trophy})` : '');
 			window.localStorage.setItem('wallpaper', wallpaper || '');
 			window.localStorage.setItem('trophy', trophy || '');
+		}
+	}
+
+	async function toggleTotalOverride() {
+		if (await isUnlocked()) {
+			showTotalOverride = !showTotalOverride;
 		}
 	}
 
@@ -210,7 +219,7 @@
 		: 'auto 1fr auto'}
 	class="main"
 >
-	<Header battleMode="team" showTotalOverride={false} {editRule} />
+	<Header battleMode="team" {showTotalOverride} {editRule} />
 
 	<QuestionWindow blur={false} />
 
@@ -227,9 +236,10 @@
 				<div
 					class="team"
 					animate:flip={{ duration: 200 }}
-					class:won={Game.currentState.teams[ti].teamLife === 'won'}
+					class:won={!showTotalOverride && Game.currentState.teams[ti].teamLife === 'won'}
+					class:showTotalOverride
 				>
-					<TeamComponent {seats} {ti} />
+					<TeamComponent {seats} {ti} {showTotalOverride} />
 				</div>
 			{:else}
 				<div class="no-team" {@attach wave()}>🍔チームがありません🍔</div>
@@ -367,6 +377,22 @@
 		})}
 	>
 		早稲田式連携の接続を開始する
+	</button>
+	<button
+		class:active={showTotalOverride}
+		onclick={toggleTotalOverride}
+		{@attach tooltip(
+			'今日の通算成績表示に切り替えます（団体戦の内容も合算されています）（※この機能はアンロックが必要です）。',
+			{ placement: 'left' }
+		)}
+	>
+		通算成績表示
+		{#if showTotalOverride}
+			ON<small>（をOFFにする）</small>
+		{:else}
+			OFF<small>（をONにする）</small>
+		{/if}
+		🔒
 	</button>
 
 	<h3>プレイヤー情報の操作</h3>
@@ -525,6 +551,11 @@
 		&.won {
 			background-color: rgba(114 250 114 / 0.5);
 			box-shadow: 0 2px 2px 6px rgb(61 184 61);
+		}
+
+		&.showTotalOverride {
+			/** スコアは出さない */
+			grid-template-columns: auto minmax(0, 1fr) 0;
 		}
 
 		&:hover {
