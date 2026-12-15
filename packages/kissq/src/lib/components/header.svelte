@@ -92,7 +92,7 @@
 <header id="global-header" bind:clientHeight={Layout.headerClientHeight}>
 	{#if showTotalOverride}
 		<div>
-			Total: {Game.totalQuestionCount + Game.currentState.questionCount - 1} Q's
+			通算{Game.totalQuestionCount + Game.currentState.questionCount - 1}問
 		</div>
 	{:else}
 		<div>
