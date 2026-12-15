@@ -1,6 +1,6 @@
 import { Rule, type Penalty, type RuleType } from './rule';
 import { AttendantID, BrandedArray, TeamID } from './types';
-import { arrayCompare, NotAvailable } from './utils';
+import { arrayCompare, maybeUndefined, NotAvailable } from './utils';
 
 import type { Attendant } from './attendant';
 import type { HistoryEntry } from './historyEntry';
@@ -803,7 +803,11 @@ export class GameState {
 			)
 			.map(
 				(attendantIDsPerSeat, ti) =>
-					new TeamState(attendantIDsPerSeat, this.attendants, teams[ti].hidden)
+					new TeamState(
+						attendantIDsPerSeat,
+						this.attendants,
+						maybeUndefined(teams[ti])?.hidden ?? false
+					)
 			);
 
 		if (teams.length > 0) {
