@@ -219,6 +219,7 @@
 		anchor-name: --global-header;
 		font-size: 1em;
 		font-weight: bold;
+		user-select: none;
 		background: #eee;
 
 		h1 {
