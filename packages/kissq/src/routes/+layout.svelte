@@ -17,8 +17,6 @@
 		'ResizeObserver loop completed with undelivered notifications.': false
 	} as Record<string, string | false>;
 	function handleError(event: ErrorEvent | PromiseRejectionEvent) {
-		event.preventDefault();
-		console.error('Error event:', event);
 		const rawMessage = 'message' in event ? event.message : event.reason.message;
 
 		if (knownErrors[rawMessage] === false) {
