@@ -48,7 +48,7 @@
 
 {#if isBannerVisible}
 	<div class="banner-bg" transition:fade>
-		<Stars type={isBannerVisible.type} />
+		<Stars event={isBannerVisible} />
 	</div>
 
 	<div class={['banner', isBannerVisible.type]} transition:slide={{ axis: 'x' }}>

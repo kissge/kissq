@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import type { GameEventType } from '$lib/state';
+	import { getGameContext } from '$lib/gameContext';
 
-	let { type }: { type: GameEventType } = $props();
+	import type { GameEvent } from '$lib/state';
+
+	const Game = getGameContext();
+
+	let { event }: { event: GameEvent } = $props();
 
 	let emoji = $state<string>();
 	let speed = $state(0.8); // seconds
@@ -11,8 +15,21 @@
 	let now = new Date();
 
 	onMount(() => {
-		if (type === 'star') {
+		if (event.type === 'star') {
 			emoji = '⭐️';
+			return;
+		}
+
+		const name =
+			event.target === 'single'
+				? Game.attendants[event.attendantID].name + Game.attendants[event.attendantID].nickname
+				: event.target === 'team'
+					? Game.teams[event.teamID].name
+					: undefined;
+		const hasEmoji = name?.match(/\p{RGI_Emoji}/gv) as string[] | null;
+
+		if (hasEmoji && Math.random() < 0.2) {
+			emoji = hasEmoji[Math.floor(Math.random() * hasEmoji.length)];
 		} else if (now.getMonth() == 11 && 23 <= now.getDate() && now.getDate() <= 25) {
 			emoji = '❄';
 			speed = 2;
