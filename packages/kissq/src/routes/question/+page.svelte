@@ -1634,6 +1634,10 @@
 		}
 	}
 
+	:global(dialog) {
+		z-index: 1000;
+	}
+
 	:global(.toastify) {
 		font-size: 1em;
 	}
