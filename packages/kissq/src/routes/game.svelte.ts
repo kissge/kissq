@@ -6,7 +6,7 @@ import { han2zen, type Attendant } from '$lib/attendant';
 import { GameClassBase } from '$lib/game';
 import { BatsuHistoryEntry, BulkAdjustHistoryEntry, type HistoryEntry } from '$lib/historyEntry';
 import { LoggerClass } from '$lib/logs';
-import { Rule, type Penalty } from '$lib/rule';
+import { defaultSingleRule, Rule, type Penalty } from '$lib/rule';
 import { playSound } from '$lib/sound';
 import { GameState, type GameEvent } from '$lib/state';
 import { AttendantID, BrandedArray, TeamID } from '$lib/types';
@@ -19,28 +19,7 @@ export class SingleGameClass extends GameClassBase {
 	battleMode = 'single' as const;
 
 	attendants = $state(BrandedArray<Attendant, AttendantID>([]));
-	rules = $state([
-		Rule.from({
-			mode: 'marubatsu',
-			chance: 'endless',
-			win: 7,
-			lose: 3,
-			questionLimit: null,
-			attendantLimit: null,
-			maru: 1,
-			batsu: 1,
-			transit: false,
-			yasuPerMaru: null,
-			yasuMode: 'constant',
-			yasuPerBatsu: 0,
-			roulette: null,
-			bulkAdjustment: null,
-			multiplyMinimum: 0,
-			attendantLimitOverall: null,
-			combo: null,
-			autoUpgrade: false
-		})
-	]);
+	rules = $state([defaultSingleRule]);
 	history = $state<HistoryEntry[]>([]);
 	gameTitle = $state('');
 	totalQuestionCount = $state(0);

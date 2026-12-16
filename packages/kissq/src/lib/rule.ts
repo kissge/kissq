@@ -679,6 +679,48 @@ export class Rule {
 	}
 }
 
+export const defaultSingleRule = Rule.from({
+	mode: 'marubatsu',
+	chance: 'endless',
+	win: 7,
+	lose: 3,
+	questionLimit: null,
+	attendantLimit: null,
+	maru: 1,
+	batsu: 1,
+	transit: false,
+	yasuPerMaru: null,
+	yasuMode: 'constant',
+	yasuPerBatsu: 0,
+	roulette: null,
+	bulkAdjustment: null,
+	multiplyMinimum: 0,
+	attendantLimitOverall: null,
+	combo: null,
+	autoUpgrade: false
+});
+
+export const defaultTeamRule = Rule.from({
+	mode: 'aql',
+	chance: 'single',
+	win: 200,
+	lose: null,
+	questionLimit: 40,
+	attendantLimit: null,
+	maru: 1,
+	batsu: 'updown',
+	transit: false,
+	yasuPerMaru: null,
+	yasuMode: 'constant',
+	yasuPerBatsu: 0,
+	roulette: null,
+	bulkAdjustment: null,
+	multiplyMinimum: 0,
+	attendantLimitOverall: null,
+	combo: null,
+	autoUpgrade: false
+});
+
 // oxlint-disable-next-line no-misused-spread
 const _ = { ...({} as Rule) };
 /** List up possibly non-existent properties due to backward compatibility */
