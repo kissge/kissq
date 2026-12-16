@@ -21,7 +21,16 @@ type StripArrayMember<T> = {
 	[
 		K in keyof T as number extends K
 			? never
-			: K extends 'at' | 'filter' | 'findIndex' | 'flat' | 'flatMap' | 'forEach' | 'map' | 'reduce'
+			: K extends
+						| 'at'
+						| 'filter'
+						| 'findIndex'
+						| 'flat'
+						| 'flatMap'
+						| 'forEach'
+						| 'map'
+						| 'reduce'
+						| 'some'
 				? never
 				: K
 	]: T[K];
@@ -66,7 +75,13 @@ export type BrandedArray<T, Index extends number> = StripArrayMember<Array<T>> &
 		) => U,
 		initialValue: U
 	): U;
+	some(
+		predicate: (value: T, index: Index, array: BrandedArray<T, Index>) => unknown,
+		thisArg?: any
+	): boolean;
 };
 export function BrandedArray<T, Index extends number>(arr: T[]): BrandedArray<T, Index> {
 	return arr as BrandedArray<T, Index>;
 }
+
+const foo = Array.prototype.some;

@@ -538,6 +538,25 @@
 		}
 	}
 
+	function getSameSeatAttendantIDs(ai: AttendantID) {
+		return new Set(
+			latestAttendants
+				.map((att, ai) => ({ ...att, ai }))
+				.filter(
+					({ team, seat }) =>
+						team === latestAttendants[ai].team && seat === latestAttendants[ai].seat
+				)
+				.map(({ ai }) => ai)
+		);
+	}
+
+	function isSeatLost(ai: AttendantID) {
+		const sameSeatAttendantIDs = getSameSeatAttendantIDs(ai);
+		return currentState?.attendants.some(
+			(att, ai) => sameSeatAttendantIDs.has(ai) && att.life === 'lost'
+		);
+	}
+
 	function clamp(value: number, min: number = 0, max: number = 100) {
 		return Math.min(Math.max(value, min), max);
 	}
@@ -757,7 +776,7 @@
 						{/if}
 						{#if att.life === 'won'}
 							<span class="won" transition:fade>勝ち</span>
-						{:else if att.life === 'lost'}
+						{:else if att.life === 'lost' || isSeatLost(ai)}
 							<span class="lost" transition:fade>
 								{#if battleMode === 'team'}封鎖{:else}失格{/if}
 							</span>
