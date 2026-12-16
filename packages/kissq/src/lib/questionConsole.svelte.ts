@@ -7,7 +7,7 @@ import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
 import { getGameContext } from './gameContext';
 import { AddStarHistoryEntry, ChangeGroupHistoryEntry, type HistoryEntry } from './historyEntry';
 import { Rule, type RulePOJO } from './rule';
-import { BrandedArray, type ButtonID, TeamID, type AttendantID } from './types';
+import { BrandedArray, type ButtonID, TeamID, type AttendantID, type DataOnly } from './types';
 
 import type { Attendant } from './attendant';
 import type { GameClassSerialized } from './game';
@@ -256,9 +256,9 @@ export type OutgoingMessage =
 			command: 'syncState';
 			mode: 'single' | 'team';
 			latestAttendants: BrandedArray<Attendant, AttendantID>;
-			currentState: GameState;
-			history: HistoryEntry[];
-			rules: Rule[];
+			currentState: DataOnly<GameState>;
+			history: DataOnly<HistoryEntry>[];
+			rules: DataOnly<Rule>[];
 			orderedAttendants: AttendantID[];
 			orderingMode: 'ranking' | 'manual';
 			previousTrophyGetters: AttendantID[];

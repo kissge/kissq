@@ -16,7 +16,14 @@
 	import { Rule } from '$lib/rule';
 	import { getTimeElapsedString } from '$lib/time';
 	import { tooltip } from '$lib/tooltip.svelte';
-	import { THROUGH, AttendantID, BrandedArray, type TeamID, ButtonID } from '$lib/types';
+	import {
+		THROUGH,
+		AttendantID,
+		BrandedArray,
+		ButtonID,
+		type TeamID,
+		type DataOnly
+	} from '$lib/types';
 	import { collapseArray, getGroupSymbol, splitQuestion } from '$lib/utils';
 
 	import ConventionAssist from './conventionAssist.svelte';
@@ -43,9 +50,9 @@
 	let isKeyboardEnabled = $state(true);
 
 	let latestAttendants = $state(BrandedArray<Attendant, AttendantID>([]));
-	let currentState = $state<GameState>();
-	let history = $state<HistoryEntry[]>([]);
-	let rules = $state<Rule[]>([]);
+	let currentState = $state<DataOnly<GameState>>();
+	let history = $state<DataOnly<HistoryEntry>[]>([]);
+	let rules = $state<DataOnly<Rule>[]>([]);
 	let mainScreenOrder = $state<AttendantID[]>();
 	let mainScreenOrderingMode = $state<'ranking' | 'manual'>();
 	let previousTrophyGetters = $state<AttendantID[]>();

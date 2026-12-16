@@ -83,3 +83,19 @@ export type BrandedArray<T, Index extends number> = StripArrayMember<Array<T>> &
 export function BrandedArray<T, Index extends number>(arr: T[]): BrandedArray<T, Index> {
 	return arr as BrandedArray<T, Index>;
 }
+
+/** 2つの型が完全一致（readonly修飾子の有無も含む）するかを判定するヘルパー型 */
+type Equal<X, Y> =
+	(<T>() => T extends X ? 1 : 2) extends <T>() => T extends Y ? 1 : 2 ? true : false;
+
+/** メソッドとgetterを除外するUtility Type */
+export type DataOnly<T> = {
+	[
+		K in keyof T as T[K] extends (...args: any[]) => any // 1. メソッド（関数型）を除外
+			? never
+			: // 2. getter（暗黙的にreadonlyになるプロパティ）を除外
+				Equal<Pick<T, K>, Readonly<Pick<T, K>>> extends true
+				? never
+				: K
+	]: T[K];
+};

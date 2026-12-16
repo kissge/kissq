@@ -8,6 +8,8 @@
 
 	import RulePresetDialog from './rulePresetDialog.svelte';
 
+	import type { DataOnly } from '$lib/types';
+
 	const Wasedashiki = (() => {
 		try {
 			return getWasedashikiContext();
@@ -24,7 +26,7 @@
 
 	let dialog: HTMLDialogElement;
 	let resolve: (result: Awaited<ReturnType<typeof open>>) => void;
-	export function open(rules_: Rule[]): Promise<Rule[] | null> {
+	export function open(rules_: DataOnly<Rule>[]): Promise<Rule[] | null> {
 		rules = rules_.map(
 			({
 				lose,

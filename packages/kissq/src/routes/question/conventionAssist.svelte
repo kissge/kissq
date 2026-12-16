@@ -2,7 +2,7 @@
 	import { fly } from 'svelte/transition';
 
 	import { tooltip } from '$lib/tooltip.svelte';
-	import { AttendantID, BrandedArray, TeamID } from '$lib/types';
+	import { AttendantID, BrandedArray, TeamID, type DataOnly } from '$lib/types';
 
 	import type { Attendant } from '$lib/attendant';
 	import type { GameState } from '$lib/state';
@@ -20,7 +20,7 @@
 	}: {
 		show: boolean;
 		latestAttendants: BrandedArray<Attendant, AttendantID>;
-		currentState: GameState | undefined;
+		currentState: DataOnly<GameState> | undefined;
 		teams: BrandedArray<Team, TeamID> | undefined;
 		reset: () => void;
 		setAttendantList: (attendants: BrandedArray<Attendant, AttendantID>) => void;
@@ -36,7 +36,7 @@
 			title: '',
 			attendantIDs: [] as AttendantID[],
 			attendants: BrandedArray<Attendant, AttendantID>([]),
-			state: undefined as GameState | undefined,
+			state: undefined as DataOnly<GameState> | undefined,
 			teams: undefined as BrandedArray<Team, TeamID> | undefined
 		}
 	]);

@@ -12,7 +12,7 @@ import {
 import { LoggerClass } from './logs';
 import { Rule, type RulePOJO } from './rule';
 import { playSound } from './sound';
-import { AttendantID, BrandedArray, type TeamID } from './types';
+import { AttendantID, BrandedArray, type DataOnly, type TeamID } from './types';
 
 import type { Attendant } from './attendant';
 import type { WasedashikiMode } from './serial';
@@ -290,7 +290,7 @@ export abstract class GameClassBase {
 	}
 }
 
-export class GameClassSerialized {
+class _GameClassSerialized {
 	battleMode: 'single' | 'team' = 'single';
 	attendants = BrandedArray<Attendant, AttendantID>([]);
 	teams = BrandedArray<Team, TeamID>([]);
@@ -320,9 +320,9 @@ export class GameClassSerialized {
 	serializedAt: Date = new Date();
 }
 
-const Keys = Object.keys(new GameClassSerialized()).filter(
+const Keys = Object.keys(new _GameClassSerialized()).filter(
 	(key) => key !== 'serializedAt'
-) as (keyof Omit<GameClassSerialized, 'serializedAt'>)[];
+) as (keyof Omit<_GameClassSerialized, 'serializedAt'>)[];
 
 type _keys = Exclude<
 	Exclude<
@@ -353,7 +353,9 @@ type _keys = Exclude<
 		| 'loadFromSerialized'
 		| 'ratingList'
 	>,
-	Exclude<keyof GameClassSerialized, 'serializedAt'>
+	Exclude<keyof _GameClassSerialized, 'serializedAt'>
 >;
 type _check = _keys extends never ? (never extends _keys ? 'OK' : 'Error') : 'Error';
 const _OK = 'OK' satisfies _check;
+
+export type GameClassSerialized = DataOnly<_GameClassSerialized>;
