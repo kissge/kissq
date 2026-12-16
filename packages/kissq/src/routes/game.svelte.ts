@@ -135,7 +135,7 @@ export class SingleGameClass extends GameClassBase {
 	 */
 	get scoreRanks(): BrandedArray<number, AttendantID> {
 		const mixed = this.currentState.attendants.some(
-			(a, _, all) => a.rule.mode !== all[0].rule.mode
+			(a, _, all) => a.rule.mode !== all[AttendantID(0)].rule.mode
 		);
 
 		return getRankingOf(this.currentState.attendants, (a) =>

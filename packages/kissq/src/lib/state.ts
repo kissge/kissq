@@ -849,7 +849,9 @@ export class GameState {
 		// sortが安定ソートであることに依存している
 
 		// 個人ランキング
-		const mixed = this.attendants.some((a, _, all) => a.rule.mode !== all[0].rule.mode);
+		const mixed = this.attendants.some(
+			(a, _, all) => a.rule.mode !== all[AttendantID(0)].rule.mode
+		);
 
 		this.ranking.sort((a, b) =>
 			arrayCompare(
