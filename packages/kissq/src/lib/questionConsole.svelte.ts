@@ -100,6 +100,11 @@ export class QuestionConsoleClass {
 				break;
 
 			case 'setAttendantList':
+				/** 一瞬ルール数がグループ数を下回ってしまい、
+				 *  currentStateの計算がエラーを吐くので、ダミーのルールを設定しておく */
+				const maxGroup = message.attendants.reduce((max, att) => Math.max(max, att.group), 0);
+				this.Game.rules = Array.from({ length: maxGroup + 1 }, () => this.Game.rules[0]);
+
 				this.Game.attendants = message.attendants;
 				break;
 

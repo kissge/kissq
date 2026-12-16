@@ -3,6 +3,11 @@ export function AttendantID(value: number) {
 	return value as AttendantID;
 }
 
+export type FullAttendantID = number & { __fullAttendantIDBrand: never };
+export function FullAttendantID(value: number) {
+	return value as FullAttendantID;
+}
+
 export type TeamID = number & { __teamIDBrand: never };
 export function TeamID(value: number) {
 	return value as TeamID;
@@ -28,6 +33,7 @@ type StripArrayMember<T> = {
 						| 'flat'
 						| 'flatMap'
 						| 'forEach'
+						| 'indexOf'
 						| 'map'
 						| 'reduce'
 						| 'some'
@@ -54,6 +60,7 @@ export type BrandedArray<T, Index extends number> = StripArrayMember<Array<T>> &
 		callbackfn: (value: T, index: Index, array: BrandedArray<T, Index>) => void,
 		thisArg?: any
 	): void;
+	indexOf(searchElement: T, fromIndex?: number): Index;
 	map<U, SimpleArray extends boolean = false>(
 		callbackfn: (value: T, index: Index, array: BrandedArray<T, Index>) => U,
 		thisArg?: any

@@ -1194,18 +1194,23 @@
 	<button onclick={() => stateHistoryDialog.open()}>ステートの保存・復元🔒</button>
 </div>
 
-<ConventionAssist
-	bind:this={conventionAssist}
-	bind:show={showConventionAssist}
-	{latestAttendants}
-	{currentState}
-	{teams}
-	reset={() => postMessage({ command: 'clickReset' })}
-	setAttendantList={(attendants) => postMessage({ command: 'setAttendantList', attendants })}
-	setGameTitle={(title) => postMessage({ command: 'setGameTitle', title })}
-	updateAttendant={(attendantID, diff) =>
-		postMessage({ command: 'updateAttendant', attendantID, diff })}
-/>
+{#key battleMode}
+	<ConventionAssist
+		bind:this={conventionAssist}
+		bind:show={showConventionAssist}
+		{battleMode}
+		{latestAttendants}
+		{currentState}
+		{teams}
+		reset={() => postMessage({ command: 'clickReset' })}
+		setAttendantList={(attendants) => postMessage({ command: 'setAttendantList', attendants })}
+		setGameTitle={(title) => postMessage({ command: 'setGameTitle', title })}
+		setRules={(rules) =>
+			postMessage({ command: 'updateRules', rules, doClear: true, resetGroups: 'keep' })}
+		updateAttendant={(attendantID, diff) =>
+			postMessage({ command: 'updateAttendant', attendantID, diff })}
+	/>
+{/key}
 
 <csv-import-dialog
 	open={csvImportDialogOpen ? 'true' : undefined}

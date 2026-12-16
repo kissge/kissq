@@ -1,8 +1,12 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 
+	import RuleEditDialog from '$lib/components/ruleEditDialog.svelte';
+	import RuleTeamEditDialog from '$lib/components/ruleTeamEditDialog.svelte';
+	import { defaultSingleRule, defaultTeamRule, Rule } from '$lib/rule';
 	import { tooltip } from '$lib/tooltip.svelte';
-	import { AttendantID, BrandedArray, TeamID, type DataOnly } from '$lib/types';
+	import { AttendantID, BrandedArray, FullAttendantID, TeamID, type DataOnly } from '$lib/types';
+	import { getGroupSymbol, NotAvailable } from '$lib/utils';
 
 	import type { Attendant } from '$lib/attendant';
 	import type { GameState } from '$lib/state';
@@ -10,36 +14,45 @@
 
 	let {
 		show = $bindable(),
+		battleMode,
 		latestAttendants,
 		currentState,
 		teams,
 		reset,
 		setAttendantList,
 		setGameTitle,
+		setRules,
 		updateAttendant
 	}: {
 		show: boolean;
+		battleMode: 'single' | 'team';
 		latestAttendants: BrandedArray<Attendant, AttendantID>;
 		currentState: DataOnly<GameState> | undefined;
 		teams: BrandedArray<Team, TeamID> | undefined;
 		reset: () => void;
 		setAttendantList: (attendants: BrandedArray<Attendant, AttendantID>) => void;
 		setGameTitle: (title: string) => void;
+		setRules: (rules: DataOnly<Rule>[]) => void;
 		updateAttendant: (attendantID: AttendantID, diff: { group?: number; name?: string }) => void;
 	} = $props();
 
-	let fullAttendants = $state(BrandedArray<Attendant, AttendantID>([]));
+	let fullAttendants = $state(BrandedArray<Attendant, FullAttendantID>([]));
+	let applyTarget = $state<number>();
 
 	let games = $state([
 		{
 			status: 'not-started' as 'not-started' | 'in-progress' | 'finished',
 			title: '',
-			attendantIDs: [] as AttendantID[],
-			attendants: BrandedArray<Attendant, AttendantID>([]),
+			attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
+			// svelte-ignore state_referenced_locally
+			rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule] as DataOnly<Rule>[],
 			state: undefined as DataOnly<GameState> | undefined,
 			teams: undefined as BrandedArray<Team, TeamID> | undefined
 		}
 	]);
+
+	let ruleEditDialog: ReturnType<typeof RuleEditDialog>;
+	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 
 	let gameInProgress = $derived(games.find((g) => g.status === 'in-progress'));
 
@@ -48,15 +61,11 @@
 			games.reduce(
 				(acc, game) => {
 					if (game.status !== 'not-started' && game.attendantIDs.includes(ai)) {
-						const cai = AttendantID(game.attendantIDs.indexOf(ai));
+						const cai = game.attendantIDs.indexOf(ai);
 						const att =
 							game.status === 'in-progress'
 								? currentState!.attendants[cai]
 								: game.state!.attendants[cai];
-						const battleMode =
-							att.rule.mode === 'aql' || att.rule.mode === 'product' || att.rule.mode === 'sum'
-								? 'team'
-								: 'single';
 
 						acc.competed++;
 
@@ -82,7 +91,7 @@
 		fullAttendants.push(attendant);
 
 		if (gameInProgress) {
-			gameInProgress.attendantIDs.push(AttendantID(fullAttendants.length - 1));
+			gameInProgress.attendantIDs.push(FullAttendantID(fullAttendants.length - 1));
 		}
 	}
 
@@ -99,6 +108,47 @@
 		});
 	}
 
+	async function editRule(gi: number) {
+		applyTarget = gi;
+		const game = games[gi];
+
+		if (battleMode === 'team') {
+			const result = await ruleTeamEditDialog.open(game.rules);
+
+			if (result) {
+				game.rules = result;
+			}
+		} else {
+			const result = await ruleEditDialog.open(game.rules);
+
+			if (result) {
+				game.rules = result;
+			}
+		}
+	}
+
+	function apply(rules: Rule[], resetGroups: 'reset' | 'keep'): void {
+		if (applyTarget === undefined) {
+			NotAvailable();
+		}
+
+		games[applyTarget].rules = rules;
+
+		if (resetGroups === 'reset') {
+			games[applyTarget].attendantIDs.forEach((fai) => {
+				fullAttendants[fai].group = 0;
+			});
+		} else {
+			const removedIndices = rules.flatMap(({ isRemoved }, i) => (isRemoved ? [i] : []));
+			games[applyTarget].attendantIDs.forEach((fai) => {
+				const att = fullAttendants[fai];
+				att.group = Math.max(0, att.group - removedIndices.filter((i) => i <= att.group).length);
+			});
+		}
+
+		games[applyTarget].rules = rules.filter(({ isRemoved }) => !isRemoved);
+	}
+
 	async function finishGame() {
 		const _currentState = currentState;
 
@@ -112,13 +162,10 @@
 			if (g.status === 'in-progress') {
 				g.state = _currentState;
 				g.teams = $state.snapshot(teams) as BrandedArray<Team, TeamID> | undefined;
-				g.attendants = BrandedArray<Attendant, AttendantID>(
-					$state.snapshot(latestAttendants as Attendant[])
-				);
 				g.status = 'finished';
 				latestAttendants.forEach((att, cai) => {
 					const ai = g.attendantIDs[cai];
-					fullAttendants[ai] = att;
+					fullAttendants[ai] = { ...att, group: fullAttendants[ai].group };
 				});
 				break;
 			}
@@ -140,14 +187,17 @@
 					<p>まずは参加者リストを用意しましょう。</p>
 					<button
 						onclick={() => {
-							fullAttendants = latestAttendants;
+							fullAttendants = latestAttendants as unknown as BrandedArray<
+								Attendant,
+								FullAttendantID
+							>;
 						}}
 					>
 						現在のメイン画面のプレイヤーリスト（{latestAttendants.length}人）をコピーして開始する
 					</button>
 					<button
 						onclick={() => {
-							fullAttendants = BrandedArray<Attendant, AttendantID>([
+							fullAttendants = BrandedArray<Attendant, FullAttendantID>([
 								{
 									name: '',
 									group: 0,
@@ -185,8 +235,7 @@
 							placeholder="プレイヤー{ai + 1}"
 							onchange={() => {
 								if (gameInProgress) {
-									const cai = gameInProgress.attendantIDs.indexOf(AttendantID(ai)) as
-										AttendantID | -1;
+									const cai = gameInProgress.attendantIDs.indexOf(FullAttendantID(ai));
 									if (cai !== -1) {
 										updateAttendant(cai, { name: attendant.name });
 									}
@@ -199,7 +248,7 @@
 									event.preventDefault();
 									lines.forEach((line, i) => {
 										if (ai + i < fullAttendants.length) {
-											fullAttendants[AttendantID(ai + i)] = {
+											fullAttendants[FullAttendantID(ai + i)] = {
 												name: line,
 												group: 0,
 												team: TeamID(0),
@@ -207,7 +256,7 @@
 												trophyCount: 0,
 												starCount: 0,
 												totalScore: { maru: 0, batsu: 0 },
-												manualOrder: fullAttendants[AttendantID(ai + i)].manualOrder
+												manualOrder: fullAttendants[FullAttendantID(ai + i)].manualOrder
 											};
 										} else {
 											addAttendant(line);
@@ -226,60 +275,87 @@
 				<!-- Body (right)-->
 				{#each games as game, gi (gi)}
 					{@const state = game.status === 'in-progress' ? currentState! : game.state}
-					{@const battleMode =
-						state &&
-						(state.rules[0].mode === 'aql' ||
-						state.rules[0].mode === 'product' ||
-						state.rules[0].mode === 'sum'
-							? ('team' as const)
-							: ('single' as const))}
-					{@const atts = game.status === 'finished' ? game.attendants : latestAttendants}
+					{@const atts =
+						game.status === 'finished'
+							? game.attendantIDs.map((fai) => fullAttendants[fai])
+							: latestAttendants}
 					{@const _teams = game.status === 'finished' ? game.teams : teams}
 
 					<!-- Header (top) -->
 					<div class="header-top">
-						<!--全選択-->
-						{#if game.status === 'not-started'}
+						<div>
+							<!--全選択-->
+							{#if game.status === 'not-started'}
+								<input
+									type="checkbox"
+									checked={game.attendantIDs.length === fullAttendants.length}
+									indeterminate={game.attendantIDs.length > 0 &&
+										game.attendantIDs.length < fullAttendants.length}
+									onchange={() => {
+										if (game.attendantIDs.length === fullAttendants.length) {
+											game.attendantIDs = BrandedArray<FullAttendantID, AttendantID>([]);
+										} else {
+											game.attendantIDs = fullAttendants.map<AttendantID>((_, i) =>
+												AttendantID(i)
+											) as unknown as BrandedArray<FullAttendantID, AttendantID>;
+										}
+									}}
+									{@attach tooltip('全選択・全選択解除')}
+								/>
+							{/if}
 							<input
-								type="checkbox"
-								checked={game.attendantIDs.length === fullAttendants.length}
-								indeterminate={game.attendantIDs.length > 0 &&
-									game.attendantIDs.length < fullAttendants.length}
+								bind:value={game.title}
+								type="text"
+								placeholder="ゲーム{gi + 1}"
 								onchange={() => {
-									if (game.attendantIDs.length === fullAttendants.length) {
-										game.attendantIDs = [];
-									} else {
-										game.attendantIDs = fullAttendants.map<AttendantID, true>((_, i) => i);
+									if (game.status === 'in-progress') {
+										setGameTitle(game.title);
 									}
 								}}
-								{@attach tooltip('全選択・全選択解除')}
 							/>
-						{/if}
-						<input
-							bind:value={game.title}
-							type="text"
-							placeholder="ゲーム{gi + 1}"
-							onchange={() => {
-								if (game.status === 'in-progress') {
-									setGameTitle(game.title);
-								}
-							}}
-						/>
+						</div>
+
+						<div class="rules">
+							<div class="rule-text">
+								{Rule.getActiveRulesText(
+									game.rules.flatMap((rule, i) => (rule.isRemoved ? [] : { rule, i })),
+									battleMode
+								)}
+							</div>
+
+							{#if game.status === 'not-started'}
+								<button onclick={() => editRule(gi)}>編集</button>
+							{/if}
+						</div>
 					</div>
 
 					<!-- Body -->
-					{#each fullAttendants, ai (ai)}
+					{#each fullAttendants, fai (fai)}
 						<div>
 							{#if game.status === 'not-started'}
+								{@const att = fullAttendants[FullAttendantID(fai)]}
 								<label>
-									<input type="checkbox" bind:group={game.attendantIDs} value={ai} /> 参加
+									<input type="checkbox" bind:group={game.attendantIDs} value={fai} /> 参加
 								</label>
-							{:else if game.attendantIDs.includes(AttendantID(ai)) && state}
-								{@const cai = AttendantID(game.attendantIDs.indexOf(AttendantID(ai)))}
+
+								{#if game.rules.length > 1}
+									&nbsp;
+									<select bind:value={att.group}>
+										{#each game.rules as rule, ri (ri)}
+											{#if !rule.isRemoved}
+												<option value={ri}>{getGroupSymbol(ri)}</option>
+											{/if}
+										{/each}
+									</select>
+								{/if}
+							{:else if game.attendantIDs.includes(FullAttendantID(fai)) && state}
+								{@const cai = AttendantID(game.attendantIDs.indexOf(FullAttendantID(fai)))}
 								{@const att = state.attendants[cai]}
-								{@const ti = (game.status === 'in-progress' ? latestAttendants : game.attendants)[
-									cai
-								].team}
+								{@const ti = (
+									game.status === 'in-progress'
+										? latestAttendants
+										: game.attendantIDs.map((fai) => fullAttendants[fai])
+								)[cai].team}
 
 								{#if battleMode === 'single'}
 									{#if att.life === 'won'}
@@ -328,18 +404,21 @@
 
 									// 新しい設定を送信
 									setAttendantList(
-										BrandedArray<Attendant, AttendantID>(
-											game.attendantIDs.map((ai) => {
-												const attendant = fullAttendants[ai];
+										game.attendantIDs.map((fai) => {
+											const attendant = fullAttendants[fai];
 
-												if (!attendant.name) {
-													attendant.name = `プレイヤー${ai + 1}`;
-												}
+											if (!attendant.name) {
+												attendant.name = `プレイヤー${fai + 1}`;
+											}
 
-												return attendant;
-											})
-										)
+											if (attendant.group >= game.rules.length) {
+												attendant.group = game.rules.length - 1;
+											}
+
+											return attendant;
+										})
 									);
+									setRules(game.rules);
 									setGameTitle(game.title);
 
 									// 一応非同期処理なのでちょっと待つ
@@ -364,7 +443,7 @@
 
 				<!-- Footer (right) -->
 				<div class="header-top filler"></div>
-				{#each fullAttendants, ai (ai)}
+				{#each fullAttendants, fai (fai)}
 					<div class="filler"></div>
 				{/each}
 				<div class="filler"></div>
@@ -377,8 +456,8 @@
 								status: 'not-started',
 								title: '',
 								state: undefined,
-								attendantIDs: [],
-								attendants: BrandedArray<Attendant, AttendantID>([]),
+								attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
+								rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule],
 								teams: undefined
 							});
 						}}
@@ -386,10 +465,11 @@
 						ゲームを追加
 					</button>
 				</div>
-				{#each fullAttendants, ai (ai)}
+				{#each fullAttendants, fai (fai)}
 					<div class="footer-right">
-						{stats[AttendantID(ai)].competed}<i>戦</i>{stats[AttendantID(ai)].won}<i>勝</i>
-						{stats[AttendantID(ai)].lost}<i>失格</i>
+						{stats[FullAttendantID(fai)].competed}<i>戦</i>{stats[FullAttendantID(fai)].won}<i>勝</i
+						>
+						{stats[FullAttendantID(fai)].lost}<i>失格</i>
 					</div>
 				{/each}
 				<div class="filler footer-right"></div>
@@ -399,6 +479,9 @@
 		<button class="close-btn" onclick={() => (show = false)}>×</button>
 	</dialog>
 {/if}
+
+<RuleEditDialog bind:this={ruleEditDialog} {apply} />
+<RuleTeamEditDialog bind:this={ruleTeamEditDialog} {apply} />
 
 <style>
 	dialog {
@@ -474,19 +557,42 @@
 				cursor: pointer;
 			}
 		}
+
+		.header-top {
+			position: sticky;
+			top: 0;
+			display: block;
+			min-width: 6em;
+			background: white;
+			border-bottom: 2px solid #444;
+
+			& > div {
+				display: flex;
+				gap: 0.5em;
+				align-items: center;
+				justify-content: center;
+				margin-bottom: 0.5em;
+			}
+
+			.rules {
+				display: flex;
+				align-items: baseline;
+				justify-content: center;
+				font-size: 0.6em;
+
+				.rule-text {
+					max-width: 20em;
+					height: 1.4em;
+					overflow-y: auto;
+					line-height: 1.1em;
+				}
+			}
+		}
 	}
 
 	.filler {
 		min-width: 0 !important;
 		padding: 0;
-	}
-
-	.header-top {
-		position: sticky;
-		top: 0;
-		min-width: 6em;
-		background: white;
-		border-bottom: 2px solid #444;
 	}
 
 	.header-left {
@@ -515,6 +621,10 @@
 		right: 0;
 		background: white;
 		box-shadow: -5px 0 5px rgba(0, 0, 0, 0.1);
+	}
+
+	.header-top.footer-right {
+		display: flex;
 	}
 
 	.team-name {
