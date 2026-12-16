@@ -228,9 +228,9 @@
 					{@const state = game.status === 'in-progress' ? currentState! : game.state}
 					{@const battleMode =
 						state &&
-						(state.defaultRule.mode === 'aql' ||
-						state.defaultRule.mode === 'product' ||
-						state.defaultRule.mode === 'sum'
+						(state.rules[0].mode === 'aql' ||
+						state.rules[0].mode === 'product' ||
+						state.rules[0].mode === 'sum'
 							? ('team' as const)
 							: ('single' as const))}
 					{@const atts = game.status === 'finished' ? game.attendants : latestAttendants}
