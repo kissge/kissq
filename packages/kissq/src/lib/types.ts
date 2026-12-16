@@ -83,5 +83,3 @@ export type BrandedArray<T, Index extends number> = StripArrayMember<Array<T>> &
 export function BrandedArray<T, Index extends number>(arr: T[]): BrandedArray<T, Index> {
 	return arr as BrandedArray<T, Index>;
 }
-
-const foo = Array.prototype.some;
