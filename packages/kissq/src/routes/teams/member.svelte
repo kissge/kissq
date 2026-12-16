@@ -18,8 +18,7 @@
 		ai,
 		mi,
 		rowStart,
-		batsuCount,
-		showTotalOverride
+		batsuCount
 	}: {
 		ti: TeamID;
 		si: number;
@@ -27,7 +26,6 @@
 		mi: number;
 		rowStart: number;
 		batsuCount: number;
-		showTotalOverride: boolean;
 	} = $props();
 
 	let Game = getTeamGameContext();
@@ -74,7 +72,7 @@
 	class:first-member={si === 0 && mi === 0}
 	class:with-seat={Game.currentState.defaultRule.mode === 'aql' ||
 		Game.currentState.defaultRule.mode === 'product'}
-	class:showTotalOverride
+	class:showTotalOverride={QuestionConsole.showTotalStats}
 	{@attach Game.currentState.teams[ti].teamLife === 'alive' &&
 		(Game.currentState.defaultRule.mode === 'aql' ? batsuCount < 2 : true) &&
 		sAtt?.life === 'alive' &&
@@ -233,7 +231,7 @@
 		{/key}
 	</div>
 
-	{#if showTotalOverride}
+	{#if QuestionConsole.showTotalStats}
 		<div class="total-stats">
 			{sAtt.totalScore.maru + sAtt.trueMaruCount}〇{sAtt.totalScore.batsu + sAtt.trueBatsuCount}×
 		</div>

@@ -63,7 +63,6 @@
 	let screenshotOffset = $state(-1);
 
 	let showMarubatsuOverride = $state(false);
-	let showTotalOverride = $state(false);
 	let showScore = $state(true);
 
 	let wallpaper = $state<string | null>(null);
@@ -137,7 +136,7 @@
 			resetGroups
 		);
 		showMarubatsuOverride = false;
-		showTotalOverride = false;
+		QuestionConsole.showTotalStats = false;
 		showScore = true;
 	}
 
@@ -158,7 +157,7 @@
 
 	async function toggleTotalOverride() {
 		if (await isUnlocked()) {
-			showTotalOverride = !showTotalOverride;
+			QuestionConsole.showTotalStats = !QuestionConsole.showTotalStats;
 		}
 	}
 
@@ -314,7 +313,7 @@
 		: 'auto 1fr auto'}
 	class="main"
 >
-	<Header battleMode="single" {showTotalOverride} {editRule} />
+	<Header battleMode="single" {editRule} />
 
 	<QuestionWindow blur={screenshotModeTimer != undefined} />
 
@@ -376,7 +375,6 @@
 					{screenshotOffset}
 					{showScore}
 					{showMarubatsuOverride}
-					{showTotalOverride}
 					{editState}
 					bind:attendantFLIPDelay
 				/>
@@ -553,7 +551,7 @@
 		{/if}
 	</button>
 	<button
-		class:active={showTotalOverride}
+		class:active={QuestionConsole.showTotalStats}
 		onclick={toggleTotalOverride}
 		{@attach tooltip(
 			'今日の通算成績表示に切り替えます（団体戦の内容も合算されています）（※この機能はアンロックが必要です）。',
@@ -561,7 +559,7 @@
 		)}
 	>
 		通算成績表示
-		{#if showTotalOverride}
+		{#if QuestionConsole.showTotalStats}
 			ON<small>（をOFFにする）</small>
 		{:else}
 			OFF<small>（をONにする）</small>

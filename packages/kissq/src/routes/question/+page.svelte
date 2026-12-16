@@ -1207,6 +1207,7 @@
 		setGameTitle={(title) => postMessage({ command: 'setGameTitle', title })}
 		setRules={(rules) =>
 			postMessage({ command: 'updateRules', rules, doClear: true, resetGroups: 'keep' })}
+		toggleTotalStats={() => postMessage({ command: 'toggleTotalStats' })}
 		updateAttendant={(attendantID, diff) =>
 			postMessage({ command: 'updateAttendant', attendantID, diff })}
 	/>

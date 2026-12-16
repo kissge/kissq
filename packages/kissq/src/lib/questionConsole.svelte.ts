@@ -26,6 +26,7 @@ export class QuestionConsoleClass {
 	showQuestionWindow = $state(urlParams.has('qw'));
 	showQRCode = $state(false);
 	showWinner = $state(false);
+	showTotalStats = $state(false);
 	currentQuestion = $state(qZero);
 
 	openSubWindow(openInNewTab: boolean) {
@@ -167,6 +168,10 @@ export class QuestionConsoleClass {
 				this.showWinner = !this.showWinner;
 				break;
 
+			case 'toggleTotalStats':
+				this.showTotalStats = !this.showTotalStats;
+				break;
+
 			case 'restoreState':
 				this.Game.loadFromSerialized(message.state.Game, 'scores');
 				this.Wasedashiki.buttonMapping = message.state.buttonMapping;
@@ -253,6 +258,7 @@ export type IncomingMessage =
 	| { command: 'activateConventionAssist' }
 	| { command: 'toggleQRCode' }
 	| { command: 'toggleWinner' }
+	| { command: 'toggleTotalStats' }
 	| { command: 'restoreState'; state: RecoveryData }
 	| { command: 'ping' };
 

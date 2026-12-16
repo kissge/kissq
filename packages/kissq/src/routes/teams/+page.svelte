@@ -58,8 +58,6 @@
 	let wallpaper = $state<string | null>(null);
 	let trophy = $state<string | null>(null);
 
-	let showTotalOverride = $state(false);
-
 	let logDialog: ReturnType<typeof LogDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 	let starEditDialog: ReturnType<typeof StarEditDialog>;
@@ -105,7 +103,7 @@
 
 	async function toggleTotalOverride() {
 		if (await isUnlocked()) {
-			showTotalOverride = !showTotalOverride;
+			QuestionConsole.showTotalStats = !QuestionConsole.showTotalStats;
 		}
 	}
 
@@ -223,7 +221,7 @@
 		: 'auto 1fr auto'}
 	class="main"
 >
-	<Header battleMode="team" {showTotalOverride} {editRule} />
+	<Header battleMode="team" {editRule} />
 
 	<QuestionWindow blur={false} />
 
@@ -240,10 +238,11 @@
 				<div
 					class="team"
 					animate:flip={{ duration: 200 }}
-					class:won={!showTotalOverride && Game.currentState.teams[ti].teamLife === 'won'}
-					class:showTotalOverride
+					class:won={!QuestionConsole.showTotalStats &&
+						Game.currentState.teams[ti].teamLife === 'won'}
+					class:showTotalOverride={QuestionConsole.showTotalStats}
 				>
-					<TeamComponent {seats} {ti} {showTotalOverride} />
+					<TeamComponent {seats} {ti} />
 				</div>
 			{:else}
 				<div class="no-team" {@attach wave()}>🍔チームがありません🍔</div>
@@ -383,7 +382,7 @@
 		早稲田式連携の接続を開始する
 	</button>
 	<button
-		class:active={showTotalOverride}
+		class:active={QuestionConsole.showTotalStats}
 		onclick={toggleTotalOverride}
 		{@attach tooltip(
 			'今日の通算成績表示に切り替えます（団体戦の内容も合算されています）（※この機能はアンロックが必要です）。',
@@ -391,7 +390,7 @@
 		)}
 	>
 		通算成績表示
-		{#if showTotalOverride}
+		{#if QuestionConsole.showTotalStats}
 			ON<small>（をOFFにする）</small>
 		{:else}
 			OFF<small>（をONにする）</small>

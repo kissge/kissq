@@ -30,7 +30,6 @@
 		screenshotOffset,
 		showScore,
 		showMarubatsuOverride,
-		showTotalOverride,
 		editState,
 		attendantFLIPDelay = $bindable()
 	}: {
@@ -40,7 +39,6 @@
 		screenshotOffset: number;
 		showScore: boolean;
 		showMarubatsuOverride: boolean;
-		showTotalOverride: boolean;
 		editState: (attendantID: AttendantID, att: AttendantState) => Promise<void>;
 		attendantFLIPDelay: number;
 	} = $props();
@@ -219,8 +217,13 @@
 	bind:clientHeight={Layout.nameHeight[ai]}
 ></div>
 
-<div class="score" class:showTotalOverride class:showRate style:opacity={showScore ? 1 : 0}>
-	{#if showTotalOverride}
+<div
+	class="score"
+	class:showTotalOverride={QuestionConsole.showTotalStats}
+	class:showRate
+	style:opacity={showScore ? 1 : 0}
+>
+	{#if QuestionConsole.showTotalStats}
 		<span class="maru-count">
 			{#key att.totalScore.maru + att.trueMaruCount}
 				<span in:fade>
@@ -377,7 +380,7 @@
 	{/each}
 </div>
 
-{#if showTotalOverride}
+{#if QuestionConsole.showTotalStats}
 	<div class="total" in:fade>
 		<small>通算</small>
 		{Game.totalScoreRanks[ai]} 位

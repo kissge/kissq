@@ -6,6 +6,7 @@
 	import HelpDialog from '$lib/components/helpDialog.svelte';
 	import { getGameContext } from '$lib/gameContext';
 	import { getLayoutContext } from '$lib/layout.svelte';
+	import { getQuestionConsoleContext } from '$lib/questionConsole.svelte';
 	import { tooltip } from '$lib/tooltip.svelte';
 	import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
 
@@ -18,17 +19,16 @@
 
 	let {
 		battleMode,
-		showTotalOverride,
 		editRule
 	}: {
 		battleMode: 'single' | 'team';
-		showTotalOverride: boolean;
 		editRule: () => void;
 	} = $props();
 
 	let Game = getGameContext();
 	let Layout = getLayoutContext();
 	let Wasedashiki = getWasedashikiContext();
+	const QuestionConsole = getQuestionConsoleContext();
 
 	let unlocked = $state(false);
 
@@ -94,7 +94,7 @@
 <svelte:window onresize={calcSize} />
 
 <header id="global-header" bind:clientHeight={Layout.headerClientHeight}>
-	{#if showTotalOverride}
+	{#if QuestionConsole.showTotalStats}
 		<div>
 			通算{Game.totalQuestionCount + Game.currentState.questionCount - 1}問
 		</div>

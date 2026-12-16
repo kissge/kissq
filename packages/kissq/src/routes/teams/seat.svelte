@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 
+	import { getQuestionConsoleContext } from '$lib/questionConsole.svelte';
 	import { tooltip } from '$lib/tooltip.svelte';
 
 	import { getDnDContext } from './dnd.svelte';
@@ -14,18 +15,17 @@
 		seats,
 		ti,
 		atts,
-		si,
-		showTotalOverride
+		si
 	}: {
 		seats: ({ att: Attendant; ai: AttendantID }[] | undefined)[];
 		ti: TeamID;
 		atts: { att: Attendant; ai: AttendantID }[];
 		si: number;
-		showTotalOverride: boolean;
 	} = $props();
 
 	let Game = getTeamGameContext();
 	let DnD = getDnDContext();
+	const QuestionConsole = getQuestionConsoleContext();
 
 	let rowStart = $derived(
 		seats.slice(0, si).reduce((sum, seatAtts) => sum + (seatAtts?.length ?? 0), 1)
@@ -50,13 +50,13 @@
 		class="grid-wrapper"
 		class:group-by-seat={(Game.currentState.defaultRule.mode === 'aql' ||
 			Game.currentState.defaultRule.mode === 'product') &&
-			!showTotalOverride}
+			!QuestionConsole.showTotalStats}
 	>
 		<div
 			class="seat-id"
 			style:grid-row={`${rowStart} / span ${atts.length}`}
 			style:display={atts.length > 0 &&
-			!showTotalOverride &&
+			!QuestionConsole.showTotalStats &&
 			(Game.currentState.defaultRule.mode === 'aql' ||
 				Game.currentState.defaultRule.mode === 'product')
 				? ''
@@ -70,7 +70,7 @@
 			class="seat-total"
 			style:grid-row={`${rowStart} / span ${atts.length}`}
 			style:display={atts.length > 0 &&
-			!showTotalOverride &&
+			!QuestionConsole.showTotalStats &&
 			(Game.currentState.defaultRule.mode === 'aql' ||
 				Game.currentState.defaultRule.mode === 'product')
 				? ''
@@ -92,7 +92,7 @@
 		</div>
 
 		{#each atts.filter(({ ai }) => Game.currentState.attendants[ai]?.life !== 'removed') as { ai }, mi (mi)}
-			<Member {ti} {si} {ai} {mi} {rowStart} {batsuCount} {showTotalOverride} />
+			<Member {ti} {si} {ai} {mi} {rowStart} {batsuCount} />
 		{/each}
 	</div>
 {/if}

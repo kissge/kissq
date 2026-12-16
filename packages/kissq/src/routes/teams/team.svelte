@@ -14,12 +14,10 @@
 
 	let {
 		seats,
-		ti,
-		showTotalOverride
+		ti
 	}: {
 		seats: ({ att: Attendant; ai: AttendantID }[] | undefined)[];
 		ti: TeamID;
-		showTotalOverride: boolean;
 	} = $props();
 
 	let Game = getTeamGameContext();
@@ -35,7 +33,7 @@
 </script>
 
 <div class="life">
-	{#if showTotalOverride}
+	{#if QuestionConsole.showTotalStats}
 		{Game.latestTeamDetails[ti].totalStats.won}勝{Game.latestTeamDetails[ti].totalStats.lost}敗{Game
 			.latestTeamDetails[ti].totalStats.draw}分
 	{:else if Game.currentState.teams[ti].teamLife === 'won' || Game.currentState.ifFinished}
@@ -49,7 +47,7 @@
 	<input placeholder={`チーム${ti + 1}`} bind:value={Game.teams[ti].name} />
 </div>
 
-{#if !showTotalOverride}
+{#if !QuestionConsole.showTotalStats}
 	<div
 		class="team-score"
 		style:background={`hsl(${(360 / Game.currentState.teams.length) * ti}, 90%, 40%)`}
@@ -67,12 +65,12 @@
 	class="members"
 	class:with-seat={(Game.currentState.defaultRule.mode === 'aql' ||
 		Game.currentState.defaultRule.mode === 'product') &&
-		!showTotalOverride}
-	class:showTotalOverride
+		!QuestionConsole.showTotalStats}
+	class:showTotalOverride={QuestionConsole.showTotalStats}
 >
 	{#each seats as atts, si (atts?.map(({ ai }) => ai).join(',') ?? si)}
 		{#if atts}
-			<Seat {seats} {ti} {atts} {si} {showTotalOverride} />
+			<Seat {seats} {ti} {atts} {si} />
 		{/if}
 	{/each}
 

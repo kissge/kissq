@@ -22,6 +22,7 @@
 		setAttendantList,
 		setGameTitle,
 		setRules,
+		toggleTotalStats,
 		updateAttendant
 	}: {
 		show: boolean;
@@ -33,6 +34,7 @@
 		setAttendantList: (attendants: BrandedArray<Attendant, AttendantID>) => void;
 		setGameTitle: (title: string) => void;
 		setRules: (rules: DataOnly<Rule>[]) => void;
+		toggleTotalStats: () => void;
 		updateAttendant: (attendantID: AttendantID, diff: { group?: number; name?: string }) => void;
 	} = $props();
 
@@ -473,7 +475,17 @@
 					</div>
 				{/each}
 				<div class="filler footer-right"></div>
-				<div class="footer-bottom footer-right"></div>
+				<div class="footer-bottom footer-right">
+					<button
+						disabled={!!gameInProgress}
+						onclick={() => {
+							setAttendantList(fullAttendants as unknown as BrandedArray<Attendant, AttendantID>);
+							toggleTotalStats();
+						}}
+					>
+						通算成績表示
+					</button>
+				</div>
 			</div>
 		{/if}
 		<button class="close-btn" onclick={() => (show = false)}>×</button>
