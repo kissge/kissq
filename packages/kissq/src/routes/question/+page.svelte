@@ -1615,6 +1615,7 @@
 	}
 
 	#other-menu {
+		max-height: calc(var(--base-zoom-level, 1) * 80dvh);
 		font-size: 1em;
 
 		label {
@@ -1649,6 +1650,7 @@
 
 	:global(dialog) {
 		z-index: 1000;
+		max-height: calc(var(--base-zoom-level, 1) * 90dvh);
 	}
 
 	:global(.toastify) {
