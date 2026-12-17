@@ -689,7 +689,7 @@ export class Rule {
 
 export const defaultSingleRule = Rule.from({
 	mode: 'marubatsu',
-	chance: 'endless',
+	chance: 'single',
 	win: 7,
 	lose: 3,
 	questionLimit: null,
