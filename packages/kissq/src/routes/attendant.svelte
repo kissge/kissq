@@ -105,12 +105,14 @@
 
 			if (newGroup === origGroup) {
 				Toastify({
-					text: '変更できるグループがありません。ゲームモードが違うグループに変更できるのはゲーム開始直後のみです。どうしても変えたい場合は操作盤から変更してください。'
+					text: '変更できるグループがありません。ゲームモードが違うグループに変更できるのはゲーム開始直後のみです。どうしても変えたい場合は操作盤から変更してください。',
+					close: true
 				}).showToast();
 			} else {
 				if (skipped.length > 0) {
 					Toastify({
-						text: `ゲームモードが違う${skipped.map(getGroupSymbol).join(', ')}グループを飛ばしました。このグループに変更できるのはゲーム開始直後のみです。どうしても変えたい場合は操作盤から変更してください。`
+						text: `ゲームモードが違う${skipped.map(getGroupSymbol).join(', ')}グループを飛ばしました。このグループに変更できるのはゲーム開始直後のみです。どうしても変えたい場合は操作盤から変更してください。`,
+						close: true
 					}).showToast();
 				}
 
@@ -328,7 +330,10 @@
 		{@attach tooltip('このプレイヤーに★を付与します。')}
 		onclick={() => {
 			if (!isUnlocked) {
-				Toastify({ text: 'この機能を利用するには機能アンロックが必要です。' }).showToast();
+				Toastify({
+					text: 'この機能を利用するには機能アンロックが必要です。',
+					close: true
+				}).showToast();
 				return;
 			}
 

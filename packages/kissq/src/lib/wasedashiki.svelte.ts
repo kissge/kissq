@@ -45,9 +45,10 @@ export class WasedashikiClass {
 				this.serialPort = await connectToSerialPort();
 			} catch (error) {
 				if (String(error).includes('The port is already open.')) {
-					Toastify({ text: '既に接続済みです。' }).showToast();
+					Toastify({ text: '既に接続済みです。', close: true }).showToast();
 				} else {
 					Toastify({
+						close: true,
 						text: '接続に失敗しました。2つ以上のタブで同時に接続しようとしていませんか？',
 						style: { background: '#B00000' }
 					}).showToast();
@@ -97,19 +98,19 @@ export class WasedashikiClass {
 
 				switch (line) {
 					case '91':
-						Toastify({ text: '接続完了（シングルチャンス）' }).showToast();
+						Toastify({ text: '接続完了（シングルチャンス）', close: true }).showToast();
 						this.Game.setChance('single');
 						continue;
 					case '92':
-						Toastify({ text: '接続完了（ダブルチャンス）' }).showToast();
+						Toastify({ text: '接続完了（ダブルチャンス）', close: true }).showToast();
 						this.Game.setChance('double');
 						continue;
 					case '93':
-						Toastify({ text: '接続完了（エンドレスチャンス）' }).showToast();
+						Toastify({ text: '接続完了（エンドレスチャンス）', close: true }).showToast();
 						this.Game.setChance('endless');
 						continue;
 					case '94':
-						Toastify({ text: '接続完了（ハンデあり）' }).showToast();
+						Toastify({ text: '接続完了（ハンデあり）', close: true }).showToast();
 						this.Game.setChance('handicap');
 						continue;
 					case '99':
@@ -129,7 +130,7 @@ export class WasedashikiClass {
 								const currentTime = Date.now();
 								if (currentTime - this.lastBatsuButtonTime <= 1000) {
 									this.lastBatsuButtonTime = -Infinity;
-									Toastify({ text: 'スルーにします' }).showToast();
+									Toastify({ text: 'スルーにします', close: true }).showToast();
 									this.Game.clickThrough();
 
 									continue;
@@ -152,7 +153,8 @@ export class WasedashikiClass {
 							}
 						} else {
 							Toastify({
-								text: `ボタン ${answererButtonID + 1} を持っているのがどのプレイヤーか分かりません。紐づけしてください`
+								text: `ボタン ${answererButtonID + 1} を持っているのがどのプレイヤーか分かりません。紐づけしてください`,
+								close: true
 							}).showToast();
 						}
 					}
@@ -189,7 +191,8 @@ export class WasedashikiClass {
 						)?.[0];
 						if (attendantID == undefined) {
 							Toastify({
-								text: `ボタン ${this.lastButtonID} を持っているのがどのプレイヤーか分かりません。紐づけしてください`
+								text: `ボタン ${this.lastButtonID} を持っているのがどのプレイヤーか分かりません。紐づけしてください`,
+								close: true
 							}).showToast();
 						} else {
 							const att =
@@ -197,13 +200,13 @@ export class WasedashikiClass {
 							const name = att.name || `プレイヤー${Number.parseInt(attendantID) + 1}`;
 							switch (att.life) {
 								case 'removed':
-									Toastify({ text: `${name}は削除されています` }).showToast();
+									Toastify({ text: `${name}は削除されています`, close: true }).showToast();
 									break;
 								case 'won':
-									Toastify({ text: `${name}は勝ち抜け済みです` }).showToast();
+									Toastify({ text: `${name}は勝ち抜け済みです`, close: true }).showToast();
 									break;
 								case 'lost':
-									Toastify({ text: `${name}は失格済み・封鎖中です` }).showToast();
+									Toastify({ text: `${name}は失格済み・封鎖中です`, close: true }).showToast();
 									break;
 								case 'alive':
 									break;
@@ -234,14 +237,15 @@ export class WasedashikiClass {
 						);
 					}
 				} else {
-					Toastify({ text: `デバッグ情報: ${JSON.stringify(line)}` }).showToast();
+					Toastify({ text: `デバッグ情報: ${JSON.stringify(line)}`, close: true }).showToast();
 					console.warn('serial:', JSON.stringify(line));
 				}
 			}
 		} catch (error) {
 			Toastify({
 				text: String(error).includes('The device has been lost.') ? '切断されました' : '通信エラー',
-				style: { background: '#B00000' }
+				style: { background: '#B00000' },
+				close: true
 			}).showToast();
 			console.error('通信エラー', error);
 			this.serialPort = undefined;
@@ -258,7 +262,8 @@ export class WasedashikiClass {
 				[attendantID]: this.lastButtonID
 			};
 			Toastify({
-				text: `ボタン${this.lastButtonID}は${this.Game.attendants[attendantID].name || `プレイヤー${attendantID + 1}`}が持っています`
+				text: `ボタン${this.lastButtonID}は${this.Game.attendants[attendantID].name || `プレイヤー${attendantID + 1}`}が持っています`,
+				close: true
 			}).showToast();
 		}
 	}

@@ -55,7 +55,7 @@
 
 	$effect(() => {
 		if (Game.companionSessionID && !client) {
-			Toastify({ text: 'コンパニオンモードに接続しました。' }).showToast();
+			Toastify({ text: 'コンパニオンモードに接続しました。', close: true }).showToast();
 			client = getAPIClient();
 		}
 	});
@@ -165,7 +165,7 @@
 
 			event.preventDefault();
 			navigator.clipboard.writeText(companionURL ?? '').then(() => {
-				Toastify({ text: 'URLをコピーしました。' }).showToast();
+				Toastify({ text: 'URLをコピーしました。', close: true }).showToast();
 			});
 		}}
 	>

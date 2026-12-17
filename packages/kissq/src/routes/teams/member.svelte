@@ -54,7 +54,8 @@
 
 		if (newGroup === origGroup) {
 			Toastify({
-				text: '変更できるグループがありません。ゲームモードが違うグループに変更できるのはゲーム開始直後のみです。'
+				text: '変更できるグループがありません。ゲームモードが違うグループに変更できるのはゲーム開始直後のみです。',
+				close: true
 			}).showToast();
 		} else {
 			Game.history.push(new ChangeGroupHistoryEntry(ai, newGroup));
@@ -186,7 +187,8 @@
 						[ai]: Wasedashiki.lastButtonID!
 					};
 					Toastify({
-						text: `ボタン${Wasedashiki.lastButtonID}は${Game.attendants[ai].name || `プレイヤー${ai + 1}`}が持っています`
+						text: `ボタン${Wasedashiki.lastButtonID}は${Game.attendants[ai].name || `プレイヤー${ai + 1}`}が持っています`,
+						close: true
 					}).showToast();
 				}
 			}}

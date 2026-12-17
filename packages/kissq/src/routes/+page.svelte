@@ -248,7 +248,7 @@
 					Wasedashiki.initiateSerialConnection(port);
 					setTimeout(() => {
 						if (Wasedashiki.connected) {
-							Toastify({ text: '自動で早稲田式に接続しました' }).showToast();
+							Toastify({ text: '自動で早稲田式に接続しました', close: true }).showToast();
 						}
 					}, 1500);
 				}
@@ -638,7 +638,8 @@
 
 					if (dangerous) {
 						Toastify({
-							text: 'ルールモードの変更を伴う危険なグループ変更がありました。'
+							text: 'ルールモードの変更を伴う危険なグループ変更がありました。',
+							close: true
 						}).showToast();
 					}
 				}
@@ -720,7 +721,7 @@
 		class:active={showHistoryFooter}
 		onclick={async () => {
 			if (!(await isUnlocked())) {
-				Toastify({ text: 'この機能は機能アンロックが必要です。' }).showToast();
+				Toastify({ text: 'この機能は機能アンロックが必要です。', close: true }).showToast();
 				return;
 			}
 

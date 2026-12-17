@@ -65,7 +65,8 @@
 							Toastify({
 								text:
 									'ステートを復元しました。' +
-									(parsed.Game.companionSessionID ? '（コンパニオンモード）' : '')
+									(parsed.Game.companionSessionID ? '（コンパニオンモード）' : ''),
+								close: true
 							}).showToast();
 							dialog.close();
 						}}
@@ -94,7 +95,10 @@
 			class:disabled={!gameSerialized || !isUnlocked}
 			onclick={() => {
 				if (!isUnlocked) {
-					Toastify({ text: 'この機能を利用するには追加機能のアンロックが必要です' }).showToast();
+					Toastify({
+						text: 'この機能を利用するには追加機能のアンロックが必要です',
+						close: true
+					}).showToast();
 					return;
 				}
 
@@ -113,7 +117,7 @@
 				const str = JSON.stringify(parsed);
 
 				if (savedStates.some((s) => s.str === str)) {
-					Toastify({ text: '完全に同一のステートは保存できません' }).showToast();
+					Toastify({ text: '完全に同一のステートは保存できません', close: true }).showToast();
 					return;
 				}
 

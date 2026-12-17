@@ -25,13 +25,17 @@
 		}
 
 		Toastify({
-			text: `エラーが発生しました: ${knownErrors[rawMessage] ?? rawMessage}`
+			text: `エラーが発生しました: ${knownErrors[rawMessage] ?? rawMessage}`,
+			close: true
 		}).showToast();
 	}
 
 	onMount(() => {
 		if (isSafari) {
-			Toastify({ text: 'SafariじゃなくてChromeかEdgeを使ってください＞＜' }).showToast();
+			Toastify({
+				text: 'SafariじゃなくてChromeかEdgeを使ってください＞＜',
+				close: true
+			}).showToast();
 		}
 
 		window.addEventListener('error', handleError);

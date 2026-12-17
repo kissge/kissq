@@ -417,13 +417,14 @@
 									battleMode !== game.rules[0].battleMode}
 								onclick={async () => {
 									if (game.attendantIDs.length === 0) {
-										Toastify({ text: '参加者を選んでください。' }).showToast();
+										Toastify({ text: '参加者を選んでください。', close: true }).showToast();
 										return;
 									}
 
 									if (battleMode !== game.rules[0].battleMode) {
 										Toastify({
-											text: 'チーム戦と個人戦がミックスされてよくわからない状況です。'
+											text: 'チーム戦と個人戦がミックスされてよくわからない状況です。',
+											close: true
 										}).showToast();
 										return;
 									}

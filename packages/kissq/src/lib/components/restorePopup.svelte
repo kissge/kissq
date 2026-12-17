@@ -45,7 +45,10 @@
 
 	async function restore() {
 		if (!(await isUnlocked())) {
-			Toastify({ text: 'この機能を利用するには追加機能のアンロックが必要です＞＜' }).showToast();
+			Toastify({
+				text: 'この機能を利用するには追加機能のアンロックが必要です＞＜',
+				close: true
+			}).showToast();
 			return;
 		}
 
@@ -53,7 +56,8 @@
 		Wasedashiki.buttonMapping = data!.buttonMapping;
 
 		Toastify({
-			text: '記録から復元しました。' + (Game.companionSessionID ? '（コンパニオンモード）' : '')
+			text: '記録から復元しました。' + (Game.companionSessionID ? '（コンパニオンモード）' : ''),
+			close: true
 		}).showToast();
 
 		removeRecovery();

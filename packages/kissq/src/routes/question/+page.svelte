@@ -390,7 +390,7 @@
 		if (!client && gameSerialized?.companionSessionID) {
 			client = getAPIClient();
 			fetchRemoteQuestions().then(() =>
-				Toastify({ text: '問題をクラウドから同期しました' }).showToast()
+				Toastify({ text: '問題をクラウドから同期しました', close: true }).showToast()
 			);
 		}
 	});
@@ -505,7 +505,7 @@
 			);
 
 			fetchRemoteQuestions().then(() =>
-				Toastify({ text: '問題をクラウドに同期しました' }).showToast()
+				Toastify({ text: '問題をクラウドに同期しました', close: true }).showToast()
 			);
 		}
 	}
@@ -672,7 +672,8 @@
 									rules[currentState!.attendants[ai].group].mode !== rules[newGroup].mode
 								) {
 									Toastify({
-										text: 'ゲーム途中でルールモードが変わる危険な変更です。ぶっ壊れたら元に戻してください。'
+										text: 'ゲーム途中でルールモードが変わる危険な変更です。ぶっ壊れたら元に戻してください。',
+										close: true
 									}).showToast();
 								}
 							}}
@@ -849,7 +850,7 @@
 					if (gameSerialized?.companionSessionID) {
 						showTimer = !showTimer;
 					} else {
-						Toastify({ text: 'コンパニオンモードが無効です' }).showToast();
+						Toastify({ text: 'コンパニオンモードが無効です', close: true }).showToast();
 					}
 				}}
 				{@attach tooltip(`プログレスバーを${showTimer ? '非表示' : '表示'}`)}
