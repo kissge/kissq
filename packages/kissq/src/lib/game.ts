@@ -4,6 +4,7 @@ import se1 from '$lib/assets/se1.mp3';
 import se3 from '$lib/assets/se3.mp3';
 
 import {
+	ChangeGroupHistoryEntry,
 	MaruHistoryEntry,
 	rebuildHistoryEntry,
 	ThroughHistoryEntry,
@@ -184,16 +185,20 @@ export abstract class GameClassBase {
 			this.clearHistory(Wasedashiki);
 		}
 
-		if (resetGroups === 'reset') {
-			this.attendants.forEach((att) => (att.group = 0));
-			this.rules = rules.filter(({ isRemoved }) => !isRemoved);
-		} else {
-			const removedIndices = rules.flatMap(({ isRemoved }, i) => (isRemoved ? [i] : []));
-			this.attendants.forEach((att) => {
-				att.group = Math.max(0, att.group - removedIndices.filter((i) => i <= att.group).length);
-			});
-			this.rules = rules.filter(({ isRemoved }) => !isRemoved);
-		}
+		const removedIndices = rules.flatMap(({ isRemoved }, i) => (isRemoved ? [i] : []));
+		const remapGroup = (group: number) =>
+			resetGroups === 'reset'
+				? 0
+				: Math.max(0, group - removedIndices.filter((i) => i <= group).length);
+
+		this.attendants.forEach((att) => (att.group = remapGroup(att.group)));
+		// スコアを維持する場合、履歴に残っているグループ変更も新しいグループ番号に合わせる
+		this.history = this.history.map((entry) =>
+			entry.type === 'change-group'
+				? new ChangeGroupHistoryEntry(entry.attendantID, remapGroup(entry.newGroup))
+				: entry
+		);
+		this.rules = rules.filter(({ isRemoved }) => !isRemoved);
 	}
 
 	clickMaru(attendantID: AttendantID, playSounds_: boolean = true) {
