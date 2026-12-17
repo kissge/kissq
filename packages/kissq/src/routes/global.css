@@ -209,6 +209,7 @@ main.main {
 	height: 2em;
 	padding: 0;
 	margin-right: -0.8em;
+	anchor-name: --other-menu-button;
 	font-weight: bold;
 	border: 0;
 	border-radius: 5em;
@@ -289,8 +290,7 @@ main.main {
 	white-space: nowrap;
 	text-shadow: 0 0 5px #000;
 	background: #222;
-	border-top-right-radius: 1em;
-	border-bottom-right-radius: 1em;
+	clip-path: polygon(0% 0%, calc(100% - 20px) 0%, 100% 50%, calc(100% - 20px) 100%, 0% 100%);
 
 	&.maru,
 	&.win {

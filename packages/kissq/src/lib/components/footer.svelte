@@ -3,9 +3,12 @@
 	import { getLayoutContext } from '$lib/layout.svelte';
 	import { tooltip } from '$lib/tooltip.svelte';
 
+	import HistoryFooter from './historyFooter.svelte';
+
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children: Snippet<[]> } = $props();
+	let { showHistoryFooter, children }: { showHistoryFooter: boolean; children: Snippet<[]> } =
+		$props();
 
 	let Game = getGameContext();
 	let Layout = getLayoutContext();
@@ -35,10 +38,15 @@
 	</div>
 
 	{@render children?.()}
+
+	{#if showHistoryFooter}
+		<HistoryFooter />
+	{/if}
 </footer>
 
 <style>
 	footer {
+		position: relative;
 		z-index: 9999;
 		box-sizing: border-box;
 		display: flex;

@@ -58,6 +58,8 @@
 	let wallpaper = $state<string | null>(null);
 	let trophy = $state<string | null>(null);
 
+	let showHistoryFooter = $state(false);
+
 	let logDialog: ReturnType<typeof LogDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 	let starEditDialog: ReturnType<typeof StarEditDialog>;
@@ -266,7 +268,7 @@
 		</div>
 	{/if}
 
-	<Footer>
+	<Footer {showHistoryFooter}>
 		<button
 			onclick={() => Game.clickThrough()}
 			class={{
@@ -365,7 +367,12 @@
 		チーム分け
 	</button>
 	<button
-		onclick={() => QuestionConsole.openSubWindow(false)}
+		onclick={async () => {
+			if (await isUnlocked()) {
+				showHistoryFooter = true;
+			}
+			QuestionConsole.openSubWindow(false);
+		}}
 		{@attach tooltip('遠隔操作・問題表示などができるサブウィンドウを開きます。', {
 			placement: 'left'
 		})}
@@ -444,6 +451,26 @@
 	</button>
 
 	<h3>とてもべんりな機能</h3>
+	<button
+		class:active={showHistoryFooter}
+		onclick={async () => {
+			if (!(await isUnlocked())) {
+				Toastify({ text: 'この機能は機能アンロックが必要です。' }).showToast();
+				return;
+			}
+
+			showHistoryFooter = !showHistoryFooter;
+		}}
+		{@attach tooltip('画面に操作履歴を表示します。', { placement: 'left' })}
+	>
+		操作履歴表示
+		{#if showHistoryFooter}
+			ON<small>（をOFFにする）</small>
+		{:else}
+			OFF<small>（をONにする）</small>
+		{/if}
+		🔒
+	</button>
 	<button
 		onclick={() => logDialog.open()}
 		{@attach tooltip('歴代のゲームの戦績を表示します。', { placement: 'left' })}

@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { SvelteDate } from 'svelte/reactivity';
-	import { fade, fly } from 'svelte/transition';
+	import { fade, slide } from 'svelte/transition';
 	import Toastify from 'toastify-js';
 
 	import { getAPIClient, type APIClient } from '$lib/api';
@@ -157,10 +157,7 @@
 	});
 
 	let historyDisplay = $derived(
-		history
-			.map((entry, key) => ({ entry, key }))
-			.slice(-5)
-			.map(({ entry, key }) => ({ ...entry, key, text: getDisplayText(entry, currentState) }))
+		history.slice(-5).map((entry) => ({ entry, text: getDisplayText(entry, currentState) }))
 	);
 
 	let activeRules = $derived(rules.flatMap((rule, i) => (rule.isRemoved ? [] : { rule, i })));
@@ -407,13 +404,13 @@
 
 			correctAnswererInput = !curr
 				? null
-				: curr.type === 'maru'
-					? curr.attendantID
-					: curr.type === 'through'
+				: curr.entry.type === 'maru'
+					? curr.entry.attendantID
+					: curr.entry.type === 'through'
 						? THROUGH
 						: correctAnswererInput;
 
-			starInput = !curr ? false : curr.type === 'add-star';
+			starInput = !curr ? false : curr.entry.type === 'add-star';
 		}
 	);
 
@@ -857,19 +854,22 @@
 				{timeElapsed}
 			</button>
 		</small>）
-		{#each historyDisplay as entry (entry.key)}
-			<div
-				class={['history-entry', entry.type]}
-				in:fly={{ x: 100, duration: 1000 }}
-				out:fly={{ x: -100, duration: 1000 }}
-				animate:flip
-			>
-				{entry.text}
-			</div>
-		{/each}
-		{#if rules[0]?.questionLimit != null && (currentState?.questionCount ?? 0) > rules[0].questionLimit}
-			<div class="history-entry finished" in:fly={{ x: 100, duration: 1000 }}>問題終了</div>
-		{/if}
+		<div class="history-wrapper">
+			{#each historyDisplay as { entry, text }, i (entry.uid)}
+				<div
+					class={['history-entry', entry.type]}
+					in:slide={{ axis: 'x', delay: i === 0 ? 0 : 300, duration: 100 }}
+					animate:flip
+				>
+					{text}
+				</div>
+			{/each}
+			{#if rules[0]?.questionLimit != null && (currentState?.questionCount ?? 0) > rules[0].questionLimit}
+				<div class="history-entry finished" in:slide={{ axis: 'x', delay: 300, duration: 100 }}>
+					問題終了
+				</div>
+			{/if}
+		</div>
 	</div>
 
 	{#if showTimer}
@@ -1312,6 +1312,13 @@
 
 		small button {
 			padding: 0 0.2em;
+		}
+
+		.history-wrapper {
+			display: flex;
+			align-items: center;
+			width: 100%;
+			overflow-x: hidden;
 		}
 
 		&.timer-wrapper {
