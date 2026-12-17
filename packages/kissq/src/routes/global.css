@@ -28,6 +28,11 @@ button {
 	user-select: none;
 	border-radius: 0.3em;
 
+	&[disabled],
+	&.disabled {
+		color: #aaa;
+	}
+
 	&:not(:disabled, .disabled) {
 		cursor: pointer;
 
@@ -245,11 +250,6 @@ main.main {
 		text-align: left;
 		background: none;
 		border: 0;
-
-		&[disabled],
-		&.disabled {
-			color: #aaa;
-		}
 
 		&:not([disabled], .disabled):hover {
 			background-color: #0002;

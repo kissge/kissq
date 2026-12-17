@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
+	import Toastify from 'toastify-js';
 
 	import RuleEditDialog from '$lib/components/ruleEditDialog.svelte';
 	import RuleTeamEditDialog from '$lib/components/ruleTeamEditDialog.svelte';
@@ -41,17 +42,16 @@
 	let fullAttendants = $state(BrandedArray<Attendant, FullAttendantID>([]));
 	let applyTarget = $state<number>();
 
-	let games = $state([
+	let games = $state<
 		{
-			status: 'not-started' as 'not-started' | 'in-progress' | 'finished',
-			title: '',
-			attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
-			// svelte-ignore state_referenced_locally
-			rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule] as DataOnly<Rule>[],
-			state: undefined as DataOnly<GameState> | undefined,
-			teams: undefined as BrandedArray<Team, TeamID> | undefined
-		}
-	]);
+			status: 'not-started' | 'in-progress' | 'finished';
+			title: string;
+			attendantIDs: BrandedArray<FullAttendantID, AttendantID>;
+			rules: Rule[];
+			state: DataOnly<GameState> | undefined;
+			teams: BrandedArray<Team, TeamID> | undefined;
+		}[]
+	>([]);
 
 	let ruleEditDialog: ReturnType<typeof RuleEditDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
@@ -85,6 +85,19 @@
 			)
 		)
 	);
+
+	$effect(() => {
+		if (show && games.length === 0) {
+			games.push({
+				status: 'not-started',
+				title: '',
+				attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
+				rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule],
+				state: undefined,
+				teams: undefined
+			});
+		}
+	});
 
 	export async function attendantAddedCallback(attendant: Attendant) {
 		// attendantsの更新より先に起きないようにちょっと待つ
@@ -400,8 +413,21 @@
 					<div class="footer-bottom">
 						{#if game.status === 'not-started'}
 							<button
-								disabled={game.attendantIDs.length === 0}
+								class:disabled={game.attendantIDs.length === 0 ||
+									battleMode !== game.rules[0].battleMode}
 								onclick={async () => {
+									if (game.attendantIDs.length === 0) {
+										Toastify({ text: '参加者を選んでください。' }).showToast();
+										return;
+									}
+
+									if (battleMode !== game.rules[0].battleMode) {
+										Toastify({
+											text: 'チーム戦と個人戦がミックスされてよくわからない状況です。'
+										}).showToast();
+										return;
+									}
+
 									await finishGame();
 
 									// 新しい設定を送信

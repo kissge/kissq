@@ -74,7 +74,6 @@
 	let correctAnswererInput = $state<AttendantID | THROUGH | null>(null);
 	let starInput = $state<boolean>(false);
 
-	let conventionAssist: ReturnType<typeof ConventionAssist>;
 	let showConventionAssist = $state(false);
 
 	let showQuestionCount = $state(true);
@@ -212,6 +211,7 @@
 		}
 	});
 
+	let conventionAssist: ReturnType<typeof ConventionAssist>;
 	let ruleEditDialog: ReturnType<typeof RuleEditDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 	let stateHistoryDialog: ReturnType<typeof StateHistoryDialog>;
@@ -1194,24 +1194,22 @@
 	<button onclick={() => stateHistoryDialog.open()}>ステートの保存・復元🔒</button>
 </div>
 
-{#key battleMode}
-	<ConventionAssist
-		bind:this={conventionAssist}
-		bind:show={showConventionAssist}
-		{battleMode}
-		{latestAttendants}
-		{currentState}
-		{teams}
-		reset={() => postMessage({ command: 'clickReset' })}
-		setAttendantList={(attendants) => postMessage({ command: 'setAttendantList', attendants })}
-		setGameTitle={(title) => postMessage({ command: 'setGameTitle', title })}
-		setRules={(rules) =>
-			postMessage({ command: 'updateRules', rules, doClear: true, resetGroups: 'keep' })}
-		toggleTotalStats={() => postMessage({ command: 'toggleTotalStats' })}
-		updateAttendant={(attendantID, diff) =>
-			postMessage({ command: 'updateAttendant', attendantID, diff })}
-	/>
-{/key}
+<ConventionAssist
+	bind:this={conventionAssist}
+	bind:show={showConventionAssist}
+	{battleMode}
+	{latestAttendants}
+	{currentState}
+	{teams}
+	reset={() => postMessage({ command: 'clickReset' })}
+	setAttendantList={(attendants) => postMessage({ command: 'setAttendantList', attendants })}
+	setGameTitle={(title) => postMessage({ command: 'setGameTitle', title })}
+	setRules={(rules) =>
+		postMessage({ command: 'updateRules', rules, doClear: true, resetGroups: 'keep' })}
+	toggleTotalStats={() => postMessage({ command: 'toggleTotalStats' })}
+	updateAttendant={(attendantID, diff) =>
+		postMessage({ command: 'updateAttendant', attendantID, diff })}
+/>
 
 <csv-import-dialog
 	open={csvImportDialogOpen ? 'true' : undefined}

@@ -108,6 +108,7 @@
 		| 'bulkAdjustment'
 		| 'attendantLimitOverall'
 		| 'max'
+		| 'battleMode'
 		| 'toDetailsStrings'
 		| 'toSharedStrings'
 	> {

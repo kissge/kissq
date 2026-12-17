@@ -82,6 +82,7 @@
 		| 'yasuPerMaru'
 		| 'roulette'
 		| 'max'
+		| 'battleMode'
 		| 'toDetailsStrings'
 		| 'toSharedStrings'
 	> {

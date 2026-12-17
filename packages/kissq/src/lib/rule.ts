@@ -574,6 +574,14 @@ export class Rule {
 		}
 	}
 
+	get battleMode(): 'single' | 'team' {
+		if (this.mode === 'aql' || this.mode === 'product' || this.mode === 'sum') {
+			return 'team';
+		} else {
+			return 'single';
+		}
+	}
+
 	static from(rule: Rule | RulePOJO): Rule {
 		return new Rule(
 			rule.mode,
