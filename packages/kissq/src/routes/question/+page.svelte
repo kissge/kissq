@@ -524,8 +524,11 @@
 
 	function isSeatLost(ai: AttendantID) {
 		const sameSeatAttendantIDs = getSameSeatAttendantIDs(ai);
-		return currentState?.attendants.some(
-			(att, ai) => sameSeatAttendantIDs.has(ai) && att.life === 'lost'
+		return (
+			battleMode === 'team' &&
+			currentState?.attendants.some(
+				(att, ai) => sameSeatAttendantIDs.has(ai) && att.life === 'lost'
+			)
 		);
 	}
 
