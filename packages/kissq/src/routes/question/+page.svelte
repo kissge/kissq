@@ -12,6 +12,7 @@
 	import { isMacOS } from '$lib/browser';
 	import RuleEditDialog from '$lib/components/ruleEditDialog.svelte';
 	import RuleTeamEditDialog from '$lib/components/ruleTeamEditDialog.svelte';
+	import { getDisplayText, type HistoryEntry } from '$lib/historyEntry';
 	import { parseComment, qZero, type RawQuestion } from '$lib/question';
 	import { Rule } from '$lib/rule';
 	import { getTimeElapsedString } from '$lib/time';
@@ -32,7 +33,6 @@
 
 	import type { Attendant } from '$lib/attendant';
 	import type { GameClassSerialized } from '$lib/game';
-	import type { HistoryEntry } from '$lib/historyEntry';
 	import type { IncomingMessage, OutgoingMessage } from '$lib/questionConsole.svelte';
 	import type { WasedashikiMode } from '$lib/serial';
 	import type { AttendantState, GameState } from '$lib/state';
@@ -158,41 +158,9 @@
 
 	let historyDisplay = $derived(
 		history
-			.map((entry, key) => ({ ...entry, key }))
+			.map((entry, key) => ({ entry, key }))
 			.slice(-5)
-			.map((entry) => {
-				const text: string = (() => {
-					const name =
-						'attendantID' in entry
-							? currentState?.attendants[entry.attendantID]?.name ||
-								`プレイヤー${entry.attendantID + 1}`
-							: null;
-					switch (entry.type) {
-						case 'maru':
-							return `${entry.multiplier !== 1 ? entry.multiplier : ''}○ ${name}`;
-						case 'batsu':
-							return `× ${name}`;
-						case 'through':
-							return `スルー`;
-						case 'remove':
-							return `削除 ${name}`;
-						case 'win':
-							return `勝利 ${name}`;
-						case 'lose':
-							return `失格 ${name}`;
-						case 'edit':
-							return `手編集 ${name}`;
-						case 'bulk-adjust':
-							return `まとめて ${name}`;
-						case 'change-group':
-							return `グループ変更 ${name}`;
-						case 'add-star':
-							return `★ ${name}`;
-					}
-				})();
-
-				return { ...entry, text };
-			})
+			.map(({ entry, key }) => ({ ...entry, key, text: getDisplayText(entry, currentState) }))
 	);
 
 	let activeRules = $derived(rules.flatMap((rule, i) => (rule.isRemoved ? [] : { rule, i })));
@@ -1585,31 +1553,6 @@
 	.drag-handle {
 		color: #888;
 		cursor: grab;
-	}
-
-	header.console .history-entry {
-		display: inline-block;
-		padding: 0.2em 1em 0.2em 0.5em;
-		font-weight: bold;
-		color: white;
-		white-space: nowrap;
-		text-shadow: 0 0 5px #000;
-		background: #222;
-		border-top-right-radius: 1em;
-		border-bottom-right-radius: 1em;
-
-		&.maru,
-		&.win {
-			background: #f00;
-		}
-		&.batsu,
-		&.lose {
-			background: #00f;
-		}
-		&.through,
-		&.finished {
-			background: #0f0;
-		}
 	}
 
 	#other-menu {

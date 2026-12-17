@@ -281,6 +281,31 @@ main.main {
 	}
 }
 
+.history-entry {
+	display: inline-block;
+	padding: 0.2em 1em 0.2em 0.5em;
+	font-weight: bold;
+	color: white;
+	white-space: nowrap;
+	text-shadow: 0 0 5px #000;
+	background: #222;
+	border-top-right-radius: 1em;
+	border-bottom-right-radius: 1em;
+
+	&.maru,
+	&.win {
+		background: #f00;
+	}
+	&.batsu,
+	&.lose {
+		background: #00f;
+	}
+	&.through,
+	&.finished {
+		background: #0f0;
+	}
+}
+
 .overlay {
 	all: unset;
 	position: fixed;

@@ -1,7 +1,8 @@
 import { GameState, type AttendantStateValue } from './state';
+import { AttendantID, type BrandedArray, type DataOnly } from './types';
+import { NotAvailable } from './utils';
 
 import type { Penalty } from './rule';
-import type { AttendantID, BrandedArray } from './types';
 
 abstract class HistoryEntry {
 	abstract type: string;
@@ -559,5 +560,44 @@ export function rebuildHistoryEntry(pojo: HistoryEntryType): HistoryEntryType {
 					`Unknown history entry type: ${(pojo satisfies never as { type: any }).type}`
 				);
 		}
+	}
+}
+
+export function getDisplayText(
+	entry: DataOnly<HistoryEntryType>,
+	state: SuccinctGameState | undefined
+): string {
+	const attendantID =
+		'attendantID' in entry && typeof entry.attendantID === 'number'
+			? AttendantID(entry.attendantID)
+			: null;
+	const name =
+		attendantID != null
+			? (state?.attendants[attendantID]?.name ?? `プレイヤー${attendantID + 1}`)
+			: null;
+
+	switch (entry.type) {
+		case 'maru':
+			return `${entry.multiplier !== 1 ? entry.multiplier : ''}○ ${name}`;
+		case 'batsu':
+			return `× ${name}`;
+		case 'through':
+			return `スルー`;
+		case 'remove':
+			return `削除 ${name}`;
+		case 'win':
+			return `勝利 ${name}`;
+		case 'lose':
+			return `失格 ${name}`;
+		case 'edit':
+			return `手編集 ${name}`;
+		case 'bulk-adjust':
+			return `まとめて ${name}`;
+		case 'change-group':
+			return `グループ変更 ${name}`;
+		case 'add-star':
+			return `★ ${name}`;
+		default:
+			NotAvailable(entry satisfies never);
 	}
 }
