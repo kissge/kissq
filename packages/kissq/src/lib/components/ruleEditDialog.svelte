@@ -3,7 +3,7 @@
 
 	import { Rule, type Penalty } from '$lib/rule';
 	import { tooltipInDialog as tooltip } from '$lib/tooltip.svelte';
-	import { getGroupSymbol } from '$lib/utils';
+	import { getGroupSymbol, NotAvailable } from '$lib/utils';
 	import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
 
 	import RulePresetDialog from './rulePresetDialog.svelte';
@@ -262,6 +262,26 @@
 				(isBulkAdjustmentNull ? true : mode === 'score' && bulkAdjustment.length > 0)
 		)
 	);
+
+	let comboUnits = $derived.by(() => {
+		switch (activeRule.mode) {
+			case 'score':
+			case 'MbyN':
+			case 'survival':
+				return '点' as const;
+
+			case 'marubatsu':
+				return '〇' as const;
+
+			case 'aql':
+			case 'product':
+			case 'sum':
+				NotAvailable();
+
+			default:
+				NotAvailable(activeRule.mode satisfies never);
+		}
+	});
 
 	function usePreset(preset: EditingRule) {
 		// 早稲田式連携中
@@ -1214,17 +1234,17 @@
 					<br />
 					<label>
 						<input type="radio" bind:group={activeRule.combo} value="1212" />
-						連答で1点 → 2点 → 1点 → 2点 → ……（abc）
+						連答で1{comboUnits} → 2{comboUnits} → 1{comboUnits} → 2{comboUnits} → ……（abc）
 					</label>
 					<br />
 					<label>
 						<input type="radio" bind:group={activeRule.combo} value="1222" />
-						連答で1点 → 2点 → 2点 → 2点 → ……（旧abc）
+						連答で1{comboUnits} → 2{comboUnits} → 2{comboUnits} → 2{comboUnits} → ……（旧abc）
 					</label>
 					<br />
 					<label>
 						<input type="radio" bind:group={activeRule.combo} value="1234" />
-						連答で1点 → 2点 → 3点 → 4点 → ……（Combo）
+						連答で1{comboUnits} → 2{comboUnits} → 3{comboUnits} → 4{comboUnits} → ……（Combo）
 					</label>
 
 					<hr />
