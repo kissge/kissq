@@ -50,7 +50,7 @@
 
 	class Name {
 		get name() {
-			return nameFocused
+			return nameFocused || Layout.nameDirection === 'horizontal'
 				? Game.attendants[ai].name
 				: han2zen(Game.attendants[ai].name.replace(/^[\s\r\n]+|[\s\r\n]+$/g, ''));
 		}
