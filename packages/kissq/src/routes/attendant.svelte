@@ -5,6 +5,7 @@
 	import Toastify from 'toastify-js';
 
 	import { han2zen } from '$lib/attendant';
+	import Blinker from '$lib/components/blinker.svelte';
 	import {
 		AddStarHistoryEntry,
 		ChangeGroupHistoryEntry,
@@ -16,7 +17,7 @@
 	import { getQuestionConsoleContext } from '$lib/questionConsole.svelte';
 	import { tooltip } from '$lib/tooltip.svelte';
 	import { AttendantID } from '$lib/types';
-	import { getGroupSymbol } from '$lib/utils';
+	import { getGroupSymbol, withSign } from '$lib/utils';
 	import { getWasedashikiContext } from '$lib/wasedashiki.svelte';
 
 	import { getSingleGameContext } from './game.svelte';
@@ -70,6 +71,25 @@
 			att.rule.mode !== 'survival' &&
 			att.rule.mode !== 'score' &&
 			Game.enableRating
+	);
+
+	let maruInfo = $derived(
+		(att.rule.maru === 'rank' || att.rule.combo) &&
+			Game.currentState.attendants[ai].upcomingMaru !== 1
+			? withSign(Game.currentState.attendants[ai].upcomingMaru)
+			: undefined
+	);
+	let batsuInfo = $derived(
+		((typeof att.rule.batsu === 'number' && Math.abs(att.rule.batsu) > 1) ||
+			att.rule.batsu === 'batsu') &&
+			Game.currentState.attendants[ai].upcomingBatsu.diff !== 1
+			? withSign(Game.currentState.attendants[ai].upcomingBatsu.diff)
+			: att.rule.yasuMode === 'roulette'
+				? '???'
+				: att.rule.yasuMode !== 'constant' &&
+					  Game.currentState.attendants[ai].upcomingBatsu.yasu > 1
+					? `${Game.currentState.attendants[ai].upcomingBatsu.yasu}休`
+					: undefined
 	);
 
 	onMount(async () => {
@@ -427,7 +447,11 @@
 				{ placement: 'bottom' }
 			)}
 		>
-			O
+			{#if maruInfo != null}
+				<Blinker texts={['O', maruInfo]} />
+			{:else}
+				O
+			{/if}
 		</button>
 		{#if Game.effect2Name}
 			<button
@@ -457,7 +481,11 @@
 				{ placement: 'bottom' }
 			)}
 		>
-			X
+			{#if batsuInfo != null}
+				<Blinker texts={['X', batsuInfo]} />
+			{:else}
+				X
+			{/if}
 		</button>
 	</div>
 {/if}

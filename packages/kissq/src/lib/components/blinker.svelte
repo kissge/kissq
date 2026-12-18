@@ -50,7 +50,10 @@
 			left: 50%;
 			display: inline-block;
 			width: auto;
+			line-height: 1;
 			text-align: center;
+			white-space: nowrap;
+			pointer-events: none;
 			transform: translateX(-50%);
 		}
 	}

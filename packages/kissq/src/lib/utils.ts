@@ -177,5 +177,15 @@ export function splitQuestionToWords(
 		});
 }
 
+export function withSign(value: number): string {
+	return isNaN(value)
+		? 'NaN'
+		: value > 0
+			? `+${value.toLocaleString()}`
+			: value === 0
+				? `±${(0).toLocaleString()}`
+				: value.toLocaleString();
+}
+
 export type OptionalKeys<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | undefined };
 export type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;

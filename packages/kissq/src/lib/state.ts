@@ -480,6 +480,62 @@ export class AttendantState {
 		];
 	}
 
+	get upcomingMaru(): number {
+		const { maruCount, score } = this.processMaru(1, true);
+
+		switch (this.rule.mode) {
+			case 'marubatsu':
+				return maruCount - this.maruCount;
+
+			case 'score':
+			case 'MbyN':
+			case 'survival':
+				return score - this.score;
+
+			case 'aql':
+			case 'product':
+			case 'sum':
+				NotAvailable();
+
+			default:
+				NotAvailable(this.rule.mode satisfies never);
+		}
+	}
+
+	get upcomingBatsu(): { diff: number; yasu: number } {
+		const { batsuCount, score, yasuCount } = this.processBatsu();
+
+		const diff = (() => {
+			switch (this.rule.mode) {
+				case 'marubatsu':
+					return batsuCount - this.batsuCount;
+
+				case 'score':
+				case 'MbyN':
+				case 'survival':
+					return -(score - this.score);
+
+				case 'aql':
+				case 'product':
+				case 'sum':
+					NotAvailable();
+
+				default:
+					NotAvailable(this.rule.mode satisfies never);
+			}
+		})();
+
+		const yasu = (() => {
+			if (yasuCount === 'next') {
+				return this.yasuActual(this.maruCount, batsuCount);
+			} else {
+				return yasuCount;
+			}
+		})();
+
+		return { diff, yasu };
+	}
+
 	get yasuDisplay(): number {
 		if (this.yasuCount === 'next') {
 			return this.yasuActual(this.maruCount, this.trueBatsuCount);
