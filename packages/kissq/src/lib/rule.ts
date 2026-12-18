@@ -142,7 +142,7 @@ export class Rule {
 					// dummy
 					str += '、誤答でゼロ〇に';
 				} else if (this.batsu < 0 && this.batsu !== -1) {
-					str += `、誤答${this.batsu}点`;
+					str += `、誤答 ${this.batsu}点`;
 				}
 
 				if (this.transit) {
@@ -191,7 +191,7 @@ export class Rule {
 					// dummy
 					str += '、誤答でゼロ〇に';
 				} else if (this.batsu < 0 && this.batsu !== -1) {
-					str += `、誤答${this.batsu}点`;
+					str += `、誤答 ${this.batsu}点`;
 				}
 				break;
 
@@ -208,7 +208,7 @@ export class Rule {
 					// dummy
 					str += '、誤答でゼロ〇に';
 				} else {
-					str += `、誤答${this.batsu}点`;
+					str += `、誤答 ${this.batsu}点`;
 				}
 				break;
 
@@ -241,7 +241,7 @@ export class Rule {
 					// dummy
 					str += '、誤答でゼロ〇に';
 				} else if (this.batsu < 0 && this.batsu !== -1) {
-					str += `、誤答${this.batsu}点`;
+					str += `、誤答 ${this.batsu}点`;
 				}
 
 				break;
@@ -265,7 +265,7 @@ export class Rule {
 					// dummy
 					str += '、誤答でゼロ〇に';
 				} else if (this.batsu < 0 && this.batsu !== -1) {
-					str += `、誤答${this.batsu}点`;
+					str += `、誤答 ${this.batsu}点`;
 				}
 
 				break;
@@ -298,7 +298,7 @@ export class Rule {
 		} else if (this.yasuMode === 'roulette') {
 			str += '、誤答で？？？';
 		} else if (this.yasuPerBatsu > 0) {
-			str += `、誤答${this.yasuPerBatsu}休`;
+			str += `、誤答 ${this.yasuPerBatsu}休`;
 		}
 
 		if (this.attendantLimit !== null) {
