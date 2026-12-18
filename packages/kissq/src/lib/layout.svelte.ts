@@ -19,6 +19,10 @@ export class LayoutClass {
 	nameHeight = $state([0, 0]);
 	nameDirection = $state<'vertical' | 'horizontal'>('vertical');
 
+	clock = $state(0);
+	subscribed: { id: number; callback: () => void }[] = [];
+	timer: number | NodeJS.Timeout | undefined;
+
 	container: HTMLDivElement | undefined;
 
 	columnCount = $derived.by(() => {
@@ -96,6 +100,27 @@ export class LayoutClass {
 				);
 			}
 		});
+
+		this.timer ??= setInterval(() => {
+			this.clock = 1 - this.clock;
+			if (this.clock === 0) {
+				this.subscribed.forEach((sub) => sub.callback());
+			}
+		}, 2000);
+	}
+
+	subscribe(id: number, callback: () => void) {
+		this.subscribed.push({ id, callback });
+		this.callbackAll();
+	}
+
+	callbackAll() {
+		this.clock = 0;
+		this.subscribed.forEach((sub) => sub.callback());
+	}
+
+	unsubscribe(id: number) {
+		this.subscribed = this.subscribed.filter((sub) => sub.id !== id);
 	}
 }
 
