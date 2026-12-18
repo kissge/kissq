@@ -150,5 +150,32 @@ export function minutesAgo(time: string | number | Date | undefined): number {
 	return Math.round((savedAt - now) / 60_000);
 }
 
+const wordSegmenter = new Intl.Segmenter('ja', { granularity: 'word' });
+export function segmentToWords(text: string): string[] {
+	return [...wordSegmenter.segment(text)].map(({ segment }) => segment);
+}
+
+export function splitQuestionToWords(
+	question: string,
+	slashOffset?: number
+): {
+	c: string;
+	next: string | undefined;
+	kind: 'normal' | 'dimmed' | 'proper';
+	slash: 'before' | 'on' | 'after' | undefined;
+}[][] {
+	let offset = 0;
+	return segmentToWords(question)
+		.map((word) => {
+			const chars = splitQuestion(word, slashOffset != null ? slashOffset - offset : undefined);
+			offset += chars.length;
+			return chars;
+		})
+		.map((chars, wi, words) => {
+			chars.at(-1)!.next = words.at(wi + 1)?.[0].c;
+			return chars;
+		});
+}
+
 export type OptionalKeys<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | undefined };
 export type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;

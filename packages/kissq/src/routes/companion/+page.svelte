@@ -4,7 +4,7 @@
 	import { getAPIClient, type APIClient } from '$lib/api';
 	import { parseComment, type CompanionParsedQuestion } from '$lib/question';
 	import { THROUGH } from '$lib/types';
-	import { splitQuestion } from '$lib/utils';
+	import { splitQuestionToWords } from '$lib/utils';
 
 	let client: APIClient | undefined;
 	let sessionID: string | undefined;
@@ -104,10 +104,18 @@
 			<div class="slide" data-question-id={question.id}>
 				<div class="scrollable">
 					<p class="question">
-						{#each splitQuestion(question.question, question.slashOffset) as { c, kind, slash }, i (i)}
-							<span class="char kind-{kind} slash-{slash}">
-								{c}
-							</span>
+						{#each splitQuestionToWords(question.question, question.slashOffset) as chars, i (i)}
+							<a
+								href={`https://www.google.com/search?q=${encodeURIComponent(chars.map(({ c }) => c).join(''))}`}
+								class="search-word"
+								target="search-window"
+							>
+								{#each chars as { c, kind, slash }, j (j)}
+									<span class="char kind-{kind} slash-{slash}">
+										{c}
+									</span>
+								{/each}
+							</a>
 						{/each}
 					</p>
 					<p class="answer">
@@ -379,11 +387,15 @@
 		}
 	}
 
-	/*
-	.question {
-		text-align: justify;
+	.search-word {
+		color: inherit;
+		text-decoration: none;
+
+		&:hover {
+			color: black;
+			background: white;
+		}
 	}
-	*/
 
 	.char {
 		&.kind-dimmed {

@@ -11,7 +11,7 @@
 	import { getQuestionConsoleContext } from '$lib/questionConsole.svelte';
 	import { playSound } from '$lib/sound';
 	import { tooltip } from '$lib/tooltip.svelte';
-	import { splitQuestion } from '$lib/utils';
+	import { splitQuestionToWords } from '$lib/utils';
 
 	let { blur }: { blur: boolean } = $props();
 
@@ -97,15 +97,19 @@
 		<div class="question textbook-font">
 			{#key QuestionConsole.currentQuestion.question}
 				<p in:fade>
-					{#each splitQuestion(QuestionConsole.currentQuestion.question) as { c, kind }, i (i)}
-						<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-						<span
-							class="char kind-{kind}"
-							class:slash={typeof QuestionConsole.currentQuestion.slashOffset === 'number' &&
-								i === QuestionConsole.currentQuestion.slashOffset}
+					{#each splitQuestionToWords(QuestionConsole.currentQuestion.question, QuestionConsole.currentQuestion.slashOffset) as chars, i (i)}
+						<a
+							href={`https://www.google.com/search?q=${encodeURIComponent(chars.map(({ c }) => c).join(''))}`}
+							class="search-word"
+							target="search-window"
+							{@attach tooltip('Google検索で調べる')}
 						>
-							{c}
-						</span>
+							{#each chars as { c, kind, slash }, j (j)}
+								<span class="char kind-{kind}" class:slash={slash === 'on'}>
+									{c}
+								</span>
+							{/each}
+						</a>
 					{/each}
 				</p>
 			{/key}
@@ -214,6 +218,16 @@
 				margin: 0 0.2em;
 				color: yellow;
 				content: '/';
+			}
+		}
+
+		.search-word {
+			color: inherit;
+			text-decoration: none;
+
+			&:hover {
+				color: black;
+				background: white;
 			}
 		}
 	}
