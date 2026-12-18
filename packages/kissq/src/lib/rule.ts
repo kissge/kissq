@@ -131,13 +131,13 @@ export class Rule {
 				}
 
 				if (this.maru === 'rank') {
-					str += `、正解+（現在の順位）点`;
+					str += `、正解 +（現在の順位）点`;
 				} else if (this.maru !== 1) {
-					str += `、正解+${this.maru}点`;
+					str += `、正解 +${this.maru}点`;
 				}
 
 				if (this.batsu === 'batsu') {
-					str += '、N回目の誤答で-N点';
+					str += '、N回目の誤答で -N点';
 				} else if (this.batsu === 'updown') {
 					// dummy
 					str += '、誤答でゼロ〇に';
@@ -158,9 +158,9 @@ export class Rule {
 				}
 
 				if (this.maru === 'rank') {
-					str += `、正解+（現在の順位）〇`;
+					str += `、正解 +（現在の順位）〇`;
 				} else if (this.maru !== 1) {
-					str += `、正解+${this.maru}〇`;
+					str += `、正解 +${this.maru}〇`;
 				}
 
 				if (this.batsu === 'batsu') {
@@ -168,7 +168,7 @@ export class Rule {
 				} else if (this.batsu === 'updown') {
 					str += '、誤答でゼロ〇に';
 				} else if (this.batsu !== 1 && this.batsu !== 0) {
-					str += `、誤答+${this.batsu}×`;
+					str += `、誤答 +${this.batsu}×`;
 				}
 				break;
 
@@ -180,9 +180,9 @@ export class Rule {
 				}
 
 				if (this.maru === 'rank') {
-					str += `、正解+（現在の順位）点`;
+					str += `、正解 +（現在の順位）点`;
 				} else if (this.maru !== 1) {
-					str += `、正解+${this.maru}点`;
+					str += `、正解 +${this.maru}点`;
 				}
 
 				if (this.batsu === 'batsu') {
@@ -218,7 +218,7 @@ export class Rule {
 				if (this.maru === 'rank') {
 					NotAvailable();
 				} else if (this.maru !== 1) {
-					str += `、正解+${this.maru}点`;
+					str += `、正解 +${this.maru}点`;
 				}
 				break;
 
@@ -228,7 +228,7 @@ export class Rule {
 				if (this.maru === 'rank') {
 					NotAvailable();
 				} else if (this.maru !== 1) {
-					str += `、正解+${this.maru}点`;
+					str += `、正解 +${this.maru}点`;
 				}
 
 				if (this.lose != null) {
@@ -256,7 +256,7 @@ export class Rule {
 				if (this.maru === 'rank') {
 					NotAvailable();
 				} else if (this.maru !== 1) {
-					str += `、正解+${this.maru}点`;
+					str += `、正解 +${this.maru}点`;
 				}
 
 				if (this.batsu === 'batsu') {
@@ -438,7 +438,7 @@ export class Rule {
 				}
 
 				if (this.batsu === 'batsu') {
-					arr.push('枠のメンバーが誤答すると、N回目の誤答で-N点');
+					arr.push('枠のメンバーが誤答すると、N回目の誤答で -N点');
 				} else if (this.batsu === 'updown') {
 					// dummy
 					arr.push('誤答するたびにゼロ点にリセット');
@@ -459,7 +459,7 @@ export class Rule {
 				}
 
 				if (this.batsu === 'batsu') {
-					arr.push('N回目の誤答で-N点');
+					arr.push('N回目の誤答で -N点');
 				} else if (this.batsu === 'updown') {
 					// dummy
 					arr.push('誤答するたびにゼロ点にリセット');
