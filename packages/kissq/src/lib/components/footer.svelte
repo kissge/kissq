@@ -14,7 +14,7 @@
 	let Layout = getLayoutContext();
 </script>
 
-<footer class="footer" bind:clientHeight={Layout.footerClientHeight}>
+<footer class="footer" class:showHistoryFooter bind:clientHeight={Layout.footerClientHeight}>
 	<div class="left">
 		<a href="https://github.com/kissge/kissq" target="_blank">ソース</a>
 		<a
@@ -46,7 +46,6 @@
 
 <style>
 	footer {
-		position: relative;
 		z-index: 9999;
 		box-sizing: border-box;
 		display: flex;
@@ -57,6 +56,10 @@
 		overflow: hidden;
 		user-select: none;
 		background: #eee;
+
+		&.showHistoryFooter {
+			position: relative;
+		}
 
 		.left {
 			display: flex;
