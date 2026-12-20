@@ -1424,6 +1424,7 @@
 		}
 
 		.question-header {
+			width: 3em;
 			button {
 				width: 100%;
 			}
