@@ -123,13 +123,22 @@
 			<div class="answer">
 				A.
 				<p>
-					{#each QuestionConsole.currentQuestion.answer.split(/(（.+?）|\(.+?\)|【.+?】|［.+?］)/) as part, i (i)}
-						{#if i % 2}
-							<small>{part}</small>
-						{:else}
-							{part}
-						{/if}
-					{/each}
+					<a
+						href="https://www.google.com/search?q={encodeURIComponent(
+							QuestionConsole.currentQuestion.answer
+						)}"
+						class="search-word"
+						target="search-window"
+						{@attach tooltip('Google検索で調べる')}
+					>
+						{#each QuestionConsole.currentQuestion.answer.split(/(（.+?）|\(.+?\)|【.+?】|［.+?］)/) as part, i (i)}
+							{#if i % 2}
+								<small>{part}</small>
+							{:else}
+								{part}
+							{/if}
+						{/each}
+					</a>
 				</p>
 			</div>
 			<div class="popup-btn-wrapper">
@@ -260,11 +269,6 @@
 		box-shadow: 0 0 15px #eeea;
 		backdrop-filter: blur(10px);
 		transition: 0.3s translate 1s ease;
-
-		&:is(.question:active *) {
-			translate: 0 60%;
-			transition-delay: 0s;
-		}
 
 		p {
 			all: unset;
