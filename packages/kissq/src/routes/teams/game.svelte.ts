@@ -2,7 +2,6 @@ import { createContext } from 'svelte';
 import { SvelteDate } from 'svelte/reactivity';
 
 import se2 from '$lib/assets/se2.mp3';
-import { han2zen, type Attendant } from '$lib/attendant';
 import { GameClassBase } from '$lib/game';
 import { BatsuHistoryEntry, type HistoryEntry } from '$lib/historyEntry';
 import { defaultTeamRule, Rule } from '$lib/rule';
@@ -11,6 +10,7 @@ import { GameState, type GameEvent } from '$lib/state';
 import { AttendantID, BrandedArray, TeamID } from '$lib/types';
 import { getRankingOf } from '$lib/utils';
 
+import type { Attendant } from '$lib/attendant';
 import type { LoggerClass } from '$lib/logs';
 import type { WasedashikiMode } from '$lib/serial';
 import type { Team, TeamDetails } from '$lib/team';

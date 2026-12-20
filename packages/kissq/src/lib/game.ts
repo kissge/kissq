@@ -15,6 +15,7 @@ import { LoggerClass } from './logs';
 import { Rule, type RulePOJO } from './rule';
 import { playSound } from './sound';
 import { AttendantID, BrandedArray, type DataOnly, type TeamID } from './types';
+import { lastResortStringify } from './utils';
 
 import type { Attendant } from './attendant';
 import type { WasedashikiMode } from './serial';
@@ -285,7 +286,7 @@ export abstract class GameClassBase {
 				}
 			} else if (key !== 'serializedAt') {
 				if (!(key in this)) {
-					throw new Error(`Unknown key: ${key}: ${value}`);
+					throw new Error(`Unknown key: ${key}: ${lastResortStringify(value)}`);
 				}
 
 				this[key as keyof this] = value as this[any];
