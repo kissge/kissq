@@ -246,6 +246,15 @@ main.main {
 		}
 	}
 
+	.menu-item {
+		display: flex;
+		gap: 0.5em;
+		justify-content: space-between;
+		padding: 0;
+		margin-left: 1em;
+		font-size: 1em;
+	}
+
 	button {
 		margin-left: 0.5em;
 		text-align: left;

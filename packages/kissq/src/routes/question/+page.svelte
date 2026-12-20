@@ -74,6 +74,11 @@
 	let correctAnswererInput = $state<AttendantID | THROUGH | null>(null);
 	let starInput = $state<boolean>(false);
 
+	let showComponents = $state({
+		operation: true,
+		history: true,
+		questions: true
+	});
 	let showConventionAssist = $state(false);
 
 	let showQuestionCount = $state(true);
@@ -541,506 +546,524 @@
 	<title>操作盤 - kissQ</title>
 </svelte:head>
 
-<header class="console" class:show-keyboard={isKeyboardEnabled}>
-	<div>
-		<button
-			class="labeled"
-			data-label="Z"
-			disabled={history.length === 0}
-			onclick={() => postMessage({ command: 'clickUndo' })}
-		>
-			元に戻す
-		</button>
-		<button
-			class="labeled"
-			class:blink={currentState?.attendants.some(
-				({ yasuCount, rule: { yasuMode, yasuPerBatsu } }) =>
-					yasuCount === 'next' && (yasuMode !== 'constant' || yasuPerBatsu > 0)
-			)}
-			data-label="X"
-			onclick={() => postMessage({ command: 'clickThrough' })}
-		>
-			スルー
-		</button>
-		<button
-			class="labeled"
-			data-label="C"
-			disabled={history.length === 0}
-			onclick={() => {
-				if (confirm('リセットしてよろしいですか？')) {
-					postMessage({ command: 'clickReset' });
-				}
-			}}
-		>
-			全員リセット
-		</button>
-		<button
-			class="labeled"
-			data-label="V"
-			onclick={() => {
-				let name = prompt('プレイヤーの名前を入力してください');
-				if (name) {
-					postMessage({ command: 'addAttendant', name });
-				}
-			}}
-		>
-			プレイヤー追加
-		</button>
-		<button
-			class="labeled"
-			data-label="B"
-			onclick={() => {
-				(battleMode === 'single' ? ruleEditDialog : ruleTeamEditDialog)
-					.open(rules)
-					.then((newRules) => {
-						if (newRules) {
-							postMessage({
-								command: 'updateRules',
-								rules: newRules,
-								doClear:
-									history.length > 0 &&
-									confirm(
-										'全員のスコアのリセットも行いますか？\n\n※ しない場合、トロフィーが消えることなどがあります\n※ まだゲームの途中であれば無視してください'
-									),
-								resetGroups: 'keep'
-							});
-						}
-					});
-			}}
-			{@attach tooltip(
-				rules.length > 0
-					? Rule.getActiveRulesText(
-							rules.map((rule, i) => ({ rule, i })),
-							battleMode
-						) + chance
-					: 'Loading...'
-			)}
-		>
-			ルール編集
-		</button>
-	</div>
-	{#if currentState && orderedAttendants}
-		<div>
-			{#each orderedAttendants as { att, ai, ord: ord2 }, ord (ai)}
-				<div
-					class={[
-						'attendant',
-						{
-							'answerer-1st': answerers[(buttonMapping[ai] ?? 0) - 1]?.currentRank === 1,
-							'answerer-2nd':
-								(wasedashikiMode === 'endless' || wasedashikiMode === 'double') &&
-								answerers[(buttonMapping[ai] ?? 0) - 1]?.currentRank === 2,
-							'answerer-late':
-								wasedashikiMode === 'endless' &&
-								answerers[(buttonMapping[ai] ?? 0) - 1]?.currentRank === 'late',
-							'drop-target': dropTarget === ord
-						}
-					]}
-					animate:flip={{ duration: 500 }}
-					bind:this={attendantElements[ai]}
-					role="listitem"
-					ondragstart={() => {
-						if (isDragAvailable) {
-							isDragging = AttendantID(ord);
-						}
-					}}
-					ondragover={(event) => {
-						if (isDragAvailable) {
-							event.preventDefault();
-							dropTarget = AttendantID(ord);
-						}
-					}}
-					ondragend={() => {
-						if (isDragAvailable) {
-							onDragEnd();
-						}
-					}}
-					style:opacity={isDragging === ord ? 0.25 : 1}
-					draggable={isDragAvailable}
-				>
-					{#if isDragAvailable}
-						<span class="drag-handle">⠿</span>
-					{/if}
-
-					{#if activeRules.length > 1}
-						<select
-							bind:value={currentState.attendants[ai].group}
-							oninput={(event) => {
-								const newGroup = Number.parseInt((event.target as HTMLSelectElement).value);
-								if (
-									history.length > 0 &&
-									rules[currentState!.attendants[ai].group].mode !== rules[newGroup].mode
-								) {
-									Toastify({
-										text: 'ゲーム途中でルールモードが変わる危険な変更です。ぶっ壊れたら元に戻してください。',
-										close: true
-									}).showToast();
-								}
-							}}
-							onchange={() =>
-								postMessage({
-									command: 'updateAttendant',
-									attendantID: ai,
-									diff: { group: currentState!.attendants[ai].group }
-								})}
-						>
-							{#each activeRules as { i } (i)}
-								<option value={i}>
-									{getGroupSymbol(i)}
-									{#if history.length > 0 && rules[currentState.attendants[ai].group].mode !== rules[i].mode}
-										⚠️
-									{/if}
-								</option>
-							{/each}
-						</select>
-					{/if}
-
-					{#if att.life !== 'removed'}
-						{#if battleMode === 'team' && teams}
-							<div
-								class="team-name"
-								style:background={`hsl(${(360 / teams.length) * latestAttendants[ai].team}, 90%, 40%)`}
-							>
-								{teams[latestAttendants[ai].team].name || `T-${latestAttendants[ai].team + 1}`}
-							</div>
-							<div class="seat-number">{latestAttendants[ai].seat + 1}</div>
-						{/if}
-						<input
-							value={att.name}
-							placeholder={`${ai + 1}P`}
-							onkeyup={(event) => {
-								const newName = (event.target as HTMLInputElement).value;
-								postMessage({
-									command: 'updateAttendant',
-									attendantID: ai,
-									diff: { name: newName }
-								});
-							}}
-							ondblclick={() => {
-								const newNickname = prompt(
-									'プレイヤーのニックネームを入力してください',
-									att.nickname
-								);
-								if (newNickname != null) {
-									postMessage({
-										command: 'updateAttendant',
-										attendantID: ai,
-										diff: { nickname: newNickname }
-									});
-								}
-							}}
-						/>
-						{#if att.isLizhi}
-							{#if att.isLoseLizhi}
-								<span class="lizhi" transition:fade>ダブルリーチ</span>
-							{:else}
-								<span class="lizhi" transition:fade>リーチ</span>
-							{/if}
-						{:else if att.isLoseLizhi}
-							<span class="lizhi" transition:fade>
-								{#if battleMode === 'team'}封鎖リーチ{:else}失格リーチ{/if}
-							</span>
-						{/if}
-						{#if battleMode === 'single'}
-							<span class="score">
-								{#if att.rule.mode === 'marubatsu'}
-									{att.maruCount}〇{att.batsuCount}×
-								{:else if att.rule.mode === 'score' || att.rule.mode === 'survival' || att.rule.mode === 'MbyN'}
-									{att.score} pt{#if att.score !== 1}s{/if}
-								{/if}
-							</span>
-						{/if}
-						{#if att.life === 'won'}
-							<span class="won" transition:fade>勝ち</span>
-						{:else if att.life === 'lost' || isSeatLost(ai)}
-							<span class="lost" transition:fade>
-								{#if battleMode === 'team'}封鎖{:else}失格{/if}
-							</span>
-						{:else if att.yasuDisplay > 0}
-							{#if att.yasuCount === 'next'}次{/if}{att.yasuDisplay}休
-						{:else}
-							<div class="btn-wrapper">
-								<button
-									class="labeled"
-									data-label={Keys[ord2]?.[0] || ''}
-									onclick={() => postMessage({ command: 'clickMaru', attendantID: ai })}
-								>
-									O
-								</button>
-
-								{#if effect2Name}
-									<button onclick={() => postMessage({ command: 'clickEffect2', attendantID: ai })}>
-										2O
-									</button>
-								{/if}
-								{#if effect3Name}
-									<button onclick={() => postMessage({ command: 'clickEffect3', attendantID: ai })}>
-										3O
-									</button>
-								{/if}
-
-								<button
-									class="labeled"
-									data-label={Keys[ord2]?.[1] || ''}
-									onclick={() => postMessage({ command: 'clickBatsu', attendantID: ai })}
-								>
-									X
-								</button>
-
-								{#if starName}
-									<button onclick={() => postMessage({ command: 'clickStar', attendantID: ai })}>
-										★
-									</button>
-								{/if}
-							</div>
-						{/if}
-
-						{#if previousTrophyGetters?.includes(ai)}
-							<div
-								class="previous-trophy"
-								transition:fade
-								{@attach tooltip('直前のゲームで勝ち抜けています')}
-							>
-								🏆
-							</div>
-						{/if}
-					{/if}
-					<span class="nickname {battleMode === 'team' && teams ? 'with-team' : ''}">
-						{att.nickname}
-					</span>
-				</div>
-			{:else}
-				{#if !isSyncAlive}
-					メイン画面からの通信が来ていません……
-				{/if}
-			{/each}
-			{#if isDragAvailable}
-				<div
-					class="dummy-drop-target"
-					class:drop-target={dropTarget === orderedAttendants.length}
-					role="listitem"
-					ondragover={(event) => {
-						event.preventDefault();
-						dropTarget = AttendantID(orderedAttendants.length);
-					}}
-					ondragend={onDragEnd}
-				></div>
-			{/if}
-		</div>
-	{/if}
-
-	<div>
-		<button
-			onclick={() => (showQuestionCount = !showQuestionCount)}
-			class="question-count"
-			{@attach tooltip('問題数の表示/非表示')}
-		>
-			Next: Q{showQuestionCount ? currentState?.questionCount : '???'}
-		</button>
-		{#if rules[0]?.questionLimit != null}
-			/ {rules[0].questionLimit}
-		{/if}
-		（{latestAttendants.length}人
-		<small>
-			（勝抜 {currentState?.attendants.filter((a) => a.life === 'won').length ?? 0}人 / 失格 {currentState?.attendants.filter(
-				(a) => a.life === 'lost'
-			).length ?? 0}人）
-			<button
-				onclick={() => {
-					if (gameSerialized?.companionSessionID) {
-						showTimer = !showTimer;
-					} else {
-						Toastify({ text: 'コンパニオンモードが無効です', close: true }).showToast();
-					}
-				}}
-				{@attach tooltip(`プログレスバーを${showTimer ? '非表示' : '表示'}`)}
-			>
-				{timeElapsed}
-			</button>
-		</small>）
-		<div class="history-wrapper">
-			{#each historyDisplay as { entry, text }, i (entry.uid)}
-				<div
-					class={['history-entry', entry.type]}
-					in:slide={{ axis: 'x', delay: i === 0 ? 0 : 300, duration: 100 }}
-					animate:flip
-				>
-					{text}
-				</div>
-			{/each}
-			{#if rules[0]?.questionLimit != null && (currentState?.questionCount ?? 0) > rules[0].questionLimit}
-				<div class="history-entry finished" in:slide={{ axis: 'x', delay: 300, duration: 100 }}>
-					問題終了
-				</div>
-			{/if}
-		</div>
-	</div>
-
-	{#if showTimer}
-		<div class="timer-wrapper" transition:fade>
+{#if showComponents.operation || showComponents.history}
+	<header
+		class="console"
+		class:show-keyboard={isKeyboardEnabled}
+		class:without-questions={!showComponents.questions}
+	>
+		{#if showComponents.operation}
 			<div>
 				<button
-					{@attach tooltip('ゲーム開始時刻をリセット')}
-					onclick={() => postMessage({ command: 'resetStartTime' })}
+					class="labeled"
+					data-label="Z"
+					disabled={history.length === 0}
+					onclick={() => postMessage({ command: 'clickUndo' })}
 				>
-					{gameStartedAt.toLocaleTimeString('ja-JP')}
+					元に戻す
+				</button>
+				<button
+					class="labeled"
+					class:blink={currentState?.attendants.some(
+						({ yasuCount, rule: { yasuMode, yasuPerBatsu } }) =>
+							yasuCount === 'next' && (yasuMode !== 'constant' || yasuPerBatsu > 0)
+					)}
+					data-label="X"
+					onclick={() => postMessage({ command: 'clickThrough' })}
+				>
+					スルー
+				</button>
+				<button
+					class="labeled"
+					data-label="C"
+					disabled={history.length === 0}
+					onclick={() => {
+						if (confirm('リセットしてよろしいですか？')) {
+							postMessage({ command: 'clickReset' });
+						}
+					}}
+				>
+					全員リセット
+				</button>
+				<button
+					class="labeled"
+					data-label="V"
+					onclick={() => {
+						let name = prompt('プレイヤーの名前を入力してください');
+						if (name) {
+							postMessage({ command: 'addAttendant', name });
+						}
+					}}
+				>
+					プレイヤー追加
+				</button>
+				<button
+					class="labeled"
+					data-label="B"
+					onclick={() => {
+						(battleMode === 'single' ? ruleEditDialog : ruleTeamEditDialog)
+							.open(rules)
+							.then((newRules) => {
+								if (newRules) {
+									postMessage({
+										command: 'updateRules',
+										rules: newRules,
+										doClear:
+											history.length > 0 &&
+											confirm(
+												'全員のスコアのリセットも行いますか？\n\n※ しない場合、トロフィーが消えることなどがあります\n※ まだゲームの途中であれば無視してください'
+											),
+										resetGroups: 'keep'
+									});
+								}
+							});
+					}}
+					{@attach tooltip(
+						rules.length > 0
+							? Rule.getActiveRulesText(
+									rules.map((rule, i) => ({ rule, i })),
+									battleMode
+								) + chance
+							: 'Loading...'
+					)}
+				>
+					ルール編集
 				</button>
 			</div>
-			<div class="timer-bar">
-				<div
-					class="timer-bar-inner"
-					style:width={clamp(
-						((SvelteDate.now() - gameStartedAt.getTime()) /
-							((timeTarget?.getTime() ?? Infinity) - gameStartedAt.getTime())) *
-							100
-					) + '%'}
-				></div>
-			</div>
-			<div>
-				<input type="time" bind:value={timeTargetString} />
-			</div>
-
-			<div>
-				{rawQuestions.filter((q) => q.shown).length}問表示済
-			</div>
-			<div class="timer-bar">
-				<div
-					class="timer-bar-inner"
-					style:width={clamp(
-						(rawQuestions.filter((q) => q.shown).length / (rawQuestions.length - 1)) * 100
-					) + '%'}
-				></div>
-			</div>
-			<div>{rawQuestions.length - 1}問</div>
-		</div>
-	{/if}
-</header>
-
-<main class="console">
-	<table>
-		<tbody>
-			{#each questions as { question, answer, comment, media, shown, correctAnswerer, slashOffset, likedBy }, index (question + index)}
-				<tr class:current={index === currentIndex} class:shown>
-					<td
-						rowspan={1 +
-							(comment || media || (likedBy?.length ?? 0) > 0 ? 1 : 0) +
-							(gameSerialized?.companionSessionID && index > 0 ? 1 : 0)}
-						class="question-header"
-					>
-						<button
-							{@attach gameSerialized?.companionSessionID
-								? tooltip('問題を画面に表示（ローカルのみ）')
-								: tooltip('問題を画面に表示')}
-							onclick={() => showQuestion(index)}
+			{#if currentState && orderedAttendants}
+				<div>
+					{#each orderedAttendants as { att, ai, ord: ord2 }, ord (ai)}
+						<div
+							class={[
+								'attendant',
+								{
+									'answerer-1st': answerers[(buttonMapping[ai] ?? 0) - 1]?.currentRank === 1,
+									'answerer-2nd':
+										(wasedashikiMode === 'endless' || wasedashikiMode === 'double') &&
+										answerers[(buttonMapping[ai] ?? 0) - 1]?.currentRank === 2,
+									'answerer-late':
+										wasedashikiMode === 'endless' &&
+										answerers[(buttonMapping[ai] ?? 0) - 1]?.currentRank === 'late',
+									'drop-target': dropTarget === ord
+								}
+							]}
+							animate:flip={{ duration: 500 }}
+							bind:this={attendantElements[ai]}
+							role="listitem"
+							ondragstart={() => {
+								if (isDragAvailable) {
+									isDragging = AttendantID(ord);
+								}
+							}}
+							ondragover={(event) => {
+								if (isDragAvailable) {
+									event.preventDefault();
+									dropTarget = AttendantID(ord);
+								}
+							}}
+							ondragend={() => {
+								if (isDragAvailable) {
+									onDragEnd();
+								}
+							}}
+							style:opacity={isDragging === ord ? 0.25 : 1}
+							draggable={isDragAvailable}
 						>
-							{index}.
-						</button>
-						<button
-							class="edit-button"
-							{@attach gameSerialized?.companionSessionID
-								? tooltip('問題を編集（ローカルのみ）')
-								: tooltip('問題を編集')}
-							onclick={() => editQuestion(index)}
-						>
-							編集
-						</button>
-					</td>
-					<td class:error={!question?.trim?.()}>
-						{#each splitQuestion(question, slashOffset) as { c, next, kind, slash }, i (i)}
-							<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-							<span
-								class="char kind-{kind}"
-								class:slash={slash === 'before' || slash === 'on'}
-								{@attach rawQuestions[index].slashOffset === i
-									? tooltip('削除', { placement: 'right' })
-									: charPopup(c, next)}
-								onclick={() => {
-									if (rawQuestions[index].slashOffset === i) {
-										rawQuestions[index].slashOffset = undefined;
-									} else {
-										rawQuestions[index].slashOffset = i;
-									}
-								}}
-							>
-								{c}
-							</span>
-						{/each}
-					</td>
-					<td class:error={!answer?.trim?.()}>
-						{answer}
-					</td>
-				</tr>
+							{#if isDragAvailable}
+								<span class="drag-handle">⠿</span>
+							{/if}
 
-				{#if comment || media || (likedBy?.length ?? 0) > 0}
-					<tr class:current={index === currentIndex} class:shown>
-						<td colspan="2" class="comment">
-							<small>
-								{comment}
-								{#if media}
-									<span class="media-indicator">{media.type}</span>
-								{/if}
-
-								{#if likedBy && likedBy.length > 0}
-									<br />
-									Liked by
-									<span style=" font-weight: bold;color: red;">
-										{#each Object.entries(collapseArray(likedBy)) as [user, count], i (user)}
-											{#if i > 0}
-												,
+							{#if activeRules.length > 1}
+								<select
+									bind:value={currentState.attendants[ai].group}
+									oninput={(event) => {
+										const newGroup = Number.parseInt((event.target as HTMLSelectElement).value);
+										if (
+											history.length > 0 &&
+											rules[currentState!.attendants[ai].group].mode !== rules[newGroup].mode
+										) {
+											Toastify({
+												text: 'ゲーム途中でルールモードが変わる危険な変更です。ぶっ壊れたら元に戻してください。',
+												close: true
+											}).showToast();
+										}
+									}}
+									onchange={() =>
+										postMessage({
+											command: 'updateAttendant',
+											attendantID: ai,
+											diff: { group: currentState!.attendants[ai].group }
+										})}
+								>
+									{#each activeRules as { i } (i)}
+										<option value={i}>
+											{getGroupSymbol(i)}
+											{#if history.length > 0 && rules[currentState.attendants[ai].group].mode !== rules[i].mode}
+												⚠️
 											{/if}
-											{user}
-											{#if count > 1}
-												× {count}
-											{/if}
-										{/each}
-									</span>
-								{/if}
-							</small>
-						</td>
-					</tr>
-				{/if}
-
-				{#if gameSerialized?.companionSessionID && index > 0}
-					<tr class="companion">
-						<td colspan="2">
-							<div>
-								<div>{correctAnswerer === THROUGH ? 'スルー' : correctAnswerer}</div>
-								<div class="spacer"></div>
-								<select bind:value={correctAnswererInput}>
-									<option value={null}>正解者未設定</option>
-									<option value={THROUGH}>スルー</option>
-									{#each orderedAttendants ?? [] as { att, ai } (ai)}
-										<option value={ai}>
-											{att.name || `プレイヤー${ai + 1}`}が正解
 										</option>
 									{/each}
 								</select>
+							{/if}
 
-								{#if starName}
-									<label>
-										<input type="checkbox" bind:checked={starInput} /> ★
-									</label>
+							{#if att.life !== 'removed'}
+								{#if battleMode === 'team' && teams}
+									<div
+										class="team-name"
+										style:background={`hsl(${(360 / teams.length) * latestAttendants[ai].team}, 90%, 40%)`}
+									>
+										{teams[latestAttendants[ai].team].name || `T-${latestAttendants[ai].team + 1}`}
+									</div>
+									<div class="seat-number">{latestAttendants[ai].seat + 1}</div>
+								{/if}
+								<input
+									value={att.name}
+									placeholder={`${ai + 1}P`}
+									onkeyup={(event) => {
+										const newName = (event.target as HTMLInputElement).value;
+										postMessage({
+											command: 'updateAttendant',
+											attendantID: ai,
+											diff: { name: newName }
+										});
+									}}
+									ondblclick={() => {
+										const newNickname = prompt(
+											'プレイヤーのニックネームを入力してください',
+											att.nickname
+										);
+										if (newNickname != null) {
+											postMessage({
+												command: 'updateAttendant',
+												attendantID: ai,
+												diff: { nickname: newNickname }
+											});
+										}
+									}}
+								/>
+								{#if att.isLizhi}
+									{#if att.isLoseLizhi}
+										<span class="lizhi" transition:fade>ダブルリーチ</span>
+									{:else}
+										<span class="lizhi" transition:fade>リーチ</span>
+									{/if}
+								{:else if att.isLoseLizhi}
+									<span class="lizhi" transition:fade>
+										{#if battleMode === 'team'}封鎖リーチ{:else}失格リーチ{/if}
+									</span>
+								{/if}
+								{#if battleMode === 'single'}
+									<span class="score">
+										{#if att.rule.mode === 'marubatsu'}
+											{att.maruCount}〇{att.batsuCount}×
+										{:else if att.rule.mode === 'score' || att.rule.mode === 'survival' || att.rule.mode === 'MbyN'}
+											{att.score} pt{#if att.score !== 1}s{/if}
+										{/if}
+									</span>
+								{/if}
+								{#if att.life === 'won'}
+									<span class="won" transition:fade>勝ち</span>
+								{:else if att.life === 'lost' || isSeatLost(ai)}
+									<span class="lost" transition:fade>
+										{#if battleMode === 'team'}封鎖{:else}失格{/if}
+									</span>
+								{:else if att.yasuDisplay > 0}
+									{#if att.yasuCount === 'next'}次{/if}{att.yasuDisplay}休
+								{:else}
+									<div class="btn-wrapper">
+										<button
+											class="labeled"
+											data-label={Keys[ord2]?.[0] || ''}
+											onclick={() => postMessage({ command: 'clickMaru', attendantID: ai })}
+										>
+											O
+										</button>
+
+										{#if effect2Name}
+											<button
+												onclick={() => postMessage({ command: 'clickEffect2', attendantID: ai })}
+											>
+												2O
+											</button>
+										{/if}
+										{#if effect3Name}
+											<button
+												onclick={() => postMessage({ command: 'clickEffect3', attendantID: ai })}
+											>
+												3O
+											</button>
+										{/if}
+
+										<button
+											class="labeled"
+											data-label={Keys[ord2]?.[1] || ''}
+											onclick={() => postMessage({ command: 'clickBatsu', attendantID: ai })}
+										>
+											X
+										</button>
+
+										{#if starName}
+											<button
+												onclick={() => postMessage({ command: 'clickStar', attendantID: ai })}
+											>
+												★
+											</button>
+										{/if}
+									</div>
 								{/if}
 
-								<button
-									class:shown
-									{@attach tooltip('ローカル & クラウド')}
-									onclick={() => showQuestion(index, true)}
+								{#if previousTrophyGetters?.includes(ai)}
+									<div
+										class="previous-trophy"
+										transition:fade
+										{@attach tooltip('直前のゲームで勝ち抜けています')}
+									>
+										🏆
+									</div>
+								{/if}
+							{/if}
+							<span class="nickname {battleMode === 'team' && teams ? 'with-team' : ''}">
+								{att.nickname}
+							</span>
+						</div>
+					{:else}
+						{#if !isSyncAlive}
+							メイン画面からの通信が来ていません……
+						{/if}
+					{/each}
+					{#if isDragAvailable}
+						<div
+							class="dummy-drop-target"
+							class:drop-target={dropTarget === orderedAttendants.length}
+							role="listitem"
+							ondragover={(event) => {
+								event.preventDefault();
+								dropTarget = AttendantID(orderedAttendants.length);
+							}}
+							ondragend={onDragEnd}
+						></div>
+					{/if}
+				</div>
+			{/if}
+		{/if}
+
+		{#if showComponents.history}
+			<div>
+				<button
+					onclick={() => (showQuestionCount = !showQuestionCount)}
+					class="question-count"
+					{@attach tooltip('問題数の表示/非表示')}
+				>
+					Next: Q{showQuestionCount ? currentState?.questionCount : '???'}
+				</button>
+				{#if rules[0]?.questionLimit != null}
+					/ {rules[0].questionLimit}
+				{/if}
+				（{latestAttendants.length}人
+				<small>
+					（勝抜 {currentState?.attendants.filter((a) => a.life === 'won').length ?? 0}人 / 失格 {currentState?.attendants.filter(
+						(a) => a.life === 'lost'
+					).length ?? 0}人）
+					<button
+						onclick={() => {
+							if (gameSerialized?.companionSessionID) {
+								showTimer = !showTimer;
+							} else {
+								Toastify({ text: 'コンパニオンモードが無効です', close: true }).showToast();
+							}
+						}}
+						{@attach tooltip(`プログレスバーを${showTimer ? '非表示' : '表示'}`)}
+					>
+						{timeElapsed}
+					</button>
+				</small>）
+				<div class="history-wrapper">
+					{#each historyDisplay as { entry, text }, i (entry.uid)}
+						<div
+							class={['history-entry', entry.type]}
+							in:slide={{ axis: 'x', delay: i === 0 ? 0 : 300, duration: 100 }}
+							animate:flip
+						>
+							{text}
+						</div>
+					{/each}
+					{#if rules[0]?.questionLimit != null && (currentState?.questionCount ?? 0) > rules[0].questionLimit}
+						<div class="history-entry finished" in:slide={{ axis: 'x', delay: 300, duration: 100 }}>
+							問題終了
+						</div>
+					{/if}
+				</div>
+			</div>
+
+			{#if showTimer}
+				<div class="timer-wrapper" transition:fade>
+					<div>
+						<button
+							{@attach tooltip('ゲーム開始時刻をリセット')}
+							onclick={() => postMessage({ command: 'resetStartTime' })}
+						>
+							{gameStartedAt.toLocaleTimeString('ja-JP')}
+						</button>
+					</div>
+					<div class="timer-bar">
+						<div
+							class="timer-bar-inner"
+							style:width={clamp(
+								((SvelteDate.now() - gameStartedAt.getTime()) /
+									((timeTarget?.getTime() ?? Infinity) - gameStartedAt.getTime())) *
+									100
+							) + '%'}
+						></div>
+					</div>
+					<div>
+						<input type="time" bind:value={timeTargetString} />
+					</div>
+
+					<div>
+						{rawQuestions.filter((q) => q.shown).length}問表示済
+					</div>
+					<div class="timer-bar">
+						<div
+							class="timer-bar-inner"
+							style:width={clamp(
+								(rawQuestions.filter((q) => q.shown).length / (rawQuestions.length - 1)) * 100
+							) + '%'}
+						></div>
+					</div>
+					<div>{rawQuestions.length - 1}問</div>
+				</div>
+			{/if}
+		{/if}
+	</header>
+{/if}
+
+{#if showComponents.questions}
+	<main class="console">
+		<table>
+			<tbody>
+				{#each questions as { question, answer, comment, media, shown, correctAnswerer, slashOffset, likedBy }, index (question + index)}
+					<tr class:current={index === currentIndex} class:shown>
+						<td
+							rowspan={1 +
+								(comment || media || (likedBy?.length ?? 0) > 0 ? 1 : 0) +
+								(gameSerialized?.companionSessionID && index > 0 ? 1 : 0)}
+							class="question-header"
+						>
+							<button
+								{@attach gameSerialized?.companionSessionID
+									? tooltip('問題を画面に表示（ローカルのみ）')
+									: tooltip('問題を画面に表示')}
+								onclick={() => showQuestion(index)}
+							>
+								{index}.
+							</button>
+							<button
+								class="edit-button"
+								{@attach gameSerialized?.companionSessionID
+									? tooltip('問題を編集（ローカルのみ）')
+									: tooltip('問題を編集')}
+								onclick={() => editQuestion(index)}
+							>
+								編集
+							</button>
+						</td>
+						<td class:error={!question?.trim?.()}>
+							{#each splitQuestion(question, slashOffset) as { c, next, kind, slash }, i (i)}
+								<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+								<span
+									class="char kind-{kind}"
+									class:slash={slash === 'before' || slash === 'on'}
+									{@attach rawQuestions[index].slashOffset === i
+										? tooltip('削除', { placement: 'right' })
+										: charPopup(c, next)}
+									onclick={() => {
+										if (rawQuestions[index].slashOffset === i) {
+											rawQuestions[index].slashOffset = undefined;
+										} else {
+											rawQuestions[index].slashOffset = i;
+										}
+									}}
 								>
-									{#if shown}
-										✔︎ 表示済
-									{:else}
-										表示する
-									{/if}
-								</button>
-							</div>
+									{c}
+								</span>
+							{/each}
+						</td>
+						<td class:error={!answer?.trim?.()}>
+							{answer}
 						</td>
 					</tr>
-				{/if}
-			{/each}
-		</tbody>
-	</table>
-</main>
+
+					{#if comment || media || (likedBy?.length ?? 0) > 0}
+						<tr class:current={index === currentIndex} class:shown>
+							<td colspan="2" class="comment">
+								<small>
+									{comment}
+									{#if media}
+										<span class="media-indicator">{media.type}</span>
+									{/if}
+
+									{#if likedBy && likedBy.length > 0}
+										<br />
+										Liked by
+										<span style=" font-weight: bold;color: red;">
+											{#each Object.entries(collapseArray(likedBy)) as [user, count], i (user)}
+												{#if i > 0}
+													,
+												{/if}
+												{user}
+												{#if count > 1}
+													× {count}
+												{/if}
+											{/each}
+										</span>
+									{/if}
+								</small>
+							</td>
+						</tr>
+					{/if}
+
+					{#if gameSerialized?.companionSessionID && index > 0}
+						<tr class="companion">
+							<td colspan="2">
+								<div>
+									<div>{correctAnswerer === THROUGH ? 'スルー' : correctAnswerer}</div>
+									<div class="spacer"></div>
+									<select bind:value={correctAnswererInput}>
+										<option value={null}>正解者未設定</option>
+										<option value={THROUGH}>スルー</option>
+										{#each orderedAttendants ?? [] as { att, ai } (ai)}
+											<option value={ai}>
+												{att.name || `プレイヤー${ai + 1}`}が正解
+											</option>
+										{/each}
+									</select>
+
+									{#if starName}
+										<label>
+											<input type="checkbox" bind:checked={starInput} /> ★
+										</label>
+									{/if}
+
+									<button
+										class:shown
+										{@attach tooltip('ローカル & クラウド')}
+										onclick={() => showQuestion(index, true)}
+									>
+										{#if shown}
+											✔︎ 表示済
+										{:else}
+											表示する
+										{/if}
+									</button>
+								</div>
+							</td>
+						</tr>
+					{/if}
+				{/each}
+			</tbody>
+		</table>
+	</main>
+{/if}
 
 <footer class="console" class:show-keyboard={isKeyboardEnabled}>
 	<button onclick={() => (csvImportDialogOpen = true)}>問読込</button>
@@ -1132,7 +1155,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div popover id="other-menu" role="menu" tabindex="-1">
 	<h3>表示設定</h3>
-	<label>
+	<label class="menu-item">
 		プレイヤーの表示順
 		<select bind:value={order} disabled={battleMode === 'team'}>
 			<option value="added">追加順</option>
@@ -1140,7 +1163,7 @@
 			<option value="reverse">画面の逆順</option>
 		</select>
 	</label>
-	<label>
+	<label class="menu-item">
 		<div>
 			フォントサイズ
 			<small>
@@ -1153,6 +1176,23 @@
 		</div>
 		<input type="number" bind:value={fontSize} min="1" max="40" />
 	</label>
+	<div class="menu-item subitems">
+		<div class="subitems-left">表示要素</div>
+		<div class="subitems-right">
+			<label>
+				<input type="checkbox" bind:checked={showComponents.operation} />
+				点数操作・進行
+			</label>
+			<label>
+				<input type="checkbox" bind:checked={showComponents.history} />
+				操作履歴
+			</label>
+			<label>
+				<input type="checkbox" bind:checked={showComponents.questions} />
+				問題表示
+			</label>
+		</div>
+	</div>
 
 	<h3>操作設定</h3>
 	<button class:active={isKeyboardEnabled} onclick={() => (isKeyboardEnabled = !isKeyboardEnabled)}>
@@ -1215,6 +1255,11 @@
 	header.console {
 		z-index: 100;
 		box-shadow: 0 2px 5px #0004;
+
+		&.without-questions {
+			flex: 1;
+			box-shadow: none;
+		}
 	}
 
 	header.console > div {
@@ -1569,12 +1614,18 @@
 	#other-menu {
 		max-height: calc(var(--base-zoom-level, 1) * 80dvh);
 		font-size: 1em;
+	}
 
-		label {
+	.subitems {
+		.subitems-right {
 			display: flex;
-			gap: 0.5em;
-			justify-content: space-between;
-			margin-left: 1em;
+			flex-direction: column;
+			padding-top: 0.25em;
+			font-size: 0.8em;
+
+			label {
+				padding-right: 2em;
+			}
 		}
 	}
 
