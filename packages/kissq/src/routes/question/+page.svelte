@@ -1523,8 +1523,12 @@
 			display: block;
 			min-width: 1em;
 			padding: 0.2em 0.2em;
+			font-family:
+				'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva,
+				Verdana, sans-serif;
 			line-height: 1;
 			color: white;
+			letter-spacing: 0.05em;
 			content: attr(data-label);
 			background: rgb(89 89 228);
 			border-radius: 0.25em;
