@@ -53,7 +53,7 @@
 	<div class="pushers-bg" in:fade></div>
 	<div class="pushers" style:top="{pushersTop}px">
 		<div bind:clientHeight={pushersClientHeight}>
-			{#each Wasedashiki.answererRanking as [attendantID, answerer] (attendantID ?? answerer.totalRank)}
+			{#each Wasedashiki.answererRanking as [attendantID, answerer] (attendantID ?? answerer.totalRank * -1)}
 				<div class="attendant" in:fly={{ y: 300 }} out:fly={{ y: -300 }}>
 					<div class="rank">
 						{answerer.totalRank + 1}<small>着 / {Wasedashiki.pushers.length}</small>
