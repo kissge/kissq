@@ -1067,7 +1067,18 @@
 {/if}
 
 <footer class="console" class:show-keyboard={isKeyboardEnabled}>
-	<button onclick={() => (csvImportDialogOpen = true)}>問読込</button>
+	<button
+		onclick={(event) => {
+			if (event.shiftKey) {
+				if (confirm('問題を初期化します。よろしいですか？')) {
+					rawQuestions = [qZero];
+					window.localStorage.removeItem('questions');
+				}
+			} else {
+				csvImportDialogOpen = true;
+			}
+		}}>問読込</button
+	>
 	<button
 		class="labeled"
 		data-label="N"
