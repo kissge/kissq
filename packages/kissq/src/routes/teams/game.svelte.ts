@@ -119,7 +119,7 @@ export class TeamGameClass extends GameClassBase {
 		}
 
 		const attendant: Attendant = {
-			name: han2zen(name ?? ''),
+			name: name ?? '',
 			group: 0,
 			team: teamID,
 			seat: Math.max(0, this.attendantsPerTeam[teamID].seats.length - 1),

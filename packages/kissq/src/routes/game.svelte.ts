@@ -132,7 +132,7 @@ export class SingleGameClass extends GameClassBase {
 
 	addAttendant({ name }: { name?: string }): Attendant {
 		const attendant: Attendant = {
-			name: han2zen(name ?? ''),
+			name: name ?? '',
 			group: 0,
 			team: TeamID(0),
 			seat: 0,
@@ -162,7 +162,7 @@ export class SingleGameClass extends GameClassBase {
 		} else if (text.length > 0) {
 			event.preventDefault();
 			// oxlint-disable-next-line typescript/no-deprecated
-			document.execCommand('insertText', false, han2zen(text));
+			document.execCommand('insertText', false, text);
 		}
 
 		return added;
