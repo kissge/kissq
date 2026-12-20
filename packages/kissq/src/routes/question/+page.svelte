@@ -949,13 +949,14 @@
 								(gameSerialized?.companionSessionID && index > 0 ? 1 : 0)}
 							class="question-header"
 						>
+							{index}.
 							<button
 								{@attach gameSerialized?.companionSessionID
 									? tooltip('問題を画面に表示（ローカルのみ）')
 									: tooltip('問題を画面に表示')}
 								onclick={() => showQuestion(index)}
 							>
-								{index}.
+								表示
 							</button>
 							<button
 								class="edit-button"
@@ -1489,14 +1490,8 @@
 			align-items: center;
 		}
 
-		.edit-button {
+		button {
 			font-size: 0.7em;
-			opacity: 0;
-		}
-
-		tr:hover .edit-button,
-		tr:has(+ tr .comment:hover) .edit-button {
-			opacity: 1;
 		}
 	}
 
