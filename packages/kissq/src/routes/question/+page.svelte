@@ -773,7 +773,7 @@
 									<div class="btn-wrapper">
 										<button
 											class="labeled"
-											data-label={Keys[ord2]?.[0] || ''}
+											data-label={Keys[ord2]?.[0] || undefined}
 											onclick={() => postMessage({ command: 'clickMaru', attendantID: ai })}
 										>
 											O
@@ -796,7 +796,7 @@
 
 										<button
 											class="labeled"
-											data-label={Keys[ord2]?.[1] || ''}
+											data-label={Keys[ord2]?.[1] || undefined}
 											onclick={() => postMessage({ command: 'clickBatsu', attendantID: ai })}
 										>
 											X
@@ -1512,7 +1512,7 @@
 		}
 	}
 
-	.show-keyboard button.labeled {
+	.show-keyboard button.labeled[data-label] {
 		position: relative;
 
 		&:after {
