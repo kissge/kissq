@@ -4,6 +4,7 @@ import se1 from '$lib/assets/se1.mp3';
 import se3 from '$lib/assets/se3.mp3';
 
 import {
+	BatsuHistoryEntry,
 	ChangeGroupHistoryEntry,
 	MaruHistoryEntry,
 	rebuildHistoryEntry,
@@ -192,13 +193,21 @@ export abstract class GameClassBase {
 				: Math.max(0, group - removedIndices.filter((i) => i <= group).length);
 
 		this.attendants.forEach((att) => (att.group = remapGroup(att.group)));
+		const filteredRules = rules.filter(({ isRemoved }) => !isRemoved);
 		// スコアを維持する場合、履歴に残っているグループ変更も新しいグループ番号に合わせる
+		// また、シングル・エンドレスが切り替わっている場合、問題カウントが狂うので書き換える
+		const single =
+			filteredRules[0].chance === 'single' ||
+			this.wasedashikiMode === 'single' ||
+			this.wasedashikiMode === 'handicap';
 		this.history = this.history.map((entry) =>
 			entry.type === 'change-group'
 				? new ChangeGroupHistoryEntry(entry.attendantID, remapGroup(entry.newGroup))
-				: entry
+				: !doClear && entry.type === 'batsu'
+					? new BatsuHistoryEntry(entry.attendantID, single, entry.penalty)
+					: entry
 		);
-		this.rules = rules.filter(({ isRemoved }) => !isRemoved);
+		this.rules = filteredRules;
 	}
 
 	clickMaru(attendantID: AttendantID, playSounds_: boolean = true) {
