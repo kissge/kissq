@@ -59,7 +59,7 @@ export class AttendantState {
 		let yasuCount = this.yasuCount;
 		let otherScoreDiff: number | 'transit' = 0;
 
-		if (this.life !== 'alive') {
+		if (this.life === 'won' || this.life === 'removed') {
 			return { maruCount, score, life, trophyCount, yasuCount, otherScoreDiff };
 		}
 
