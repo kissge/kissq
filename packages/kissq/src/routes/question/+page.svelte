@@ -714,7 +714,9 @@
 									>
 										{teams[latestAttendants[ai].team].name || `T-${latestAttendants[ai].team + 1}`}
 									</div>
-									<div class="seat-number">{latestAttendants[ai].seat + 1}</div>
+									<div class="seat-number {latestAttendants[ai].seat % 2 === 0 ? 'even' : 'odd'}">
+										{latestAttendants[ai].seat + 1}
+									</div>
 								{/if}
 								<input
 									value={att.name}
@@ -1317,6 +1319,7 @@
 				color: white;
 				text-align: center;
 				white-space: nowrap;
+				user-select: none;
 				text-fit: shrink;
 			}
 
@@ -1324,10 +1327,21 @@
 				width: 2em;
 				margin: 0 auto;
 				font-size: 0.6em;
+				font-weight: bold;
 				line-height: 1em;
 				text-align: center;
+				user-select: none;
 				border: 1px solid #ccc;
 				border-radius: 1em;
+
+				&.even {
+					background-color: #eee;
+				}
+				&.odd {
+					color: white;
+					background-color: #888;
+					border-color: #666;
+				}
 			}
 
 			.btn-wrapper {
