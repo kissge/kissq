@@ -136,6 +136,7 @@
 		bottom: calc(anchor(top) + 0.25em);
 		left: anchor(left);
 		z-index: 9999;
+		min-width: 10em;
 		padding: 0.5em;
 		position-anchor: --undo-button;
 		font-size: 0.8em;
