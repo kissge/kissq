@@ -855,16 +855,30 @@
 					{@attach tooltip('問題数の表示/非表示')}
 				>
 					Next: Q{showQuestionCount ? currentState?.questionCount : '???'}
+					{#if rules[0]?.questionLimit != null}
+						/ {rules[0].questionLimit}
+					{/if}
 				</button>
-				{#if rules[0]?.questionLimit != null}
-					/ {rules[0].questionLimit}
+				{#if battleMode === 'single'}
+					全{latestAttendants.length}人（勝 {currentState?.attendants.filter(
+						(a) => a.life === 'won'
+					).length ?? 0}人・失 {currentState?.attendants.filter((a) => a.life === 'lost').length ??
+						0}人）
+				{:else}
+					全{teams?.length}チーム（勝 {currentState?.teams.filter((a) => a.teamLife === 'won')
+						.length ?? 0}チーム・負 {currentState?.teams.filter((a) => a.teamLife === 'lost')
+						.length ?? 0}チーム）
 				{/if}
-				（{latestAttendants.length}人
-				<small>
-					（勝抜 {currentState?.attendants.filter((a) => a.life === 'won').length ?? 0}人 / 失格 {currentState?.attendants.filter(
-						(a) => a.life === 'lost'
-					).length ?? 0}人）
+				<div class="timer">
+					{timeElapsed}
 					<button
+						{@attach tooltip('ゲーム開始時刻をリセット')}
+						onclick={() => postMessage({ command: 'resetStartTime' })}
+					>
+						Reset
+					</button>
+					<button
+						class:disabled={!gameSerialized?.companionSessionID}
 						onclick={() => {
 							if (gameSerialized?.companionSessionID) {
 								showTimer = !showTimer;
@@ -874,9 +888,9 @@
 						}}
 						{@attach tooltip(`プログレスバーを${showTimer ? '非表示' : '表示'}`)}
 					>
-						{timeElapsed}
+						Progress
 					</button>
-				</small>）
+				</div>
 				<div class="history-wrapper">
 					{#each historyDisplay as { entry, text }, i (entry.uid)}
 						<div
@@ -1576,10 +1590,27 @@
 	}
 
 	.question-count {
-		padding: 0;
+		padding: 0 0.5em;
 		margin: 0;
-		background: none;
-		border: none;
+		&:hover,
+		&:focus {
+			box-shadow: none;
+		}
+	}
+
+	.timer {
+		display: flex;
+		gap: 0.2em;
+		align-items: center;
+		padding: 0 0.3em;
+		color: white;
+		background-color: #333;
+		border-radius: 0.3em;
+
+		button {
+			font-size: 0.7em;
+			box-shadow: none;
+		}
 	}
 
 	.answerer-1st {
