@@ -38,7 +38,8 @@
 	</details>
 
 	<p style:font-weight="bold">
-		一度アンロックすると、kissqとkissSaqの両方で追加機能が利用できるようになります。 👈 とてもすごい
+		一度アンロックすると、kissqとkissSaqとkiss4daの全部で追加機能が利用できるようになります。 👈
+		とてもすごい
 	</p>
 
 	<p>
