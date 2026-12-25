@@ -13,12 +13,13 @@
 		loadLinkedSpreadsheet,
 		pickSpreadsheet,
 		preloadLoginLibrary,
+		readValues,
 		saveLinkedSpreadsheet,
 		writeValues,
 		type LinkedSpreadsheet
 	} from '$lib/googleSheets';
 	import { defaultSingleRule, defaultTeamRule, Rule } from '$lib/rule';
-	import { sheetTemplate } from '$lib/sheetTemplate';
+	import { parseSheet, sheetTemplate } from '$lib/sheetTemplate';
 	import { tooltip } from '$lib/tooltip.svelte';
 	import { AttendantID, BrandedArray, FullAttendantID, TeamID, type DataOnly } from '$lib/types';
 	import { getGroupSymbol, NotAvailable } from '$lib/utils';
@@ -71,7 +72,7 @@
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 
 	let linkedSpreadsheet = $state<LinkedSpreadsheet>();
-	let isApplyingTemplate = $state(false);
+	let isAccessingSheet = $state(false);
 
 	let gameInProgress = $derived(games.find((g) => g.status === 'in-progress'));
 
@@ -105,14 +106,7 @@
 
 	$effect(() => {
 		if (show && games.length === 0) {
-			games.push({
-				status: 'not-started',
-				title: '',
-				attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
-				rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule],
-				state: undefined,
-				teams: undefined
-			});
+			addGame();
 		}
 	});
 
@@ -137,6 +131,17 @@
 			starCount: 0,
 			totalScore: { maru: 0, batsu: 0 },
 			manualOrder: fullAttendants.length
+		});
+	}
+
+	function addGame(title: string = '') {
+		games.push({
+			status: 'not-started',
+			title,
+			attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
+			rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule],
+			state: undefined,
+			teams: undefined
 		});
 	}
 
@@ -220,7 +225,7 @@
 	}
 
 	async function applyTemplate(linked: LinkedSpreadsheet) {
-		isApplyingTemplate = true;
+		isAccessingSheet = true;
 
 		try {
 			const accessToken = await getAccessToken();
@@ -251,7 +256,66 @@
 		} catch (e) {
 			showSheetsError(e, 'テンプレを書き込めませんでした。');
 		} finally {
-			isApplyingTemplate = false;
+			isAccessingSheet = false;
+		}
+	}
+
+	async function importFromSheet(linked: LinkedSpreadsheet) {
+		isAccessingSheet = true;
+
+		try {
+			const accessToken = await getAccessToken();
+
+			if (!accessToken) {
+				// ログインがキャンセルされた
+				return;
+			}
+
+			const { attendantNames, gameTitles } = parseSheet(await readValues(accessToken, linked));
+
+			if (attendantNames.length === 0) {
+				throw new GoogleSheetsError(
+					'参加者が見つかりませんでした。シートのA3から下に名前を入力してください。'
+				);
+			}
+
+			if (gameTitles.length === 0) {
+				throw new GoogleSheetsError(
+					'ゲームが見つかりませんでした。シートの1行目にゲーム名を入力してください。'
+				);
+			}
+
+			if (
+				!confirm(
+					[
+						`「${linked.file.name}」の「${linked.sheet.title}」から取り込みます。`,
+						'',
+						`【参加者】${attendantNames.length}人`,
+						attendantNames.join('、'),
+						'',
+						`【ゲーム】${gameTitles.length}個`,
+						...gameTitles.map((title, i) => `${i + 1}. ${title || '（名前なし）'}`),
+						'',
+						'既存の内容は全て消去されます。よろしいですか？'
+					].join('\n')
+				)
+			) {
+				return;
+			}
+
+			games = [];
+			fullAttendants = BrandedArray<Attendant, FullAttendantID>([]);
+			attendantNames.forEach((name) => addAttendant(name));
+			gameTitles.forEach((title) => addGame(title));
+
+			Toastify({
+				text: `参加者${attendantNames.length}人、ゲーム${gameTitles.length}個を取り込みました。`,
+				close: true
+			}).showToast();
+		} catch (e) {
+			showSheetsError(e, 'シートから取り込めませんでした。');
+		} finally {
+			isAccessingSheet = false;
 		}
 	}
 
@@ -570,20 +634,7 @@
 				<div class="footer-bottom filler"></div>
 
 				<div class="header-top footer-right">
-					<button
-						onclick={() => {
-							games.push({
-								status: 'not-started',
-								title: '',
-								state: undefined,
-								attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
-								rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule],
-								teams: undefined
-							});
-						}}
-					>
-						ゲームを追加
-					</button>
+					<button onclick={() => addGame()}> ゲームを追加 </button>
 				</div>
 				{#each fullAttendants, fai (fai)}
 					<div class="footer-right">
@@ -602,8 +653,11 @@
 						Sheets連携
 						<button onclick={linkSpreadsheet}>変更</button>
 						<button onclick={unlinkSpreadsheet}>解除</button>
-						<button disabled={isApplyingTemplate} onclick={() => applyTemplate(linkedSpreadsheet!)}>
+						<button disabled={isAccessingSheet} onclick={() => applyTemplate(linkedSpreadsheet!)}>
 							テンプレ書込
+						</button>
+						<button disabled={isAccessingSheet} onclick={() => importFromSheet(linkedSpreadsheet!)}>
+							情報取込
 						</button>
 					</div>
 				{:else}

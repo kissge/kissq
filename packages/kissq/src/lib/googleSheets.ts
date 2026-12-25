@@ -372,6 +372,22 @@ export async function hasExistingValues(
 	);
 }
 
+/** シート全体の内容を、画面に表示されているとおりの文字列で取得する（A1から始まる。末尾の空欄は省略される） */
+export async function readValues(
+	accessToken: string,
+	{ file, sheet }: LinkedSpreadsheet
+): Promise<string[][]> {
+	const { valueRanges = [] } = await callSheetsAPI<{
+		valueRanges?: { valueRange: { values?: string[][] } }[];
+	}>(accessToken, file.id, '/values:batchGetByDataFilter', 'シートの内容を取得できませんでした。', {
+		dataFilters: [{ gridRange: { sheetId: sheet.id } }],
+		majorDimension: 'ROWS',
+		valueRenderOption: 'FORMATTED_VALUE'
+	});
+
+	return valueRanges.at(0)?.valueRange.values ?? [];
+}
+
 /** valuesを左上（A1）から書き込む */
 export async function writeValues(
 	accessToken: string,

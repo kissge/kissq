@@ -20,3 +20,25 @@ export const sheetTemplate: string[][] = [
 	['（プレイヤー1）'],
 	['（プレイヤー2）']
 ];
+
+/** シートの内容（A1から始まる）から、参加者の名前と各ゲームの名前を読み取る */
+export function parseSheet(values: string[][]): { attendantNames: string[]; gameTitles: string[] } {
+	// A3, A4, ...（空欄の行は飛ばす）
+	const attendantNames = values
+		.slice(2)
+		.map((row) => row.at(0)?.trim() ?? '')
+		.filter((name) => name !== '');
+
+	// B1, I1, ...（1ゲームあたりperGameの列数ずつ離れている）
+	const gameTitles = (values.at(0) ?? [])
+		.slice(1)
+		.filter((_, i) => i % perGame.length === 0)
+		.map((title) => title.trim());
+
+	// 途中の空欄は「名前のないゲーム」として残し、末尾の空欄だけ取り除く
+	while (gameTitles.at(-1) === '') {
+		gameTitles.pop();
+	}
+
+	return { attendantNames, gameTitles };
+}
