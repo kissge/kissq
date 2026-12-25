@@ -14,6 +14,7 @@ export interface ConventionGame {
 	rules: Rule[];
 	state: DataOnly<GameState> | undefined;
 	teams: BrandedArray<Team, TeamID> | undefined;
+	bonus: BrandedArray<number, FullAttendantID>;
 }
 
 export interface ConventionData {

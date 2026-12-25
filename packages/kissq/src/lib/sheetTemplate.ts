@@ -60,14 +60,15 @@ export interface FinishedGame {
 	title: string;
 	attendantIDs: BrandedArray<FullAttendantID, AttendantID>;
 	state: DataOnly<GameState>;
+	bonus: BrandedArray<number, FullAttendantID>;
 }
 
 /** 結果がないときの内容。以前の書き込みが残らないように空にする（nullの列には触らない） */
-const EMPTY_RESULT_CELLS: CellValue[] = ['', '', '', '', '', null, null];
+const EMPTY_RESULT_CELLS: CellValue[] = ['---', '', '', '', '', '', null];
 
 /** 1ゲーム・1人分の結果（perGameの各列に対応） */
 function buildResultCells(
-	{ attendantIDs, state }: FinishedGame,
+	{ attendantIDs, state, bonus }: FinishedGame,
 	fai: FullAttendantID,
 	battleMode: 'single' | 'team'
 ): CellValue[] {
@@ -99,8 +100,7 @@ function buildResultCells(
 		att.rule.mode === 'marubatsu' ? '' : (score ?? ''),
 		att.trueMaruCount,
 		att.trueBatsuCount,
-		// ボーナス：未対応
-		null,
+		bonus.at(fai) ?? '',
 		// 操作者が使う列なので触らない
 		null
 	];

@@ -222,7 +222,8 @@
 			attendantIDs: BrandedArray<FullAttendantID, AttendantID>([]),
 			rules: [battleMode === 'single' ? defaultSingleRule : defaultTeamRule],
 			state: undefined,
-			teams: undefined
+			teams: undefined,
+			bonus: BrandedArray<number, FullAttendantID>([])
 		});
 	}
 
@@ -437,8 +438,8 @@
 			const current = await readValues(accessToken, linked);
 			const { values, conflicts } = buildResults(
 				fullAttendants.map<string, true>(({ name }) => name),
-				games.flatMap(({ status, state, title, attendantIDs }, index) =>
-					status === 'finished' && state ? { index, title, attendantIDs, state } : []
+				games.flatMap(({ status, state, title, attendantIDs, bonus }, index) =>
+					status === 'finished' && state ? { index, title, attendantIDs, state, bonus } : []
 				),
 				games.length,
 				current
@@ -629,6 +630,13 @@
 								onkeyup={(event) => {
 									if (event.key === 'Enter' && ai === fullAttendants.length - 1) {
 										addAttendant();
+										setTimeout(() => {
+											document
+												.querySelector<HTMLInputElement>(
+													`.assist-table .header-left:nth-child(${fullAttendants.length + 1}) input`
+												)
+												?.focus();
+										}, 10);
 									}
 								}}
 							/>
@@ -756,6 +764,26 @@
 
 										{att.team?.teamScore} pt{#if att.team?.teamScore !== 1}s{/if}
 									{/if}
+
+									{#if game.bonus[FullAttendantID(fai)]}
+										<a
+											href="./"
+											class="bonus"
+											onclick={(event) => {
+												event.preventDefault();
+												const newValue = prompt(
+													'ボーナス点を入力してください',
+													String(game.bonus[FullAttendantID(fai)])
+												);
+												if (newValue !== null) {
+													game.bonus[FullAttendantID(fai)] = Number(newValue);
+												}
+											}}
+											{@attach tooltip('クリックでボーナス点を編集')}
+										>
+											ボ{game.bonus[FullAttendantID(fai)]}
+										</a>
+									{/if}
 								{/if}
 							</div>
 						{/each}
@@ -856,6 +884,36 @@
 				>
 					通算成績表示
 				</button>
+
+				<select
+					disabled={!gameInProgress}
+					onchange={(event) => {
+						if (!gameInProgress) {
+							return;
+						}
+
+						const select = event.currentTarget;
+
+						const num = Math.floor((select.selectedIndex - 1) / fullAttendants.length) + 1;
+						const fai = FullAttendantID(Number.parseInt(select.value));
+						gameInProgress.bonus[fai] = (gameInProgress.bonus[fai] || 0) + num;
+
+						setTimeout(() => (select.selectedIndex = 0), 100);
+					}}
+				>
+					<option>ボーナス点付与</option>
+					{#if gameInProgress}
+						{#each [1, 2, 3] as num}
+							<optgroup label={`+${num}点`}>
+								{#each gameInProgress.attendantIDs as fai (fai)}
+									<option value={fai}>
+										{fullAttendants[fai].name || `プレイヤー${fai + 1}`}
+									</option>
+								{/each}
+							</optgroup>
+						{/each}
+					{/if}
+				</select>
 
 				{#if show === 'full'}
 					<button disabled={isAccessingSheet} onclick={resetAll}>全リセット</button>
@@ -1021,6 +1079,11 @@
 					line-height: 1.1em;
 				}
 			}
+		}
+
+		a.bonus {
+			color: blue;
+			text-decoration: none;
 		}
 	}
 
