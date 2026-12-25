@@ -471,13 +471,13 @@
 		switch (event.key) {
 			case '+':
 			case ';':
+			case '=':
 				fontSize = Math.min(fontSize + 1, 40);
 				break;
 			case '0':
 				fontSize = 16;
 				break;
 			case '-':
-			case '=':
 				fontSize = Math.max(fontSize - 1, 1);
 				break;
 			default:
