@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import Toastify from 'toastify-js';
 
 	import RuleEditDialog from '$lib/components/ruleEditDialog.svelte';
 	import RuleTeamEditDialog from '$lib/components/ruleTeamEditDialog.svelte';
+	import { loadConvention, saveConvention, type ConventionGame } from '$lib/conventionAssist';
 	import {
 		getAccessToken,
 		getSpreadsheetURL,
@@ -57,16 +58,11 @@
 	let fullAttendants = $state(BrandedArray<Attendant, FullAttendantID>([]));
 	let applyTarget = $state<number>();
 
-	let games = $state<
-		{
-			status: 'not-started' | 'in-progress' | 'finished';
-			title: string;
-			attendantIDs: BrandedArray<FullAttendantID, AttendantID>;
-			rules: Rule[];
-			state: DataOnly<GameState> | undefined;
-			teams: BrandedArray<Team, TeamID> | undefined;
-		}[]
-	>([]);
+	let games = $state<ConventionGame[]>([]);
+
+	/** どちらのモードの保存内容を復元済みか。undefinedなら、まだ一度も開かれていない */
+	let restoredMode = $state<'single' | 'team'>();
+	let hasSaveFailed = false;
 
 	let ruleEditDialog: ReturnType<typeof RuleEditDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
@@ -87,6 +83,12 @@
 								? currentState!.attendants[cai]
 								: game.state!.attendants[cai];
 
+						// メイン画面が再読み込みされた直後などは、人数が足りないことがある
+						// oxlint-disable-next-line typescript/no-unnecessary-condition
+						if (!att) {
+							return acc;
+						}
+
 						acc.competed++;
 
 						if (battleMode === 'team') {
@@ -105,14 +107,93 @@
 	);
 
 	$effect(() => {
-		if (show && games.length === 0) {
+		if (show && currentState && restoredMode !== battleMode) {
+			untrack(() => restore(currentState));
+		}
+	});
+
+	$effect(() => {
+		if (show && restoredMode && games.length === 0) {
 			addGame();
 		}
 	});
 
+	// 参加者やゲームのどこかが変わるたびに保存する
+	$effect(() => {
+		if (!restoredMode) {
+			return;
+		}
+
+		try {
+			saveConvention(restoredMode, { fullAttendants, games });
+			hasSaveFailed = false;
+		} catch (e) {
+			console.error(e);
+
+			if (!hasSaveFailed) {
+				hasSaveFailed = true;
+				Toastify({
+					text: '大会アシストの内容をブラウザに保存できませんでした。このウィンドウを閉じると内容が失われます。',
+					duration: -1,
+					close: true
+				}).showToast();
+			}
+		}
+	});
+
+	function restore(currentState: DataOnly<GameState>) {
+		const stored = loadConvention(battleMode);
+		fullAttendants = stored?.fullAttendants ?? BrandedArray<Attendant, FullAttendantID>([]);
+		games = stored?.games ?? [];
+		restoredMode = battleMode;
+
+		// 進行中だったゲームが、今のメイン画面に表示されているものと同じかどうかを確かめる。
+		// 違うまま終了すると、無関係な内容が結果として記録されてしまう
+		const game = games.find(({ status }) => status === 'in-progress');
+
+		if (game) {
+			// 名前はメイン画面側で編集できるので、一部の違いは許容する
+			const matchCount = game.attendantIDs.filter(
+				(fai, cai) => currentState.attendants.at(cai)?.name === fullAttendants[fai].name
+			).length;
+
+			if (
+				currentState.attendants.length < game.attendantIDs.length ||
+				matchCount * 2 < game.attendantIDs.length
+			) {
+				game.status = 'not-started';
+				Toastify({
+					text: `進行中だった「${game.title || `ゲーム${games.indexOf(game) + 1}`}」がメイン画面に見つからないため、開始前の状態に戻しました。`,
+					duration: 10000,
+					close: true
+				}).showToast();
+			}
+		}
+	}
+
+	function resetAll() {
+		if (
+			confirm(
+				[
+					'大会アシストの参加者リストと、全ゲームの設定・結果を消去します。',
+					...(gameInProgress ? ['進行中のゲームの記録も失われます。'] : []),
+					'この操作は取り消せません。よろしいですか？'
+				].join('\n')
+			)
+		) {
+			games = [];
+			fullAttendants = BrandedArray<Attendant, FullAttendantID>([]);
+		}
+	}
+
 	export async function attendantAddedCallback(attendant: Attendant) {
 		// attendantsの更新より先に起きないようにちょっと待つ
 		await new Promise((resolve) => setTimeout(resolve, 500));
+
+		if (!restoredMode) {
+			// 大会アシストを使っていない
+			return;
+		}
 
 		fullAttendants.push(attendant);
 
@@ -447,7 +528,9 @@
 
 {#if show}
 	<dialog open closedby="any" transition:fly={{ y: 100 }} onclose={() => (show = false)}>
-		{#if fullAttendants.length === 0}
+		{#if !restoredMode}
+			<p>メイン画面からの情報を待っています……</p>
+		{:else if fullAttendants.length === 0}
 			<div class="welcome" in:fly={{ y: 100 }}>
 				<div>
 					<p>
@@ -625,7 +708,7 @@
 										{/each}
 									</select>
 								{/if}
-							{:else if game.attendantIDs.includes(FullAttendantID(fai)) && state}
+							{:else if game.attendantIDs.includes(FullAttendantID(fai)) && state && game.attendantIDs.indexOf(FullAttendantID(fai)) < state.attendants.length}
 								{@const cai = AttendantID(game.attendantIDs.indexOf(FullAttendantID(fai)))}
 								{@const att = state.attendants[cai]}
 								{@const ti = (
@@ -754,7 +837,7 @@
 				<div class="footer-bottom footer-right"></div>
 			</div>
 
-			<div>
+			<div class="toolbar">
 				{#if linkedSpreadsheet}
 					<div class="sheets-integration-buttons">
 						Sheets連携
@@ -786,6 +869,8 @@
 				>
 					通算成績表示
 				</button>
+
+				<button disabled={isAccessingSheet} onclick={resetAll}>全リセット</button>
 			</div>
 		{/if}
 		<button class="close-btn" onclick={() => (show = false)}>×</button>
@@ -975,6 +1060,12 @@
 	i {
 		font-style: normal;
 		color: #888;
+	}
+
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2em;
 	}
 
 	.sheets-integration-buttons {
