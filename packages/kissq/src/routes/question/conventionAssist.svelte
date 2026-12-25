@@ -1,9 +1,18 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import Toastify from 'toastify-js';
 
 	import RuleEditDialog from '$lib/components/ruleEditDialog.svelte';
 	import RuleTeamEditDialog from '$lib/components/ruleTeamEditDialog.svelte';
+	import {
+		getSpreadsheetURL,
+		loadLinkedSpreadsheet,
+		saveLinkedSpreadsheet,
+		GoogleSheetsError,
+		pickSpreadsheet,
+		type LinkedSpreadsheet
+	} from '$lib/googleSheets';
 	import { defaultSingleRule, defaultTeamRule, Rule } from '$lib/rule';
 	import { tooltip } from '$lib/tooltip.svelte';
 	import { AttendantID, BrandedArray, FullAttendantID, TeamID, type DataOnly } from '$lib/types';
@@ -55,6 +64,8 @@
 
 	let ruleEditDialog: ReturnType<typeof RuleEditDialog>;
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
+
+	let linkedSpreadsheet = $state<LinkedSpreadsheet>();
 
 	let gameInProgress = $derived(games.find((g) => g.status === 'in-progress'));
 
@@ -162,6 +173,32 @@
 		}
 
 		games[applyTarget].rules = rules.filter(({ isRemoved }) => !isRemoved);
+	}
+
+	onMount(() => {
+		linkedSpreadsheet = loadLinkedSpreadsheet();
+	});
+
+	function unlinkSpreadsheet() {
+		linkedSpreadsheet = undefined;
+		saveLinkedSpreadsheet(undefined);
+	}
+
+	async function linkSpreadsheet() {
+		try {
+			const picked = await pickSpreadsheet();
+
+			if (picked) {
+				linkedSpreadsheet = picked;
+				saveLinkedSpreadsheet(picked);
+			}
+		} catch (e) {
+			console.error(e);
+			Toastify({
+				text: e instanceof GoogleSheetsError ? e.message : 'Google Sheetsと連携できませんでした。',
+				close: true
+			}).showToast();
+		}
 	}
 
 	async function finishGame() {
@@ -514,6 +551,15 @@
 					</button>
 				</div>
 			</div>
+
+			<div>
+				{#if linkedSpreadsheet}
+					<button onclick={linkSpreadsheet}>Sheets変更</button>
+					<button onclick={unlinkSpreadsheet}>連携解除</button>
+				{:else}
+					<button onclick={linkSpreadsheet}>Google Sheets連携</button>
+				{/if}
+			</div>
 		{/if}
 		<button class="close-btn" onclick={() => (show = false)}>×</button>
 	</dialog>
@@ -526,6 +572,8 @@
 	dialog {
 		top: 50%;
 		display: flex;
+		flex-direction: column;
+		gap: 1em;
 		width: calc(100% - 5em);
 		height: calc(100% - 5em);
 		padding: 1em;
@@ -566,11 +614,10 @@
 
 	.assist-table {
 		display: grid;
+		flex: 1;
 		grid-auto-flow: column;
 		align-self: flex-start;
 		width: 100%;
-		height: 100%;
-		max-height: 100%;
 		overflow-y: auto;
 
 		& > div {
