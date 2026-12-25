@@ -246,6 +246,7 @@
 	style:opacity={showScore ? 1 : 0}
 >
 	{#if QuestionConsole.showTotalStats}
+		<div class="total-label">通算</div>
 		<span class="maru-count">
 			{#key att.totalScore.maru + att.trueMaruCount}
 				<span in:fade>
@@ -261,8 +262,8 @@
 				</span>
 			{/key}
 			<span class="symbol">×</span>
-		</span><br />
-		<span class="total-rate" {@attach tooltip('通算正答率')}>
+		</span>
+		<div class="total-rate" {@attach tooltip('通算正答率')}>
 			{(() => {
 				const percentage =
 					((att.totalScore.maru + att.trueMaruCount) /
@@ -270,7 +271,7 @@
 					100;
 				return isNaN(percentage) ? '---' : percentage.toFixed(1);
 			})()}%
-		</span>
+		</div>
 	{:else if showRate}
 		<span {@attach tooltip('レート')} class="rate">
 			{Game.ratingList[ai].toFixed(1)}
@@ -711,17 +712,23 @@
 
 		&.showTotalOverride,
 		&.showRate {
-			&::before {
-				display: inline-block;
-				padding-bottom: 0.25em;
-				margin-right: 0.4em;
+			padding: 0.1em 0;
+
+			.total-label {
+				position: absolute;
+				top: -1.25em;
+				left: 0em;
+				width: 100%;
+				padding: 0 0.5em;
 				font-size: 0.5em;
-				vertical-align: middle;
-				white-space: pre;
-				content: '通算';
+				text-align: left;
 			}
 		}
 		&:not(.showTotalOverride).showRate::before {
+			display: block;
+			padding-bottom: 0.25em;
+			font-size: 0.5em;
+			white-space: pre;
 			content: 'レート';
 		}
 
@@ -754,8 +761,9 @@
 			letter-spacing: -0.1em;
 		}
 		.total-rate {
+			display: block;
+			margin: 0.2em 0;
 			font-size: 0.5em;
-			line-height: 1.2;
 		}
 
 		.symbol {
