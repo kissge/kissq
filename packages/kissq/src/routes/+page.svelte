@@ -756,6 +756,26 @@
 	>
 		表彰画面
 	</button>
+	{#if isShiftKeyDown}
+		<button
+			onclick={() => {
+				const state = prompt('ゲームステートをJSON形式で入力してください。', '');
+				if (state) {
+					try {
+						const serialized = JSON.parse(state);
+						Game.loadFromSerialized(serialized, 'scores');
+						console.log(Game);
+					} catch (e) {
+						Toastify({ text: 'ゲームステートの読み込みに失敗しました。', close: true }).showToast();
+						throw e;
+					}
+				}
+			}}
+			transition:fade
+		>
+			ゲームステートの手動読み込み
+		</button>
+	{/if}
 
 	<h3>設定</h3>
 	<button
