@@ -42,7 +42,7 @@
 		toggleTotalStats,
 		updateAttendant
 	}: {
-		show: boolean;
+		show: 'full' | 'half' | 'none';
 		battleMode: 'single' | 'team';
 		latestAttendants: BrandedArray<Attendant, AttendantID>;
 		currentState: DataOnly<GameState> | undefined;
@@ -526,8 +526,14 @@
 	}
 </script>
 
-{#if show}
-	<dialog open closedby="any" transition:fly={{ y: 100 }} onclose={() => (show = false)}>
+{#if show !== 'none'}
+	<dialog
+		open
+		closedby="any"
+		class={`show-${show}`}
+		transition:fly={{ y: 100 }}
+		onclose={() => (show = 'half')}
+	>
 		{#if !restoredMode}
 			<p>メイン画面からの情報を待っています……</p>
 		{:else if fullAttendants.length === 0}
@@ -571,295 +577,276 @@
 				</div>
 			</div>
 		{:else}
-			<div
-				class="assist-table"
-				in:fly={{ y: 100 }}
-				style:grid-template-rows={`auto repeat(${fullAttendants.length}, auto) 1fr auto`}
-				style:grid-template-columns={`auto repeat(${games.length}, auto) 1fr auto`}
-			>
-				<!-- Header (left) -->
-				<div class="header-left header-top"></div>
-				{#each fullAttendants as attendant, ai (ai)}
-					<div
-						class="header-left"
-						{@attach tooltip('ここでも、複数行をペーストすると一括入力ができます')}
-					>
-						<input
-							bind:value={attendant.name}
-							type="text"
-							placeholder="プレイヤー{ai + 1}"
-							onchange={() => {
-								if (gameInProgress) {
-									const cai = gameInProgress.attendantIDs.indexOf(FullAttendantID(ai));
-									if (cai !== -1) {
-										updateAttendant(cai, { name: attendant.name });
-									}
-								}
-							}}
-							onpaste={(event) => {
-								const text = (event.clipboardData?.getData('text') || '').trim();
-								const lines = text.split(/[\r\n]+/);
-								if (lines.length >= 2) {
-									event.preventDefault();
-									lines.forEach((line, i) => {
-										if (ai + i < fullAttendants.length) {
-											fullAttendants[FullAttendantID(ai + i)] = {
-												name: line,
-												group: 0,
-												team: TeamID(0),
-												seat: 0,
-												trophyCount: 0,
-												starCount: 0,
-												totalScore: { maru: 0, batsu: 0 },
-												manualOrder: fullAttendants[FullAttendantID(ai + i)].manualOrder
-											};
-										} else {
-											addAttendant(line);
-										}
-									});
-								}
-							}}
-							onkeyup={(event) => {
-								if (event.key === 'Enter' && ai === fullAttendants.length - 1) {
-									addAttendant();
-								}
-							}}
-						/>
-					</div>
-				{/each}
-				<div class="header-left filler"></div>
-				<div class="header-left footer-bottom">
-					<button onclick={() => addAttendant()}>プレイヤーを追加</button>
-				</div>
-
-				<!-- Body (right)-->
-				{#each games as game, gi (gi)}
-					{@const state = game.status === 'in-progress' ? currentState! : game.state}
-					{@const atts =
-						game.status === 'finished'
-							? game.attendantIDs.map((fai) => fullAttendants[fai])
-							: latestAttendants}
-					{@const _teams = game.status === 'finished' ? game.teams : teams}
-
-					<!-- Header (top) -->
-					<div class="header-top">
-						<div>
-							<!--全選択-->
-							{#if game.status === 'not-started'}
-								<input
-									type="checkbox"
-									checked={game.attendantIDs.length === fullAttendants.length}
-									indeterminate={game.attendantIDs.length > 0 &&
-										game.attendantIDs.length < fullAttendants.length}
-									onchange={() => {
-										if (game.attendantIDs.length === fullAttendants.length) {
-											game.attendantIDs = BrandedArray<FullAttendantID, AttendantID>([]);
-										} else {
-											game.attendantIDs = fullAttendants.map<AttendantID>((_, i) =>
-												AttendantID(i)
-											) as unknown as BrandedArray<FullAttendantID, AttendantID>;
-										}
-									}}
-									{@attach tooltip('全選択・全選択解除')}
-								/>
-							{/if}
+			{#if show === 'full'}
+				<div
+					class="assist-table"
+					in:fly={{ y: 100 }}
+					style:grid-template-rows={`auto repeat(${fullAttendants.length}, auto) 1fr auto`}
+					style:grid-template-columns={`auto repeat(${games.length}, auto) 1fr auto`}
+				>
+					<!-- Header (left) -->
+					<div class="header-left header-top"></div>
+					{#each fullAttendants as attendant, ai (ai)}
+						<div
+							class="header-left"
+							{@attach tooltip('ここでも、複数行をペーストすると一括入力ができます')}
+						>
 							<input
-								bind:value={game.title}
+								bind:value={attendant.name}
 								type="text"
-								placeholder="ゲーム{gi + 1}"
+								placeholder="プレイヤー{ai + 1}"
 								onchange={() => {
-									if (game.status === 'in-progress') {
-										setGameTitle(game.title);
+									if (gameInProgress) {
+										const cai = gameInProgress.attendantIDs.indexOf(FullAttendantID(ai));
+										if (cai !== -1) {
+											updateAttendant(cai, { name: attendant.name });
+										}
+									}
+								}}
+								onpaste={(event) => {
+									const text = (event.clipboardData?.getData('text') || '').trim();
+									const lines = text.split(/[\r\n]+/);
+									if (lines.length >= 2) {
+										event.preventDefault();
+										lines.forEach((line, i) => {
+											if (ai + i < fullAttendants.length) {
+												fullAttendants[FullAttendantID(ai + i)] = {
+													name: line,
+													group: 0,
+													team: TeamID(0),
+													seat: 0,
+													trophyCount: 0,
+													starCount: 0,
+													totalScore: { maru: 0, batsu: 0 },
+													manualOrder: fullAttendants[FullAttendantID(ai + i)].manualOrder
+												};
+											} else {
+												addAttendant(line);
+											}
+										});
+									}
+								}}
+								onkeyup={(event) => {
+									if (event.key === 'Enter' && ai === fullAttendants.length - 1) {
+										addAttendant();
 									}
 								}}
 							/>
 						</div>
-
-						<div class="rules">
-							<div class="rule-text">
-								{Rule.getActiveRulesText(
-									game.rules.flatMap((rule, i) => (rule.isRemoved ? [] : { rule, i })),
-									battleMode
-								)}
-							</div>
-
-							{#if game.status === 'not-started'}
-								<button onclick={() => editRule(gi)}>編集</button>
-							{/if}
-						</div>
+					{/each}
+					<div class="header-left filler"></div>
+					<div class="header-left footer-bottom">
+						<button onclick={() => addAttendant()}>プレイヤーを追加</button>
 					</div>
 
-					<!-- Body -->
-					{#each fullAttendants, fai (fai)}
-						<div>
-							{#if game.status === 'not-started'}
-								{@const att = fullAttendants[FullAttendantID(fai)]}
-								<label>
-									<input type="checkbox" bind:group={game.attendantIDs} value={fai} /> 参加
-								</label>
+					<!-- Body (right)-->
+					{#each games as game, gi (gi)}
+						{@const state = game.status === 'in-progress' ? currentState! : game.state}
+						{@const atts =
+							game.status === 'finished'
+								? game.attendantIDs.map((fai) => fullAttendants[fai])
+								: latestAttendants}
+						{@const _teams = game.status === 'finished' ? game.teams : teams}
 
-								{#if game.rules.length > 1}
-									&nbsp;
-									<select bind:value={att.group}>
-										{#each game.rules as rule, ri (ri)}
-											{#if !rule.isRemoved}
-												<option value={ri}>{getGroupSymbol(ri)}</option>
-											{/if}
-										{/each}
-									</select>
+						<!-- Header (top) -->
+						<div class="header-top">
+							<div>
+								<!--全選択-->
+								{#if game.status === 'not-started'}
+									<input
+										type="checkbox"
+										checked={game.attendantIDs.length === fullAttendants.length}
+										indeterminate={game.attendantIDs.length > 0 &&
+											game.attendantIDs.length < fullAttendants.length}
+										onchange={() => {
+											if (game.attendantIDs.length === fullAttendants.length) {
+												game.attendantIDs = BrandedArray<FullAttendantID, AttendantID>([]);
+											} else {
+												game.attendantIDs = fullAttendants.map<AttendantID>((_, i) =>
+													AttendantID(i)
+												) as unknown as BrandedArray<FullAttendantID, AttendantID>;
+											}
+										}}
+										{@attach tooltip('全選択・全選択解除')}
+									/>
 								{/if}
-							{:else if game.attendantIDs.includes(FullAttendantID(fai)) && state && game.attendantIDs.indexOf(FullAttendantID(fai)) < state.attendants.length}
-								{@const cai = AttendantID(game.attendantIDs.indexOf(FullAttendantID(fai)))}
-								{@const att = state.attendants[cai]}
-								{@const ti = (
-									game.status === 'in-progress'
-										? latestAttendants
-										: game.attendantIDs.map((fai) => fullAttendants[fai])
-								)[cai].team}
+								<input
+									bind:value={game.title}
+									type="text"
+									placeholder="ゲーム{gi + 1}"
+									onchange={() => {
+										if (game.status === 'in-progress') {
+											setGameTitle(game.title);
+										}
+									}}
+								/>
+							</div>
 
-								{#if battleMode === 'single'}
-									{#if att.life === 'won'}
-										<span class="life won">{state.ranks[cai]}位</span>
-									{:else if att.life === 'lost'}
-										<span class="life lost">{state.ranks[cai]}位</span>
-									{:else if game.status === 'finished'}
-										<span class="life">{state.ranks[cai]}位</span>
+							<div class="rules">
+								<div class="rule-text">
+									{Rule.getActiveRulesText(
+										game.rules.flatMap((rule, i) => (rule.isRemoved ? [] : { rule, i })),
+										battleMode
+									)}
+								</div>
+
+								{#if game.status === 'not-started'}
+									<button onclick={() => editRule(gi)}>編集</button>
+								{/if}
+							</div>
+						</div>
+
+						<!-- Body -->
+						{#each fullAttendants, fai (fai)}
+							<div>
+								{#if game.status === 'not-started'}
+									{@const att = fullAttendants[FullAttendantID(fai)]}
+									<label>
+										<input type="checkbox" bind:group={game.attendantIDs} value={fai} /> 参加
+									</label>
+
+									{#if game.rules.length > 1}
+										&nbsp;
+										<select bind:value={att.group}>
+											{#each game.rules as rule, ri (ri)}
+												{#if !rule.isRemoved}
+													<option value={ri}>{getGroupSymbol(ri)}</option>
+												{/if}
+											{/each}
+										</select>
 									{/if}
+								{:else if game.attendantIDs.includes(FullAttendantID(fai)) && state && game.attendantIDs.indexOf(FullAttendantID(fai)) < state.attendants.length}
+									{@const cai = AttendantID(game.attendantIDs.indexOf(FullAttendantID(fai)))}
+									{@const att = state.attendants[cai]}
+									{@const ti = (
+										game.status === 'in-progress'
+											? latestAttendants
+											: game.attendantIDs.map((fai) => fullAttendants[fai])
+									)[cai].team}
 
-									{#if att.rule.mode === 'marubatsu'}
-										{att.maruCount}◯{att.batsuCount}×
+									{#if battleMode === 'single'}
+										{#if att.life === 'won'}
+											<span class="life won">{state.ranks[cai]}位</span>
+										{:else if att.life === 'lost'}
+											<span class="life lost">{state.ranks[cai]}位</span>
+										{:else if game.status === 'finished'}
+											<span class="life">{state.ranks[cai]}位</span>
+										{/if}
+
+										{#if att.rule.mode === 'marubatsu'}
+											{att.maruCount}◯{att.batsuCount}×
+										{:else}
+											{att.score} pt{#if att.score !== 1}s{/if}
+										{/if}
 									{:else}
-										{att.score} pt{#if att.score !== 1}s{/if}
-									{/if}
-								{:else}
-									{#if att.team?.teamLife === 'won'}
-										<span class="life won">{state.teamRanks[ti]}位</span>
-									{:else if att.team?.teamLife === 'lost'}
-										<span class="life lost">{state.teamRanks[ti]}位</span>
-									{:else if game.status === 'finished'}
-										<span class="life">{state.teamRanks[ti]}位</span>
-									{/if}
+										{#if att.team?.teamLife === 'won'}
+											<span class="life won">{state.teamRanks[ti]}位</span>
+										{:else if att.team?.teamLife === 'lost'}
+											<span class="life lost">{state.teamRanks[ti]}位</span>
+										{:else if game.status === 'finished'}
+											<span class="life">{state.teamRanks[ti]}位</span>
+										{/if}
 
-									<span
-										class="team-name"
-										style:background={`hsl(${(360 / (_teams?.length ?? 0)) * atts[cai].team}, 90%, 40%)`}
-									>
-										{_teams ? _teams[ti].name || `チーム${ti + 1}` : '???'}
-									</span>
+										<span
+											class="team-name"
+											style:background={`hsl(${(360 / (_teams?.length ?? 0)) * atts[cai].team}, 90%, 40%)`}
+										>
+											{_teams ? _teams[ti].name || `チーム${ti + 1}` : '???'}
+										</span>
 
-									{att.team?.teamScore} pt{#if att.team?.teamScore !== 1}s{/if}
+										{att.team?.teamScore} pt{#if att.team?.teamScore !== 1}s{/if}
+									{/if}
 								{/if}
+							</div>
+						{/each}
+
+						<!-- Footer (bottom) -->
+						<div class="filler"></div>
+						<div class="footer-bottom">
+							{#if game.status === 'not-started'}
+								<button
+									class:disabled={game.attendantIDs.length === 0 ||
+										battleMode !== game.rules[0].battleMode}
+									onclick={async () => {
+										if (game.attendantIDs.length === 0) {
+											Toastify({ text: '参加者を選んでください。', close: true }).showToast();
+											return;
+										}
+
+										if (battleMode !== game.rules[0].battleMode) {
+											Toastify({
+												text: 'チーム戦と個人戦がミックスされてよくわからない状況です。',
+												close: true
+											}).showToast();
+											return;
+										}
+
+										await finishGame();
+
+										// 新しい設定を送信
+										setAttendantList(
+											game.attendantIDs.map((fai) => {
+												const attendant = fullAttendants[fai];
+
+												if (!attendant.name) {
+													attendant.name = `プレイヤー${fai + 1}`;
+												}
+
+												if (attendant.group >= game.rules.length) {
+													attendant.group = game.rules.length - 1;
+												}
+
+												return attendant;
+											})
+										);
+										setRules(game.rules);
+										setGameTitle(game.title);
+
+										// 一応非同期処理なのでちょっと待つ
+										await new Promise((resolve) => setTimeout(resolve, 100));
+										game.status = 'in-progress';
+
+										setTimeout(() => {
+											show = 'half';
+										}, 1000);
+									}}
+								>
+									{game.attendantIDs.length}名でゲームを開始
+								</button>
+							{:else if game.status === 'in-progress'}
+								進行中&nbsp;
+								<button onclick={finishGame}>終了</button>
+							{:else if game.status === 'finished'}
+								終了
 							{/if}
 						</div>
 					{/each}
 
-					<!-- Footer (bottom) -->
+					<!-- Footer (right) -->
+					<div class="header-top filler"></div>
+					{#each fullAttendants, fai (fai)}
+						<div class="filler"></div>
+					{/each}
 					<div class="filler"></div>
-					<div class="footer-bottom">
-						{#if game.status === 'not-started'}
-							<button
-								class:disabled={game.attendantIDs.length === 0 ||
-									battleMode !== game.rules[0].battleMode}
-								onclick={async () => {
-									if (game.attendantIDs.length === 0) {
-										Toastify({ text: '参加者を選んでください。', close: true }).showToast();
-										return;
-									}
+					<div class="footer-bottom filler"></div>
 
-									if (battleMode !== game.rules[0].battleMode) {
-										Toastify({
-											text: 'チーム戦と個人戦がミックスされてよくわからない状況です。',
-											close: true
-										}).showToast();
-										return;
-									}
-
-									await finishGame();
-
-									// 新しい設定を送信
-									setAttendantList(
-										game.attendantIDs.map((fai) => {
-											const attendant = fullAttendants[fai];
-
-											if (!attendant.name) {
-												attendant.name = `プレイヤー${fai + 1}`;
-											}
-
-											if (attendant.group >= game.rules.length) {
-												attendant.group = game.rules.length - 1;
-											}
-
-											return attendant;
-										})
-									);
-									setRules(game.rules);
-									setGameTitle(game.title);
-
-									// 一応非同期処理なのでちょっと待つ
-									await new Promise((resolve) => setTimeout(resolve, 100));
-									game.status = 'in-progress';
-
-									setTimeout(() => {
-										show = false;
-									}, 1000);
-								}}
+					<div class="header-top footer-right">
+						<button onclick={() => addGame()}> ゲームを追加 </button>
+					</div>
+					{#each fullAttendants, fai (fai)}
+						<div class="footer-right">
+							{stats[FullAttendantID(fai)].competed}<i>戦</i>{stats[FullAttendantID(fai)].won}<i
+								>勝</i
 							>
-								{game.attendantIDs.length}名でゲームを開始
-							</button>
-						{:else if game.status === 'in-progress'}
-							進行中&nbsp;
-							<button onclick={finishGame}>終了</button>
-						{:else if game.status === 'finished'}
-							終了
-						{/if}
-					</div>
-				{/each}
-
-				<!-- Footer (right) -->
-				<div class="header-top filler"></div>
-				{#each fullAttendants, fai (fai)}
-					<div class="filler"></div>
-				{/each}
-				<div class="filler"></div>
-				<div class="footer-bottom filler"></div>
-
-				<div class="header-top footer-right">
-					<button onclick={() => addGame()}> ゲームを追加 </button>
+							{stats[FullAttendantID(fai)].lost}<i>失格</i>
+						</div>
+					{/each}
+					<div class="filler footer-right"></div>
+					<div class="footer-bottom footer-right"></div>
 				</div>
-				{#each fullAttendants, fai (fai)}
-					<div class="footer-right">
-						{stats[FullAttendantID(fai)].competed}<i>戦</i>{stats[FullAttendantID(fai)].won}<i>勝</i
-						>
-						{stats[FullAttendantID(fai)].lost}<i>失格</i>
-					</div>
-				{/each}
-				<div class="filler footer-right"></div>
-				<div class="footer-bottom footer-right"></div>
-			</div>
+			{/if}
 
 			<div class="toolbar">
-				{#if linkedSpreadsheet}
-					<div class="sheets-integration-buttons">
-						Sheets連携
-						<button onclick={linkSpreadsheet}>変更</button>
-						<button onclick={unlinkSpreadsheet}>解除</button>
-						<button disabled={isAccessingSheet} onclick={() => applyTemplate(linkedSpreadsheet!)}>
-							テンプレ書込
-						</button>
-						<button disabled={isAccessingSheet} onclick={() => importFromSheet(linkedSpreadsheet!)}>
-							情報取込
-						</button>
-						<button
-							disabled={isAccessingSheet || !games.some(({ status }) => status === 'finished')}
-							onclick={() => exportResults(linkedSpreadsheet!, getAccessToken(), true)}
-						>
-							結果書込
-						</button>
-					</div>
-				{:else}
-					<button onclick={linkSpreadsheet}>Google Sheets連携</button>
-				{/if}
-
 				<button
 					disabled={!!gameInProgress}
 					onclick={() => {
@@ -870,10 +857,52 @@
 					通算成績表示
 				</button>
 
-				<button disabled={isAccessingSheet} onclick={resetAll}>全リセット</button>
+				{#if show === 'full'}
+					<button disabled={isAccessingSheet} onclick={resetAll}>全リセット</button>
+
+					{#if linkedSpreadsheet}
+						<div class="sheets-integration-buttons">
+							Sheets連携
+							<button onclick={linkSpreadsheet}>変更</button>
+							<button onclick={unlinkSpreadsheet}>解除</button>
+							<button disabled={isAccessingSheet} onclick={() => applyTemplate(linkedSpreadsheet!)}>
+								テンプレ書込
+							</button>
+							<button
+								disabled={isAccessingSheet}
+								onclick={() => importFromSheet(linkedSpreadsheet!)}
+							>
+								情報取込
+							</button>
+							<button
+								disabled={isAccessingSheet || !games.some(({ status }) => status === 'finished')}
+								onclick={() => exportResults(linkedSpreadsheet!, getAccessToken(), true)}
+							>
+								結果書込
+							</button>
+						</div>
+					{:else}
+						<button onclick={linkSpreadsheet}>Google Sheets連携</button>
+					{/if}
+				{/if}
 			</div>
 		{/if}
-		<button class="close-btn" onclick={() => (show = false)}>×</button>
+		<button
+			class="close-btn"
+			onclick={() => {
+				if (show === 'full') {
+					show = 'none';
+				} else {
+					show = 'full';
+				}
+			}}
+		>
+			{#if show === 'full'}
+				×
+			{:else}
+				↑
+			{/if}
+		</button>
 	</dialog>
 {/if}
 
@@ -882,17 +911,24 @@
 
 <style>
 	dialog {
-		top: 50%;
 		display: flex;
 		flex-direction: column;
 		gap: 1em;
 		width: calc(100% - 5em);
-		height: calc(100% - 5em);
 		padding: 1em;
 		overflow-y: auto;
 		font-size: 1em;
 		background: white;
-		transform: translate(0, -50%);
+
+		&.show-full {
+			top: 50%;
+			height: calc(100% - 5em);
+			transform: translate(0, -50%);
+		}
+
+		&.show-half {
+			bottom: 5em;
+		}
 
 		&:has([class*='welcome']) {
 			justify-content: center;

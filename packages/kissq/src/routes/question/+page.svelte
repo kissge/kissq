@@ -79,7 +79,7 @@
 		history: true,
 		questions: true
 	});
-	let showConventionAssist = $state(false);
+	let showConventionAssist = $state<'full' | 'half' | 'none'>('none');
 
 	let showQuestionCount = $state(true);
 
@@ -1121,10 +1121,10 @@
 		)}
 		onclick={() => {
 			postMessage({ command: 'activateConventionAssist' });
-			showConventionAssist = !showConventionAssist;
+			showConventionAssist = showConventionAssist === 'none' ? 'full' : 'none';
 		}}
 	>
-		大会アシスト{#if showConventionAssist}を非表示に{/if}
+		大会アシスト{#if showConventionAssist !== 'none'}を非表示に{/if}
 	</button>
 	<button
 		disabled={!gameSerialized?.companionSessionID}
@@ -1397,10 +1397,6 @@
 			top: -0.5em;
 			right: -0.25em;
 			font-size: 1.2em;
-		}
-
-		small button {
-			padding: 0 0.2em;
 		}
 
 		.history-wrapper {
