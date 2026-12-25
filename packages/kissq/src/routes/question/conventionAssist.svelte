@@ -19,7 +19,7 @@
 		type LinkedSpreadsheet
 	} from '$lib/googleSheets';
 	import { defaultSingleRule, defaultTeamRule, Rule } from '$lib/rule';
-	import { parseSheet, sheetTemplate } from '$lib/sheetTemplate';
+	import { buildResults, FIRST_ATTENDANT_ROW, parseSheet, sheetTemplate } from '$lib/sheetTemplate';
 	import { tooltip } from '$lib/tooltip.svelte';
 	import { AttendantID, BrandedArray, FullAttendantID, TeamID, type DataOnly } from '$lib/types';
 	import { getGroupSymbol, NotAvailable } from '$lib/utils';
@@ -198,10 +198,11 @@
 		}
 	});
 
-	function showSheetsError(e: unknown, fallbackMessage: string) {
+	function showSheetsError(e: unknown, fallbackMessage: string, duration?: number) {
 		console.error(e);
 		Toastify({
 			text: e instanceof GoogleSheetsError ? e.message : fallbackMessage,
+			duration,
 			close: true
 		}).showToast();
 	}
@@ -246,7 +247,7 @@
 				return;
 			}
 
-			await writeValues(accessToken, linked, sheetTemplate);
+			await writeValues(accessToken, linked, sheetTemplate, 'USER_ENTERED');
 			Toastify({
 				text: `${sheetName}にテンプレを書き込みました。クリックで開きます。`,
 				destination: getSpreadsheetURL(linked),
@@ -276,6 +277,15 @@
 			if (attendantNames.length === 0) {
 				throw new GoogleSheetsError(
 					'参加者が見つかりませんでした。シートのA3から下に名前を入力してください。'
+				);
+			}
+
+			const blankIndex = attendantNames.indexOf('');
+
+			if (blankIndex !== -1) {
+				// 詰めて取り込むと、結果を書き込むときに行がずれてしまう
+				throw new GoogleSheetsError(
+					`A${FIRST_ATTENDANT_ROW + blankIndex + 1}が空欄です。参加者は間を空けずに入力してください。`
 				);
 			}
 
@@ -319,26 +329,118 @@
 		}
 	}
 
+	/**
+	 * 終了した全ゲームの結果をシートに書き込む
+	 * @param isManual ボタンから実行されたか。ゲーム終了時の自動実行では、進行を止めないようにconfirmを出さない
+	 */
+	async function exportResults(
+		linked: LinkedSpreadsheet,
+		tokenPromise: Promise<string | undefined>,
+		isManual: boolean
+	) {
+		isAccessingSheet = true;
+
+		try {
+			const accessToken = await tokenPromise;
+
+			if (!accessToken) {
+				if (isManual) {
+					return;
+				}
+
+				throw new GoogleSheetsError(
+					'Googleにログインしていないため、結果をシートに書き込めませんでした。「結果書込」ボタンでやり直せます。'
+				);
+			}
+
+			const current = await readValues(accessToken, linked);
+			const { values, conflicts } = buildResults(
+				fullAttendants.map<string, true>(({ name }) => name),
+				games.flatMap(({ status, state, title, attendantIDs }, index) =>
+					status === 'finished' && state ? { index, title, attendantIDs, state } : []
+				),
+				games.length,
+				current
+			);
+
+			if (conflicts.length > 0) {
+				if (!isManual) {
+					throw new GoogleSheetsError(
+						'シートの参加者名がアプリと食い違っているため、結果を書き込みませんでした。「結果書込」ボタンで内容を確認してください。'
+					);
+				}
+
+				if (
+					!confirm(
+						[
+							`「${linked.file.name}」の「${linked.sheet.title}」の次の参加者名が上書き・削除され、結果もアプリの内容に置き換わります。`,
+							'',
+							...conflicts,
+							'',
+							'よろしいですか？'
+						].join('\n')
+					)
+				) {
+					return;
+				}
+			}
+
+			await writeValues(accessToken, linked, values, 'RAW');
+			Toastify({ text: 'シートに結果を書き込みました。', close: true }).showToast();
+		} catch (e) {
+			showSheetsError(
+				e,
+				'シートに結果を書き込めませんでした。「結果書込」ボタンでやり直せます。',
+				// 自動実行の失敗は見落とされやすいので、閉じるまで表示し続ける
+				isManual ? undefined : -1
+			);
+		} finally {
+			isAccessingSheet = false;
+		}
+	}
+
 	async function finishGame() {
-		const _currentState = currentState;
+		const game = gameInProgress;
+		const linked = game && linkedSpreadsheet;
+		// ログイン画面がブロックされないように、クリック直後（最初のawaitより前）に呼ぶ
+		const tokenPromise = linked && getAccessToken();
+		// エラーはexportResultsで処理する
+		tokenPromise?.catch(() => {});
+
+		// リセットするとcurrentStateの人数が変わりうるので、先に結果を確定させる
+		if (game) {
+			game.state = currentState;
+			game.teams = $state.snapshot(teams) as BrandedArray<Team, TeamID> | undefined;
+			game.status = 'finished';
+		}
 
 		// リセット
 		reset();
 		// 一応非同期処理なのでちょっと待つ
 		await new Promise((resolve) => setTimeout(resolve, 100));
 
-		// 前のゲームの終了処理
-		for (const g of games) {
-			if (g.status === 'in-progress') {
-				g.state = _currentState;
-				g.teams = $state.snapshot(teams) as BrandedArray<Team, TeamID> | undefined;
-				g.status = 'finished';
-				latestAttendants.forEach((att, cai) => {
-					const ai = g.attendantIDs[cai];
-					fullAttendants[ai] = { ...att, group: fullAttendants[ai].group };
-				});
-				break;
-			}
+		// 累計成績などを引き継ぐ
+		if (game) {
+			// ゲーム中に削除されたプレイヤーは、リセット後のlatestAttendantsには含まれない
+			const remainingIDs = game.attendantIDs.filter(
+				(_, cai) => game.state?.attendants.at(cai)?.life !== 'removed'
+			);
+			latestAttendants.forEach((att, i) => {
+				if (i >= remainingIDs.length) {
+					// 追加の通知が届いていないプレイヤー
+					fullAttendants.push(att);
+					game.attendantIDs.push(FullAttendantID(fullAttendants.length - 1));
+					return;
+				}
+
+				const ai = remainingIDs[i];
+				fullAttendants[ai] = { ...att, group: fullAttendants[ai].group };
+			});
+		}
+
+		if (linked && tokenPromise) {
+			// 書き込みを待たずに次のゲームを始められるように、awaitしない
+			void exportResults(linked, tokenPromise, false);
 		}
 	}
 </script>
@@ -658,6 +760,12 @@
 						</button>
 						<button disabled={isAccessingSheet} onclick={() => importFromSheet(linkedSpreadsheet!)}>
 							情報取込
+						</button>
+						<button
+							disabled={isAccessingSheet || !games.some(({ status }) => status === 'finished')}
+							onclick={() => exportResults(linkedSpreadsheet!, getAccessToken(), true)}
+						>
+							結果書込
 						</button>
 					</div>
 				{:else}

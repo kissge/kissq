@@ -56,7 +56,7 @@ export abstract class GameClassBase {
 		targets: { attendantID: AttendantID; beforeGroupID: number; afterGroupID: number }[]
 	) => void;
 
-	abstract addAttendant(options: { name?: string; teamID?: number }): void;
+	abstract addAttendant(options: { name?: string; teamID?: number }): Attendant;
 	abstract clickBatsu(attendantID: AttendantID, playSounds_?: boolean): Promise<void>;
 
 	get _windowTitle() {

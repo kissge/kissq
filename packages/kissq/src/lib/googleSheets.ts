@@ -337,8 +337,11 @@ export async function fetchSheets(accessToken: string, fileID: string): Promise<
 		.map(({ properties }) => ({ id: properties.sheetId, title: properties.title }));
 }
 
+/** 書き込むセルの値。nullのセルには触らない。空文字列のセルは空になる */
+export type CellValue = string | number | null;
+
 /** 左上（A1）から、valuesと同じ大きさの範囲。シート名ではなくIDで指定するので、改名されても動く */
-function getTopLeftRange(sheet: Sheet, values: string[][]) {
+function getTopLeftRange(sheet: Sheet, values: CellValue[][]) {
 	return {
 		gridRange: {
 			sheetId: sheet.id,
@@ -388,19 +391,67 @@ export async function readValues(
 	return valueRanges.at(0)?.valueRange.values ?? [];
 }
 
-/** valuesを左上（A1）から書き込む */
-export async function writeValues(
+/** valuesが左上（A1）から収まるように、足りない行・列をシートの末尾に追加する */
+async function ensureGridSize(
 	accessToken: string,
 	{ file, sheet }: LinkedSpreadsheet,
-	values: string[][]
+	values: CellValue[][]
 ): Promise<void> {
+	const failureMessage = 'シートの大きさを調整できませんでした。';
+	const { sheets = [] } = await callSheetsAPI<{
+		sheets?: {
+			properties: {
+				sheetId: number;
+				gridProperties?: { rowCount?: number; columnCount?: number };
+			};
+		}[];
+	}>(
+		accessToken,
+		file.id,
+		'?fields=sheets.properties(sheetId,gridProperties(rowCount,columnCount))',
+		failureMessage
+	);
+	const grid = sheets.find(({ properties }) => properties.sheetId === sheet.id)?.properties
+		.gridProperties;
+
+	if (!grid) {
+		throw new GoogleSheetsError(
+			`連携中のシート「${sheet.title}」が見つかりません。連携し直してください。`
+		);
+	}
+
+	const { endRowIndex, endColumnIndex } = getTopLeftRange(sheet, values).gridRange;
+	const requests = [
+		{ dimension: 'ROWS', length: endRowIndex - (grid.rowCount ?? 0) },
+		{ dimension: 'COLUMNS', length: endColumnIndex - (grid.columnCount ?? 0) }
+	]
+		.filter(({ length }) => length > 0)
+		.map((dimension) => ({ appendDimension: { sheetId: sheet.id, ...dimension } }));
+
+	if (requests.length > 0) {
+		await callSheetsAPI(accessToken, file.id, ':batchUpdate', failureMessage, { requests });
+	}
+}
+
+/**
+ * valuesを左上（A1）から書き込む
+ * @param mode `USER_ENTERED`は手入力したときと同じ扱い（数式や日付が解釈される）。`RAW`はそのまま書き込む
+ */
+export async function writeValues(
+	accessToken: string,
+	linked: LinkedSpreadsheet,
+	values: CellValue[][],
+	mode: 'USER_ENTERED' | 'RAW'
+): Promise<void> {
+	const { file, sheet } = linked;
+	await ensureGridSize(accessToken, linked, values);
 	await callSheetsAPI(
 		accessToken,
 		file.id,
 		'/values:batchUpdateByDataFilter',
 		'シートに書き込めませんでした。',
 		{
-			valueInputOption: 'USER_ENTERED',
+			valueInputOption: mode,
 			data: [{ dataFilter: getTopLeftRange(sheet, values), majorDimension: 'ROWS', values }]
 		}
 	);

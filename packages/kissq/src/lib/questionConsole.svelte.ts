@@ -89,12 +89,18 @@ export class QuestionConsoleClass {
 
 			case 'addAttendant':
 				if (this.Game.battleMode === 'single') {
-					this.Game.addAttendant({ name: message.name });
+					this.postMessage({
+						command: 'attendantAdded',
+						attendant: this.Game.addAttendant({ name: message.name })
+					});
 				} else {
 					if (this.Game.attendantsPerTeam.length > 0) {
-						this.Game.addAttendant({
-							teamID: TeamID(this.Game.attendantsPerTeam.length - 1),
-							name: message.name
+						this.postMessage({
+							command: 'attendantAdded',
+							attendant: this.Game.addAttendant({
+								teamID: TeamID(this.Game.attendantsPerTeam.length - 1),
+								name: message.name
+							})
 						});
 					}
 				}
