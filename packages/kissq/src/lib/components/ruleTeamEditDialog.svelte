@@ -81,6 +81,7 @@
 		| 'batsu'
 		| 'yasuPerMaru'
 		| 'roulette'
+		| 'sanitize'
 		| 'max'
 		| 'battleMode'
 		| 'toDetailsStrings'

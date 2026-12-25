@@ -107,6 +107,7 @@
 		| 'roulette'
 		| 'bulkAdjustment'
 		| 'attendantLimitOverall'
+		| 'sanitize'
 		| 'max'
 		| 'battleMode'
 		| 'toDetailsStrings'

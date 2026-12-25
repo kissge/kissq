@@ -187,6 +187,8 @@ export abstract class GameClassBase {
 			this.clearHistory(Wasedashiki);
 		}
 
+		rules.forEach((rule) => rule.sanitize(this.wasedashikiMode));
+
 		const removedIndices = rules.flatMap(({ isRemoved }, i) => (isRemoved ? [i] : []));
 		const remapGroup = (group: number) =>
 			resetGroups === 'reset'
@@ -248,9 +250,7 @@ export abstract class GameClassBase {
 
 	setChance(chance: WasedashikiMode) {
 		this.wasedashikiMode = chance;
-		this.rules.forEach((rule) => {
-			rule.chance = chance === 'single' || chance === 'handicap' ? 'single' : 'endless';
-		});
+		this.rules.forEach((rule) => rule.sanitize(chance));
 	}
 
 	getGroupColor(groupID: number): string {

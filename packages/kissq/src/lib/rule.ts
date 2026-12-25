@@ -52,6 +52,27 @@ export class Rule {
 		public isRemoved: boolean = false
 	) {}
 
+	/** 早稲田式連携とチャンスが矛盾しないように修正する */
+	sanitize(wasedashikiMode: WasedashikiMode | undefined) {
+		switch (wasedashikiMode) {
+			case 'single':
+			case 'handicap':
+				this.chance = 'single';
+				break;
+
+			case 'double':
+			case 'endless':
+				this.chance = 'endless';
+				break;
+
+			case undefined:
+				break;
+
+			default:
+				NotAvailable(wasedashikiMode satisfies never);
+		}
+	}
+
 	toString(useNamedRule: boolean = false): string {
 		if (useNamedRule) {
 			if (!this.yasuPerMaru && !this.transit) {
