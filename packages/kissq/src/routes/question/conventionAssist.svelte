@@ -107,13 +107,13 @@
 	);
 
 	$effect(() => {
-		if (show && currentState && restoredMode !== battleMode) {
+		if (show !== 'none' && currentState && restoredMode !== battleMode) {
 			untrack(() => restore(currentState));
 		}
 	});
 
 	$effect(() => {
-		if (show && restoredMode && games.length === 0) {
+		if (show !== 'none' && restoredMode && games.length === 0) {
 			addGame();
 		}
 	});
