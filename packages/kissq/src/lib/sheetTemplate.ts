@@ -68,8 +68,10 @@ export interface FinishedGame {
 	bonus: BrandedArray<number, FullAttendantID>;
 }
 
-/** 結果がないときの内容。以前の書き込みが残らないように空にする（nullの列には触らない） */
-const EMPTY_RESULT_CELLS: CellValue[] = ['---', '', '', '', '', '', null];
+/** 結果を消すときの内容。最後の列は操作者が使うので触らない（null） */
+const CLEARED_RESULT_CELLS: CellValue[] = ['', '', '', '', '', '', null];
+/** 不参加のときの内容 */
+const ABSENT_RESULT_CELLS: CellValue[] = ['---', ...CLEARED_RESULT_CELLS.slice(1)];
 
 /** 1ゲーム・1人分の結果（perGameの各列に対応） */
 function buildResultCells(
@@ -82,7 +84,7 @@ function buildResultCells(
 
 	if (!att) {
 		// 不参加
-		return EMPTY_RESULT_CELLS;
+		return ABSENT_RESULT_CELLS;
 	}
 
 	let life: string = att.life;
@@ -114,17 +116,18 @@ function buildResultCells(
 /**
  * 終了した全ゲームの結果を、シートに書き込む形（A1から始まる）にする。
  * 途中で参加者が増えたり名前が変わったりしても整合するように、毎回全体を作り直す。
- * @param gameCount 終了していないものも含めたゲームの数
+ * @param gameTitles 終了していないものも含めた、全ゲームの名前
  * @param current 現在のシートの内容
- * @returns conflictsは、シートにすでにある参加者名を別の名前で上書き、または削除することになる箇所
+ * @returns conflictsは、シートにすでにある参加者名の上書き・削除や、以前のゲームの削除をすることになる箇所
  */
 export function buildResults(
 	attendantNames: string[],
 	games: FinishedGame[],
-	gameCount: number,
+	gameTitles: string[],
 	current: string[][]
 ): { values: CellValue[][]; conflicts: string[] } {
 	const conflicts: string[] = [];
+	const gameCount = gameTitles.length;
 
 	/** 名前のセル。同じ内容なら（数式などを壊さないように）触らない */
 	const nameCell = (existing: string, name: string): CellValue =>
@@ -182,8 +185,53 @@ export function buildResults(
 			break;
 		}
 
-		values.push(['', ...Array.from({ length: gameCount }, () => EMPTY_RESULT_CELLS).flat()]);
+		values.push(['', ...Array.from({ length: gameCount }, () => CLEARED_RESULT_CELLS).flat()]);
 		conflicts.push(`A${row + 1}：「${existing}」→（削除）`);
+	}
+
+	const existingCell = (row: number, column: number) => current.at(row)?.at(column)?.trim() ?? '';
+	const describeGame = (index: number, title: string) =>
+		`${index + 1}番目のゲーム${title && `「${title}」`}`;
+
+	// まだ終了していないゲームの列に、以前の大会などの結果が残っていれば消す
+	gameTitles.forEach((title, index) => {
+		if (games.some((game) => game.index === index)) {
+			return;
+		}
+
+		const column = 1 + index * perGame.length;
+		const hasResults = values.some(
+			(_, row) =>
+				row >= FIRST_ATTENDANT_ROW &&
+				CLEARED_RESULT_CELLS.some(
+					(cell, i) => cell !== null && existingCell(row, column + i) !== ''
+				)
+		);
+
+		if (!hasResults) {
+			return;
+		}
+
+		const existingTitle = existingCell(0, column);
+		values[0][column] = title.trim() === existingTitle ? null : title;
+		values[0][column + 1] = '';
+		values.slice(FIRST_ATTENDANT_ROW).forEach((row) => {
+			row.splice(column, perGame.length, ...CLEARED_RESULT_CELLS);
+		});
+		conflicts.push(`${describeGame(index, existingTitle)}の結果→（削除）`);
+	});
+
+	// 以前の方がゲームが多かった場合、余ったゲームを列ごと消す。
+	// 右側に書かれたメモや集計を消さないように、見出しがゲームのものでなくなったら止める
+	for (let index = gameCount; ; index++) {
+		const column = 1 + index * perGame.length;
+
+		if (![0, 1].every((i) => existingCell(HEADER_ROW, column + i) === perGame[i])) {
+			break;
+		}
+
+		values.forEach((row) => row.push(...perGame.map(() => '')));
+		conflicts.push(`${describeGame(index, existingCell(0, column))}→（列ごと削除）`);
 	}
 
 	return { values, conflicts };

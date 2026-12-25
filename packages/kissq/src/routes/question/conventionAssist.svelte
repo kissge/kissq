@@ -181,6 +181,7 @@
 				].join('\n')
 			)
 		) {
+			unlinkSpreadsheet();
 			games = [];
 			fullAttendants = BrandedArray<Attendant, FullAttendantID>([]);
 		}
@@ -441,7 +442,7 @@
 				games.flatMap(({ status, state, title, attendantIDs, bonus }, index) =>
 					status === 'finished' && state ? { index, title, attendantIDs, state, bonus } : []
 				),
-				games.length,
+				games.map(({ title }) => title),
 				current
 			);
 
@@ -449,7 +450,7 @@
 				if (
 					!confirm(
 						[
-							`「${linked.file.name}」の「${linked.sheet.title}」の次の参加者名が上書き・削除され、結果もアプリの内容に置き換わります。`,
+							`「${linked.file.name}」の「${linked.sheet.title}」の次の内容が上書き・削除され、結果もアプリの内容に置き換わります。`,
 							'',
 							...conflicts,
 							'',
@@ -1076,6 +1077,10 @@
 					height: 1.4em;
 					overflow-y: auto;
 					line-height: 1.1em;
+				}
+
+				button {
+					word-break: keep-all;
 				}
 			}
 		}
