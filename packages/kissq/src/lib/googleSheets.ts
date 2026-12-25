@@ -59,14 +59,14 @@ export function loadLinkedSpreadsheet(): LinkedSpreadsheet | undefined {
 	}
 }
 
-/** 連携先を保存する。アクセストークンは、流出を避けるため保存しない */
+/** 連携先を保存する */
 export function saveLinkedSpreadsheet(linked: LinkedSpreadsheet | undefined): void {
 	if (linked) {
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(linked));
 	} else {
 		window.localStorage.removeItem(STORAGE_KEY);
 		// 次に連携するときに別のアカウントを選べるようにする
-		token = undefined;
+		setToken(undefined);
 	}
 }
 
@@ -137,7 +137,41 @@ interface Token {
 	expiresAt: number;
 }
 
-let token: Token | undefined;
+const TOKEN_STORAGE_KEY = 'kissQ.googleToken';
+
+let token = loadToken();
+
+/**
+ * 再読み込みのたびにログイン画面が開かないように、トークンを引き継ぐ。
+ * 流出の影響を抑えるため、ウィンドウを閉じると消えるsessionStorageを使い、localStorageには保存しない
+ */
+function loadToken(): Token | undefined {
+	try {
+		const stored = JSON.parse(
+			window.sessionStorage.getItem(TOKEN_STORAGE_KEY) ?? 'null'
+		) as Token | null;
+
+		return stored?.value && typeof stored.expiresAt === 'number' ? stored : undefined;
+	} catch {
+		// プリレンダリング中（windowがない）や、保存内容が壊れている場合
+		return undefined;
+	}
+}
+
+function setToken(newToken: Token | undefined): void {
+	token = newToken;
+
+	try {
+		if (newToken) {
+			window.sessionStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(newToken));
+		} else {
+			window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+		}
+	} catch (e) {
+		// 保存できなくても、再読み込みするまでは使える
+		console.warn('Failed to store token:', e);
+	}
+}
 
 export function hasValidToken(): boolean {
 	return token !== undefined && Date.now() < token.expiresAt;
@@ -166,12 +200,12 @@ export async function getAccessToken(): Promise<string | undefined> {
 					} else if (response.error) {
 						reject(new GoogleSheetsError(`Googleの認可に失敗しました（${response.error}）。`));
 					} else {
-						token = {
+						setToken({
 							value: response.access_token,
 							// 使用中に切れないよう、1分早く期限切れとみなす
 							expiresAt: Date.now() + (Number(response.expires_in) - 60) * 1000
-						};
-						resolve(token.value);
+						});
+						resolve(response.access_token);
 					}
 				},
 				error_callback: ({ type }) => {
@@ -313,7 +347,7 @@ async function callSheetsAPI<T>(
 	if (!response.ok) {
 		if (response.status === 401) {
 			// 次回はログインからやり直す
-			token = undefined;
+			setToken(undefined);
 		}
 
 		console.error(await response.text());
@@ -515,7 +549,7 @@ export async function pickSpreadsheet(): Promise<LinkedSpreadsheet | undefined> 
 			if (event.data.command === 'googlePickerReady') {
 				send(popup, { command: 'googlePickerStart', token });
 			} else if (event.data.command === 'googlePickerPicked') {
-				token = event.data.token;
+				setToken(event.data.token);
 				finish(event.data.spreadsheet);
 			}
 		};
@@ -557,7 +591,7 @@ export async function connectToOpener(): Promise<void> {
 			) {
 				clearTimeout(timer);
 				window.removeEventListener('message', onMessage);
-				token = event.data.token;
+				setToken(event.data.token);
 				resolve();
 			}
 		};
