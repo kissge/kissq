@@ -278,19 +278,36 @@ interface SpreadsheetResponse {
 	}[];
 }
 
-/** ファイルに含まれるシートの一覧を取得する（非表示のシートと、グラフだけのシートなどは除く） */
-export async function fetchSheets(accessToken: string, fileID: string): Promise<Sheet[]> {
+/**
+ * Sheets APIを呼び出す
+ * @param path スプレッドシートIDより後ろの部分
+ * @param failureMessage 失敗したときにユーザーに見せる文
+ * @param body 指定するとPOSTになる
+ */
+async function callSheetsAPI<T>(
+	accessToken: string,
+	fileID: string,
+	path: string,
+	failureMessage: string,
+	body?: object
+): Promise<T> {
 	let response: Response;
 
 	try {
 		response = await fetch(
-			`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(fileID)}` +
-				'?fields=sheets.properties(sheetId,title,sheetType,hidden)',
-			{ headers: { Authorization: `Bearer ${accessToken}` } }
+			`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(fileID)}${path}`,
+			{
+				method: body ? 'POST' : 'GET',
+				headers: {
+					Authorization: `Bearer ${accessToken}`,
+					...(body && { 'Content-Type': 'application/json' })
+				},
+				body: body && JSON.stringify(body)
+			}
 		);
 	} catch (e) {
 		console.error(e);
-		throw new GoogleSheetsError('シートの一覧を取得できませんでした。通信環境を確認してください。');
+		throw new GoogleSheetsError(`${failureMessage}通信環境を確認してください。`);
 	}
 
 	if (!response.ok) {
@@ -300,14 +317,77 @@ export async function fetchSheets(accessToken: string, fileID: string): Promise<
 		}
 
 		console.error(await response.text());
-		throw new GoogleSheetsError(`シートの一覧を取得できませんでした（${response.status}）。`);
+		throw new GoogleSheetsError(`${failureMessage}（エラー${response.status}）`);
 	}
 
-	const { sheets = [] }: SpreadsheetResponse = await response.json();
+	return (await response.json()) as T;
+}
+
+/** ファイルに含まれるシートの一覧を取得する（非表示のシートと、グラフだけのシートなどは除く） */
+export async function fetchSheets(accessToken: string, fileID: string): Promise<Sheet[]> {
+	const { sheets = [] } = await callSheetsAPI<SpreadsheetResponse>(
+		accessToken,
+		fileID,
+		'?fields=sheets.properties(sheetId,title,sheetType,hidden)',
+		'シートの一覧を取得できませんでした。'
+	);
 
 	return sheets
 		.filter(({ properties }) => properties.sheetType === 'GRID' && !properties.hidden)
 		.map(({ properties }) => ({ id: properties.sheetId, title: properties.title }));
+}
+
+/** 左上（A1）から、valuesと同じ大きさの範囲。シート名ではなくIDで指定するので、改名されても動く */
+function getTopLeftRange(sheet: Sheet, values: string[][]) {
+	return {
+		gridRange: {
+			sheetId: sheet.id,
+			startRowIndex: 0,
+			endRowIndex: values.length,
+			startColumnIndex: 0,
+			endColumnIndex: Math.max(...values.map((row) => row.length))
+		}
+	};
+}
+
+/** valuesを左上（A1）から書き込むと上書きされる範囲に、すでに何か入力されているか */
+export async function hasExistingValues(
+	accessToken: string,
+	{ file, sheet }: LinkedSpreadsheet,
+	values: string[][]
+): Promise<boolean> {
+	const { valueRanges = [] } = await callSheetsAPI<{
+		valueRanges?: { valueRange: { values?: unknown[][] } }[];
+	}>(
+		accessToken,
+		file.id,
+		'/values:batchGetByDataFilter',
+		'シートの内容を確認できませんでした。',
+		// 空文字列を返す数式も「入力あり」とみなすため、数式のまま取得する
+		{ dataFilters: [getTopLeftRange(sheet, values)], valueRenderOption: 'FORMULA' }
+	);
+
+	return valueRanges.some(({ valueRange }) =>
+		valueRange.values?.some((row) => row.some((cell) => cell !== ''))
+	);
+}
+
+/** valuesを左上（A1）から書き込む */
+export async function writeValues(
+	accessToken: string,
+	{ file, sheet }: LinkedSpreadsheet,
+	values: string[][]
+): Promise<void> {
+	await callSheetsAPI(
+		accessToken,
+		file.id,
+		'/values:batchUpdateByDataFilter',
+		'シートに書き込めませんでした。',
+		{
+			valueInputOption: 'USER_ENTERED',
+			data: [{ dataFilter: getTopLeftRange(sheet, values), majorDimension: 'ROWS', values }]
+		}
+	);
 }
 
 // ---- 元の画面と、選択画面のウィンドウ（/question/google-picker）とのやりとり ----

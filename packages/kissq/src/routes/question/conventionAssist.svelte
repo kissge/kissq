@@ -6,14 +6,19 @@
 	import RuleEditDialog from '$lib/components/ruleEditDialog.svelte';
 	import RuleTeamEditDialog from '$lib/components/ruleTeamEditDialog.svelte';
 	import {
+		getAccessToken,
 		getSpreadsheetURL,
-		loadLinkedSpreadsheet,
-		saveLinkedSpreadsheet,
 		GoogleSheetsError,
+		hasExistingValues,
+		loadLinkedSpreadsheet,
 		pickSpreadsheet,
+		preloadLoginLibrary,
+		saveLinkedSpreadsheet,
+		writeValues,
 		type LinkedSpreadsheet
 	} from '$lib/googleSheets';
 	import { defaultSingleRule, defaultTeamRule, Rule } from '$lib/rule';
+	import { sheetTemplate } from '$lib/sheetTemplate';
 	import { tooltip } from '$lib/tooltip.svelte';
 	import { AttendantID, BrandedArray, FullAttendantID, TeamID, type DataOnly } from '$lib/types';
 	import { getGroupSymbol, NotAvailable } from '$lib/utils';
@@ -66,6 +71,7 @@
 	let ruleTeamEditDialog: ReturnType<typeof RuleTeamEditDialog>;
 
 	let linkedSpreadsheet = $state<LinkedSpreadsheet>();
+	let isApplyingTemplate = $state(false);
 
 	let gameInProgress = $derived(games.find((g) => g.status === 'in-progress'));
 
@@ -179,6 +185,22 @@
 		linkedSpreadsheet = loadLinkedSpreadsheet();
 	});
 
+	$effect(() => {
+		if (linkedSpreadsheet) {
+			// クリック後に読み込むとログイン画面がブロックされうるので、先に読み込んでおく。
+			// 失敗した場合は、実際に使うときに再試行・エラー表示する
+			preloadLoginLibrary().catch(() => {});
+		}
+	});
+
+	function showSheetsError(e: unknown, fallbackMessage: string) {
+		console.error(e);
+		Toastify({
+			text: e instanceof GoogleSheetsError ? e.message : fallbackMessage,
+			close: true
+		}).showToast();
+	}
+
 	function unlinkSpreadsheet() {
 		linkedSpreadsheet = undefined;
 		saveLinkedSpreadsheet(undefined);
@@ -193,11 +215,43 @@
 				saveLinkedSpreadsheet(picked);
 			}
 		} catch (e) {
-			console.error(e);
+			showSheetsError(e, 'Google Sheetsと連携できませんでした。');
+		}
+	}
+
+	async function applyTemplate(linked: LinkedSpreadsheet) {
+		isApplyingTemplate = true;
+
+		try {
+			const accessToken = await getAccessToken();
+
+			if (!accessToken) {
+				// ログインがキャンセルされた
+				return;
+			}
+
+			const sheetName = `「${linked.file.name}」の「${linked.sheet.title}」`;
+
+			if (
+				(await hasExistingValues(accessToken, linked, sheetTemplate)) &&
+				!confirm(
+					`${sheetName}には、テンプレを書き込む範囲にすでに入力があります。上書きしてよろしいですか？`
+				)
+			) {
+				return;
+			}
+
+			await writeValues(accessToken, linked, sheetTemplate);
 			Toastify({
-				text: e instanceof GoogleSheetsError ? e.message : 'Google Sheetsと連携できませんでした。',
+				text: `${sheetName}にテンプレを書き込みました。クリックで開きます。`,
+				destination: getSpreadsheetURL(linked),
+				newWindow: true,
 				close: true
 			}).showToast();
+		} catch (e) {
+			showSheetsError(e, 'テンプレを書き込めませんでした。');
+		} finally {
+			isApplyingTemplate = false;
 		}
 	}
 
@@ -556,6 +610,9 @@
 				{#if linkedSpreadsheet}
 					<button onclick={linkSpreadsheet}>Sheets変更</button>
 					<button onclick={unlinkSpreadsheet}>連携解除</button>
+					<button disabled={isApplyingTemplate} onclick={() => applyTemplate(linkedSpreadsheet!)}>
+						テンプレ書込
+					</button>
 				{:else}
 					<button onclick={linkSpreadsheet}>Google Sheets連携</button>
 				{/if}
