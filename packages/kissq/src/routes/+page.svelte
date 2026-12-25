@@ -984,6 +984,16 @@
 			color: black;
 			text-shadow: none;
 			background-color: #fff;
+
+			&.lizhi {
+				background-color: color-mix(in oklab, rgba(255 255 158), white 50%);
+			}
+			&.won {
+				background-color: color-mix(in oklab, rgba(114 250 114), white 50%);
+			}
+			&.lost {
+				background-color: color-mix(in oklab, rgba(240 128 128), white 50%);
+			}
 		}
 	}
 </style>

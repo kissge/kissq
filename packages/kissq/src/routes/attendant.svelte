@@ -868,7 +868,8 @@
 
 	:global([data-theme='high-contrast']) {
 		.maru-count,
-		.batsu-count {
+		.batsu-count,
+		.consecutive-count {
 			color: white;
 		}
 	}

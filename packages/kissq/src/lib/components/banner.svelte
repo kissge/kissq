@@ -165,4 +165,21 @@
 			white-space: nowrap;
 		}
 	}
+
+	:global([data-theme='high-contrast']) {
+		.banner {
+			&.won,
+			&.finished,
+			&.star {
+				background-color: color-mix(in oklab, rgba(255 100 100 / 0.3), black 20%);
+			}
+			&.lizhi,
+			&.double-lizhi,
+			&.effect2,
+			&.effect3,
+			&.transit {
+				background-color: color-mix(in oklab, rgba(240 240 175 / 0.4), black 20%);
+			}
+		}
+	}
 </style>
