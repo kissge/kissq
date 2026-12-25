@@ -934,7 +934,12 @@
 							</button>
 						</div>
 					{:else}
-						<button onclick={linkSpreadsheet}>Google Sheets連携</button>
+						<button
+							onclick={linkSpreadsheet}
+							{@attach tooltip('プレイヤーリストを取り込んだり、結果を自動で書き出したりできます')}
+						>
+							Google Sheets連携
+						</button>
 					{/if}
 				{/if}
 			</div>
