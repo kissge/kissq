@@ -87,6 +87,12 @@ dialog {
 		font-size: 1.2em;
 	}
 
+	& > h2 {
+		margin: 0;
+		margin-bottom: 0.5em;
+		font-size: 1em;
+	}
+
 	p:first-child {
 		margin-top: 0;
 	}
