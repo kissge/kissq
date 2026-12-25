@@ -174,10 +174,7 @@ export class SingleGameClass extends GameClassBase {
 		}
 
 		const rule = this.currentState.attendants[attendantID].rule;
-		const single =
-			rule.chance === 'single' ||
-			this.wasedashikiMode === 'single' ||
-			this.wasedashikiMode === 'handicap';
+		const single = Rule.determineChance(this.wasedashikiMode, rule.chance) === 'single';
 
 		if (rule.yasuMode === 'roulette' && this.penaltyRoulette) {
 			const selection = await this.penaltyRoulette.run(rule.roulette!.choices);

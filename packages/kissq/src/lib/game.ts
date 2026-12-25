@@ -197,10 +197,8 @@ export abstract class GameClassBase {
 		const filteredRules = rules.filter(({ isRemoved }) => !isRemoved);
 		// スコアを維持する場合、履歴に残っているグループ変更も新しいグループ番号に合わせる
 		// また、シングル・エンドレスが切り替わっている場合、問題カウントが狂うので書き換える
-		const single =
-			filteredRules[0].chance === 'single' ||
-			this.wasedashikiMode === 'single' ||
-			this.wasedashikiMode === 'handicap';
+		const single = Rule.determineChance(this.wasedashikiMode, filteredRules[0].chance) === 'single';
+
 		this.history = this.history.map((entry) =>
 			entry.type === 'change-group'
 				? new ChangeGroupHistoryEntry(entry.attendantID, remapGroup(entry.newGroup))

@@ -1,5 +1,7 @@
 import { getGroupSymbol, NotAvailable, type OptionalKeys, type PartialBy } from './utils';
 
+import type { WasedashikiMode } from './serial';
+
 export type Penalty = { type: 'yasu'; count: number } | { type: 'zero' };
 
 export type RuleType = 'score' | 'marubatsu' | 'MbyN' | 'survival' | 'aql' | 'product' | 'sum';
@@ -683,6 +685,27 @@ export class Rule {
 					shortText: rule.toString(true)
 				}))
 			};
+		}
+	}
+
+	static determineChance(
+		wasedashikiMode: WasedashikiMode | undefined,
+		ruleChance: 'single' | 'endless'
+	): 'single' | 'endless' {
+		switch (wasedashikiMode) {
+			case 'single':
+			case 'handicap':
+				return 'single';
+
+			case 'double':
+			case 'endless':
+				return 'endless';
+
+			case undefined:
+				return ruleChance;
+
+			default:
+				NotAvailable(wasedashikiMode satisfies never);
 		}
 	}
 }

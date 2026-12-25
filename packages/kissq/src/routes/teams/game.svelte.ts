@@ -156,9 +156,10 @@ export class TeamGameClass extends GameClassBase {
 	// oxlint-disable-next-line typescript/require-await
 	async clickBatsu(attendantID: AttendantID, playSounds_: boolean = true) {
 		const single =
-			this.currentState.attendants[attendantID].rule.chance === 'single' ||
-			this.wasedashikiMode === 'single' ||
-			this.wasedashikiMode === 'handicap';
+			Rule.determineChance(
+				this.wasedashikiMode,
+				this.currentState.attendants[attendantID].rule.chance
+			) === 'single';
 		this.history.push(new BatsuHistoryEntry(attendantID, single));
 		if (this.playSounds && playSounds_) {
 			playSound(se2);
