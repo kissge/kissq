@@ -16,6 +16,8 @@ const perGame = [
 	'（数式などを書く欄）'
 ];
 
+const ATTENDANT_NAME_HEADER = 'プレイヤー名';
+
 /**
  * 「テンプレ設定」で、連携中のシートの左上（A1）から書き込む内容。1行が1つの配列に対応する。
  *
@@ -24,10 +26,13 @@ const perGame = [
  */
 export const sheetTemplate: string[][] = [
 	['', '（ゲーム1）', '', '', '', '', '', '', '（ゲーム2）'],
-	['プレイヤー名', ...perGame, ...perGame],
+	[ATTENDANT_NAME_HEADER, ...perGame, ...perGame],
 	['（プレイヤー1）'],
 	['（プレイヤー2）']
 ];
+
+/** 見出しの行（0-indexed） */
+const HEADER_ROW = 1;
 
 /** 最初の参加者の行（0-indexed） */
 export const FIRST_ATTENDANT_ROW = 2;
@@ -130,6 +135,8 @@ export function buildResults(
 		Array<CellValue>(width).fill(null)
 	);
 
+	values[HEADER_ROW][0] = ATTENDANT_NAME_HEADER;
+
 	attendantNames.forEach((name, i) => {
 		const row = FIRST_ATTENDANT_ROW + i;
 		const existing = current.at(row)?.at(0)?.trim() ?? '';
@@ -153,6 +160,9 @@ export function buildResults(
 			state.rules.flatMap((rule, i) => (rule.isRemoved ? [] : { rule, i })),
 			battleMode
 		);
+
+		// 最後の列は操作者が使うので、見出しにも触らない
+		values[HEADER_ROW].splice(column, perGame.length - 1, ...perGame.slice(0, -1));
 
 		attendantNames.forEach((_, i) => {
 			values[FIRST_ATTENDANT_ROW + i].splice(

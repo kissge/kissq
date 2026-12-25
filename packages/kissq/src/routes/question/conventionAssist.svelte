@@ -413,7 +413,7 @@
 
 	/**
 	 * 終了した全ゲームの結果をシートに書き込む
-	 * @param isManual ボタンから実行されたか。ゲーム終了時の自動実行では、進行を止めないようにconfirmを出さない
+	 * @param isManual ボタンから実行されたか
 	 */
 	async function exportResults(
 		linked: LinkedSpreadsheet,
@@ -446,12 +446,6 @@
 			);
 
 			if (conflicts.length > 0) {
-				if (!isManual) {
-					throw new GoogleSheetsError(
-						'シートの参加者名がアプリと食い違っているため、結果を書き込みませんでした。「結果書込」ボタンで内容を確認してください。'
-					);
-				}
-
 				if (
 					!confirm(
 						[
