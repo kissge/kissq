@@ -536,6 +536,11 @@
 									});
 								}
 							}}
+							onkeyup={(event) => {
+								if (event.key === 'Enter' && ai === fullAttendants.length - 1) {
+									addAttendant();
+								}
+							}}
 						/>
 					</div>
 				{/each}
