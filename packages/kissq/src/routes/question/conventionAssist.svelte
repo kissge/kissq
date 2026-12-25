@@ -593,29 +593,32 @@
 					</div>
 				{/each}
 				<div class="filler footer-right"></div>
-				<div class="footer-bottom footer-right">
-					<button
-						disabled={!!gameInProgress}
-						onclick={() => {
-							setAttendantList(fullAttendants as unknown as BrandedArray<Attendant, AttendantID>);
-							toggleTotalStats();
-						}}
-					>
-						通算成績表示
-					</button>
-				</div>
+				<div class="footer-bottom footer-right"></div>
 			</div>
 
 			<div>
 				{#if linkedSpreadsheet}
-					<button onclick={linkSpreadsheet}>Sheets変更</button>
-					<button onclick={unlinkSpreadsheet}>連携解除</button>
-					<button disabled={isApplyingTemplate} onclick={() => applyTemplate(linkedSpreadsheet!)}>
-						テンプレ書込
-					</button>
+					<div class="sheets-integration-buttons">
+						Sheets連携
+						<button onclick={linkSpreadsheet}>変更</button>
+						<button onclick={unlinkSpreadsheet}>解除</button>
+						<button disabled={isApplyingTemplate} onclick={() => applyTemplate(linkedSpreadsheet!)}>
+							テンプレ書込
+						</button>
+					</div>
 				{:else}
 					<button onclick={linkSpreadsheet}>Google Sheets連携</button>
 				{/if}
+
+				<button
+					disabled={!!gameInProgress}
+					onclick={() => {
+						setAttendantList(fullAttendants as unknown as BrandedArray<Attendant, AttendantID>);
+						toggleTotalStats();
+					}}
+				>
+					通算成績表示
+				</button>
 			</div>
 		{/if}
 		<button class="close-btn" onclick={() => (show = false)}>×</button>
@@ -805,5 +808,12 @@
 	i {
 		font-style: normal;
 		color: #888;
+	}
+
+	.sheets-integration-buttons {
+		display: inline-block;
+		padding: 0.25em 0.5em;
+		background: #ddd;
+		border-radius: 0.5em;
 	}
 </style>
