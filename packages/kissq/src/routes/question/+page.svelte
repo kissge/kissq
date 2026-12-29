@@ -23,7 +23,8 @@
 		BrandedArray,
 		ButtonID,
 		type TeamID,
-		type DataOnly
+		type DataOnly,
+		type FullAttendantID
 	} from '$lib/types';
 	import { collapseArray, getGroupSymbol, splitQuestion } from '$lib/utils';
 
@@ -32,6 +33,7 @@
 	import StateHistoryDialog from './stateHistoryDialog.svelte';
 
 	import type { Attendant } from '$lib/attendant';
+	import type { ConventionGame } from '$lib/conventionAssist';
 	import type { GameClassSerialized } from '$lib/game';
 	import type { IncomingMessage, OutgoingMessage } from '$lib/questionConsole.svelte';
 	import type { WasedashikiMode } from '$lib/serial';
@@ -70,6 +72,9 @@
 	let gameStartedAt = $state(new SvelteDate());
 	let gameSerialized = $state<GameClassSerialized>();
 
+	let fullAttendants = $state(BrandedArray<Attendant, FullAttendantID>([]));
+	let conventionGames = $state<ConventionGame[]>([]);
+
 	let client = $state<APIClient>();
 	let correctAnswererInput = $state<AttendantID | THROUGH | null>(null);
 	let starInput = $state<boolean>(false);
@@ -98,6 +103,8 @@
 	});
 
 	let csvImportDialogOpen = $state(false);
+
+	let gameIDs = $state<string[]>([]);
 
 	let orderedAttendants = $derived.by(() => {
 		const array: {
@@ -159,6 +166,26 @@
 		}
 
 		return array;
+	});
+	let latestFullAttendants = $derived.by(() => {
+		if (conventionGames.length === 0 || fullAttendants.length === 0) {
+			return latestAttendants;
+		}
+
+		const gameInProgress = conventionGames.find((game) => game.status === 'in-progress');
+
+		if (!gameInProgress) {
+			return fullAttendants;
+		} else {
+			return fullAttendants.map((fa, fai) => {
+				const cai = gameInProgress.attendantIDs.indexOf(fai);
+				if (cai === -1) {
+					return fa;
+				} else {
+					return latestAttendants[cai];
+				}
+			});
+		}
 	});
 
 	let historyDisplay = $derived(
@@ -239,6 +266,10 @@
 				gameSerialized = event.data.gameSerialized;
 				if (battleMode === 'team') {
 					order = 'added';
+				}
+
+				if (!gameIDs.includes(event.data.gameSerialized.id) && event.data.history.length > 0) {
+					gameIDs.push(event.data.gameSerialized.id);
 				}
 
 				break;
@@ -957,20 +988,20 @@
 	<main class="console">
 		<table>
 			<tbody>
-				{#each questions as { question, answer, comment, media, shown, correctAnswerer, slashOffset, likedBy }, index (question + index)}
-					<tr class:current={index === currentIndex} class:shown>
+				{#each questions as { id, question, answer, comment, media, shown, correctAnswerer, slashOffset, likedBy } (question + id)}
+					<tr class:current={id === currentIndex} class:shown>
 						<td
 							rowspan={1 +
 								(comment || media || (likedBy?.length ?? 0) > 0 ? 1 : 0) +
-								(gameSerialized?.companionSessionID && index > 0 ? 1 : 0)}
+								(gameSerialized?.companionSessionID && id > 0 ? 1 : 0)}
 							class="question-header"
 						>
-							{index}.
+							{id}.
 							<button
 								{@attach gameSerialized?.companionSessionID
 									? tooltip('問題を画面に表示（ローカルのみ）')
 									: tooltip('問題を画面に表示')}
-								onclick={() => showQuestion(index)}
+								onclick={() => showQuestion(id)}
 							>
 								表示
 							</button>
@@ -979,7 +1010,7 @@
 								{@attach gameSerialized?.companionSessionID
 									? tooltip('問題を編集（ローカルのみ）')
 									: tooltip('問題を編集')}
-								onclick={() => editQuestion(index)}
+								onclick={() => editQuestion(id)}
 							>
 								編集
 							</button>
@@ -990,14 +1021,14 @@
 								<span
 									class="char kind-{kind}"
 									class:slash={slash === 'before' || slash === 'on'}
-									{@attach rawQuestions[index].slashOffset === i
+									{@attach rawQuestions[id].slashOffset === i
 										? tooltip('削除', { placement: 'right' })
 										: charPopup(c, next)}
 									onclick={() => {
-										if (rawQuestions[index].slashOffset === i) {
-											rawQuestions[index].slashOffset = undefined;
+										if (rawQuestions[id].slashOffset === i) {
+											rawQuestions[id].slashOffset = undefined;
 										} else {
-											rawQuestions[index].slashOffset = i;
+											rawQuestions[id].slashOffset = i;
 										}
 									}}
 								>
@@ -1011,7 +1042,7 @@
 					</tr>
 
 					{#if comment || media || (likedBy?.length ?? 0) > 0}
-						<tr class:current={index === currentIndex} class:shown>
+						<tr class:current={id === currentIndex} class:shown>
 							<td colspan="2" class="comment">
 								<small>
 									{comment}
@@ -1039,7 +1070,7 @@
 						</tr>
 					{/if}
 
-					{#if gameSerialized?.companionSessionID && index > 0}
+					{#if gameSerialized?.companionSessionID && id > 0}
 						<tr class="companion">
 							<td colspan="2">
 								<div>
@@ -1064,7 +1095,7 @@
 									<button
 										class:shown
 										{@attach tooltip('ローカル & クラウド')}
-										onclick={() => showQuestion(index, true)}
+										onclick={() => showQuestion(id, true)}
 									>
 										{#if shown}
 											✔︎ 表示済
@@ -1140,7 +1171,8 @@
 		onclick={() => {
 			const search = new URLSearchParams(location.search);
 			search.set('session', gameSerialized?.companionSessionID ?? '');
-			search.set('attendants', JSON.stringify(latestAttendants));
+			search.set('gameIDs', JSON.stringify(gameIDs));
+			search.set('attendants', JSON.stringify(latestFullAttendants));
 			search.set('hideBatsu', String(rules[0].batsu === 0));
 			if (starName) {
 				search.set('starName', starName);
@@ -1148,7 +1180,7 @@
 			window.open(`./records?${search}`, 'records');
 		}}
 	>
-		記録集
+		記録集 ({gameIDs.length})
 	</button>
 	<button
 		disabled={!gameSerialized?.companionSessionID || !client}
@@ -1237,6 +1269,8 @@
 <ConventionAssist
 	bind:this={conventionAssist}
 	bind:show={showConventionAssist}
+	bind:fullAttendants
+	bind:games={conventionGames}
 	{battleMode}
 	{latestAttendants}
 	{currentState}

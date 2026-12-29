@@ -18,6 +18,8 @@ import type { Team } from '$lib/team';
 export class SingleGameClass extends GameClassBase {
 	battleMode = 'single' as const;
 
+	id = `${Date.now()}${Math.random()}`;
+
 	attendants = $state(BrandedArray<Attendant, AttendantID>([]));
 	rules = $state([defaultSingleRule]);
 	history = $state<HistoryEntry[]>([]);
@@ -40,6 +42,7 @@ export class SingleGameClass extends GameClassBase {
 	companionSessionID = $state<string | null>(
 		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null
 	);
+	firstQuestionShownID = $state<number | null>(null);
 
 	Logger!: LoggerClass;
 	onGroupUpgrade?: (

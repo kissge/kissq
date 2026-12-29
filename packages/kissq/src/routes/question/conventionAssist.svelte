@@ -31,6 +31,8 @@
 
 	let {
 		show = $bindable(),
+		fullAttendants = $bindable(),
+		games = $bindable(),
 		battleMode,
 		latestAttendants,
 		currentState,
@@ -43,6 +45,8 @@
 		updateAttendant
 	}: {
 		show: 'full' | 'half' | 'none';
+		fullAttendants: BrandedArray<Attendant, FullAttendantID>;
+		games: ConventionGame[];
 		battleMode: 'single' | 'team';
 		latestAttendants: BrandedArray<Attendant, AttendantID>;
 		currentState: DataOnly<GameState> | undefined;
@@ -55,10 +59,7 @@
 		updateAttendant: (attendantID: AttendantID, diff: { group?: number; name?: string }) => void;
 	} = $props();
 
-	let fullAttendants = $state(BrandedArray<Attendant, FullAttendantID>([]));
 	let applyTarget = $state<number>();
-
-	let games = $state<ConventionGame[]>([]);
 
 	/** どちらのモードの保存内容を復元済みか。undefinedなら、まだ一度も開かれていない */
 	let restoredMode = $state<'single' | 'team'>();

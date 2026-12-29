@@ -3,11 +3,14 @@
 	import { onMount } from 'svelte';
 
 	import { getAPIClient, type APIClient } from '$lib/api';
+	import { type LogEntry, LoggerClass } from '$lib/logs';
 	import { parseComment, type APIQuestion } from '$lib/question';
 	import { AttendantID, BrandedArray, THROUGH } from '$lib/types';
 	import { collapseArray, countAndSort, getRankingOf, splitQuestion } from '$lib/utils';
 
 	import type { Attendant } from '$lib/attendant';
+
+	const Logger = new LoggerClass('dummy' as any);
 
 	let client: APIClient | undefined;
 	let companionSessionID: string | null = null;
@@ -15,6 +18,7 @@
 	let attendants = $state(BrandedArray<Attendant, AttendantID>([]));
 	let hideBatsu = $state(false);
 	let starName = $state<string>();
+	let gameIDs = $state<string[]>();
 
 	let title = $state('記録集');
 	let subtitle = $state(new Date().toLocaleDateString('ja-JP'));
@@ -22,15 +26,43 @@
 	let showTotalRanking = $state(true);
 	let showStarRanking = $state(true);
 	let showLikesRanking = $state(true);
+	let showPerGameRanking = $state<boolean[]>([]);
+
+	let games = $state<LogEntry[]>();
 
 	let rawQuestions = $state<APIQuestion[]>([]);
-	let questions = $derived(
-		[
-			...rawQuestions.filter(({ shown }) => shown),
-			...(showUnused ? rawQuestions.filter(({ shown }) => !shown) : [])
-		].map(parseComment)
-	);
-	let usedQuestionCount = $derived(rawQuestions.filter(({ shown }) => shown).length);
+	let questions = $derived.by(() => {
+		const questions: RecordQuestion[] = rawQuestions.filter(({ shown }) => shown);
+
+		games?.forEach((game, gi) => {
+			const start = questions.findIndex(({ id }) => game.firstQuestionShownID === id);
+			if (start !== -1) {
+				questions[start] = { ...questions[start], startOf: { game, gameIndex: gi } };
+
+				if (gi > 0) {
+					questions[start - 1] = {
+						...questions[start - 1],
+						endOf: { game: games![gi - 1], gameIndex: gi - 1 }
+					};
+				}
+			}
+		});
+
+		if (questions.length > 0) {
+			questions[questions.length - 1] = { ...questions[questions.length - 1], endOf: 'used' };
+		}
+
+		if (showUnused) {
+			const unused: RecordQuestion[] = rawQuestions.filter(({ shown }) => !shown);
+
+			if (unused.length > 0) {
+				unused[0] = { ...unused[0], startOf: 'unused' };
+				questions.push(...unused);
+			}
+		}
+
+		return questions.map(parseComment);
+	});
 
 	let totalRanks = $derived(
 		getRankingOf(attendants, (att) => [att.totalScore.maru, -att.totalScore.batsu])
@@ -64,6 +96,7 @@
 
 		const search = new URLSearchParams(location.search);
 		companionSessionID = search.get('session');
+		gameIDs = JSON.parse(search.get('gameIDs') ?? 'null') ?? undefined;
 		attendants = JSON.parse(search.get('attendants')!);
 		hideBatsu =
 			search.get('hideBatsu') === 'true' && attendants.every((att) => att.totalScore.batsu === 0);
@@ -80,6 +113,9 @@
 		if (questions.every(({ likedBy }) => !likedBy || likedBy.length === 0)) {
 			showLikesRanking = false;
 		}
+
+		const logs = Logger.load();
+		games = gameIDs?.map((id) => logs.find((log) => log.id === id)!);
 	});
 
 	async function fetchRemoteQuestions() {
@@ -135,6 +171,11 @@
 		// execCommand is deprecated but keeps the edit on the native undo stack
 		document.execCommand('createLink', false, url);
 	}
+
+	interface RecordQuestion extends APIQuestion {
+		startOf?: 'unused' | { game: LogEntry; gameIndex: number };
+		endOf?: 'used' | { game: LogEntry; gameIndex: number };
+	}
 </script>
 
 <svelte:head>
@@ -151,9 +192,13 @@
 	<table>
 		<tbody>
 			{#each questions as q, i (i)}
-				{#if i === usedQuestionCount}
-					<tr class="unused-separator">
+				{#if q.startOf === 'unused'}
+					<tr class="section-header always-break">
 						<td colspan="3">未使用問題</td>
+					</tr>
+				{:else if q.startOf}
+					<tr class="section-header">
+						<td colspan="3">{q.startOf.game.gameTitle || `ゲーム${q.startOf.gameIndex + 1}`}</td>
 					</tr>
 				{/if}
 
@@ -224,7 +269,66 @@
 					</tr>
 				{/if}
 
-				{#if i === usedQuestionCount - 1}
+				{#if q.endOf && games}
+					{@const gi = q.endOf === 'used' ? games.length - 1 : q.endOf.gameIndex}
+					{#if showPerGameRanking[gi]}
+						<tr class="tr-ranking">
+							<td colspan="3">
+								<div>
+									<h2>結果</h2>
+									<div class="ranking-table with-life">
+										{#if games[gi].mode === 'single'}
+											{#each games[gi].state as att, i (i)}
+												<div class="rank">
+													{#if i === 0 || games[gi].state.at(i - 1)?.rank !== att.rank}
+														{att.rank}位
+													{/if}
+												</div>
+												<div>{att.name || `プレイヤー${att.i + 1}`}</div>
+												<div>
+													{#if att.mode === 'marubatsu'}
+														{att.maruCount}〇{#if !hideBatsu}{att.batsuCount}×{/if}
+													{:else}
+														{att.score} pts
+													{/if}
+												</div>
+												<div>
+													{#if att.life === 'won'}
+														勝抜
+													{:else if att.life === 'lost'}
+														失格
+													{/if}
+												</div>
+											{/each}
+										{:else}
+											{#each games[gi].teams ?? [] as teamName, ti (ti)}
+												{@const { teamRank, teamScore, teamLife } = games[gi].state.find(
+													({ team }) => team === ti
+												)!}
+												<div class="rank">
+													{teamRank}位
+												</div>
+												<div>{teamName || `チーム${ti + 1}`}</div>
+												<div>
+													{teamScore} pts
+												</div>
+												<div>
+													{#if teamLife === 'won'}
+														勝利
+													{:else if teamLife === 'lost'}
+														敗北
+													{/if}
+												</div>
+											{/each}
+										{/if}
+									</div>
+								</div>
+							</td>
+						</tr>
+					{/if}
+				{/if}
+
+				{#if q.endOf === 'used'}
 					{#if showTotalRanking}
 						<tr class="tr-ranking">
 							<td colspan="3">
@@ -299,7 +403,7 @@
 	<label>
 		<input
 			type="checkbox"
-			disabled={usedQuestionCount >= rawQuestions.length}
+			disabled={rawQuestions.every((q) => q.shown)}
 			bind:checked={showUnused}
 		/>
 		未使用問題
@@ -318,9 +422,25 @@
 		<input type="checkbox" disabled={likesRanking.length === 0} bind:checked={showLikesRanking} />
 		いいねランキング
 	</label>
-	<div class="spacer"></div>
-	<button onclick={() => window.print()}>印刷・PDF</button>
-	<button onclick={saveCSVFile}>CSV出力</button>
+
+	{#if games}
+		<div class="subitems-wrapper">
+			ラウンド成績
+			<div>
+				{#each games as game, i (game.id ?? i)}
+					<label>
+						<input type="checkbox" bind:checked={showPerGameRanking[i]} />
+						{game.gameTitle || `ゲーム${i + 1}`}
+					</label>
+				{/each}
+			</div>
+		</div>
+	{/if}
+
+	<div class="footer">
+		<button onclick={() => window.print()}>印刷・PDF</button>
+		<button onclick={saveCSVFile}>CSV出力</button>
+	</div>
 </nav>
 
 <style>
@@ -391,11 +511,15 @@
 		page-break-inside: avoid;
 	}
 
-	tr.unused-separator {
-		page-break-before: always;
+	tr.section-header {
+		page-break-after: avoid;
 		font-family: serif;
 		font-size: 1.5em;
 		font-weight: bold;
+
+		&.always-break {
+			page-break-before: always;
+		}
 	}
 
 	tr.tr-ranking {
@@ -432,8 +556,12 @@
 
 	.ranking-table {
 		display: grid;
-		grid-template-columns: 3em 12em 5em;
+		grid-template-columns: 3em 12em 9em;
 		gap: 0 1em;
+
+		&.with-life {
+			grid-template-columns: 3em 12em 5em 3em;
+		}
 
 		.rank {
 			text-align: right;
@@ -506,20 +634,37 @@
 		bottom: 1em;
 		left: 50%;
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.5em;
 		width: calc(100% - 2em);
 		max-width: 1000px;
 		padding: 1em;
 		line-height: 1.2;
-		background: #2222;
-		box-shadow: 0 0 1em rgba(0, 0, 0, 0.4);
-		backdrop-filter: blur(0.5em);
+		background: #fff2;
+		box-shadow: 0 0 1em rgba(0, 0, 0, 0.3);
+		backdrop-filter: blur(1em);
 		transform: translateX(-50%);
 
 		label {
 			display: flex;
 			gap: 0.2em;
 			align-items: baseline;
+		}
+
+		.subitems-wrapper {
+			display: flex;
+			gap: 0.75em;
+
+			& > div {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5em;
+			}
+		}
+
+		.footer {
+			width: 100%;
+			text-align: right;
 		}
 	}
 

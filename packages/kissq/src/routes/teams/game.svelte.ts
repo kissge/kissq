@@ -18,6 +18,8 @@ import type { Team, TeamDetails } from '$lib/team';
 export class TeamGameClass extends GameClassBase {
 	battleMode = 'team' as const;
 
+	id = `${Date.now()}${Math.random()}`;
+
 	attendants = $state(BrandedArray<Attendant, AttendantID>([]));
 	teams = $state(BrandedArray<Team, TeamID>([]));
 	rules = $state([defaultTeamRule]);
@@ -33,6 +35,7 @@ export class TeamGameClass extends GameClassBase {
 	companionSessionID = $state<string | null>(
 		typeof location !== 'undefined' ? new URLSearchParams(location.search).get('session') : null
 	);
+	firstQuestionShownID = $state<number | null>(null);
 
 	// dummy
 	orderingMode = 'manual' as const;

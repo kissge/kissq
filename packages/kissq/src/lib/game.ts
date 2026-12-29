@@ -26,6 +26,8 @@ import type { WasedashikiClass } from './wasedashiki.svelte';
 export abstract class GameClassBase {
 	abstract readonly battleMode: 'single' | 'team';
 
+	abstract id: string;
+
 	abstract attendants: BrandedArray<Attendant, AttendantID>;
 	abstract teams: BrandedArray<Team, TeamID>;
 	abstract rules: Rule[];
@@ -50,6 +52,7 @@ export abstract class GameClassBase {
 	abstract addBulkAdjustmentTarget(attendantID: AttendantID): void;
 	abstract gameStartedAt: SvelteDate;
 	abstract companionSessionID: string | null;
+	abstract firstQuestionShownID: number | null;
 
 	abstract Logger: LoggerClass;
 	abstract onGroupUpgrade?: (
@@ -116,6 +119,8 @@ export abstract class GameClassBase {
 			this.attendants[ai].group = att.group;
 		});
 		this.totalQuestionCount += this.currentState.questionCount - 1;
+		this.id = `${Date.now()}${Math.random()}`;
+		this.firstQuestionShownID = null;
 
 		if (this.battleMode === 'team') {
 			this.currentState.teams.forEach(({ teamLife }, ti) => {
@@ -305,6 +310,7 @@ export abstract class GameClassBase {
 
 class _GameClassSerialized {
 	battleMode: 'single' | 'team' = 'single';
+	id: string = '';
 	attendants = BrandedArray<Attendant, AttendantID>([]);
 	teams = BrandedArray<Team, TeamID>([]);
 	rules: RulePOJO[] = []; // <------------ !!!!!
@@ -329,6 +335,7 @@ class _GameClassSerialized {
 	// bulkAdjustmentTarget (ephemeral)
 	gameStartedAt: string = ''; // <------------ !!!!!
 	companionSessionID: string | null = null;
+	firstQuestionShownID: number | null = null;
 
 	serializedAt: Date = new Date();
 }

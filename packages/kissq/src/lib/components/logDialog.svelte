@@ -51,7 +51,7 @@
 	<div class="table-wrapper">
 		<table>
 			<tbody>
-				{#each sortedLogs as log, i (i)}
+				{#each sortedLogs as log (log.id ?? log.startAt)}
 					{@const showGroup = log.state.some((att) => att.group !== log.state[0].group)}
 					{@const teams =
 						log.mode === 'team'

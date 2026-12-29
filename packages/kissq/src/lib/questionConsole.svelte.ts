@@ -52,6 +52,7 @@ export class QuestionConsoleClass {
 
 			case 'updateQuestion':
 				this.currentQuestion = message;
+				this.Game.firstQuestionShownID ??= message.id;
 				break;
 
 			case 'clickMaru':
