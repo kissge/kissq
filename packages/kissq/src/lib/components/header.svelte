@@ -3,7 +3,6 @@
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 
-	import HelpDialog from '$lib/components/helpDialog.svelte';
 	import { getGameContext } from '$lib/gameContext';
 	import { getLayoutContext } from '$lib/layout.svelte';
 	import { getQuestionConsoleContext } from '$lib/questionConsole.svelte';
@@ -34,7 +33,6 @@
 
 	let showPopover = $state(false);
 
-	let helpDialog: ReturnType<typeof HelpDialog>;
 	let ruleDetailsDialog: ReturnType<typeof RuleDetailsDialog>;
 
 	let hideQuestionCount = $derived(
@@ -149,19 +147,16 @@
 				団体戦 <small>β</small> ▾
 			</a>
 		{/if}
-		<button
+		<a
 			id="help-btn"
-			onclick={() => helpDialog.open()}
+			href="https://github.com/kissge/kissq/wiki"
+			target="help"
 			{@attach tooltip(
-				`はじめにお読みください！！！！！！！！！！！！
-        ！！！！！！！！！！！！！！！！！！！！！！！
-        ！！！！！！！！！！！！！！！！！！！！！！！
-        ！！！！！！！！！！！！！！！！！！！！！！！
-        ！！！！！！！！！！！！！！！！！！！！！！！`
+				'はじめにお読みくださいってずっと書いてあるんです！！！！！！！！！！！！！！！！！！！！'
 			)}
 		>
 			？
-		</button>
+		</a>
 	</h1>
 	<div class="spacer"></div>
 	<div class="rule-wrapper">
@@ -205,7 +200,6 @@
 
 <CounterPopover show={showPopover} />
 
-<HelpDialog bind:this={helpDialog} />
 <RuleDetailsDialog bind:this={ruleDetailsDialog} />
 
 <style>
@@ -268,6 +262,32 @@
 		a:not(:focus, :hover) {
 			color: inherit;
 			text-decoration: none;
+		}
+
+		#help-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 1.2em;
+			height: 1.2em;
+			font-size: 0.8em;
+			color: #fff;
+			background: #333;
+			border-radius: 1em;
+
+			&:hover {
+				text-decoration: none;
+				animation: spin 0.5s linear infinite;
+			}
+		}
+	}
+
+	@keyframes spin {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
 		}
 	}
 
