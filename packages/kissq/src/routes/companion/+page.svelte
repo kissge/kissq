@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 
 	import { getAPIClient, type APIClient } from '$lib/api';
+	import XPost from '$lib/components/xPost.svelte';
 	import { parseComment, type CompanionParsedQuestion } from '$lib/question';
 	import { THROUGH } from '$lib/types';
 	import { splitQuestionToWords } from '$lib/utils';
@@ -156,6 +157,8 @@
 								allowfullscreen
 							>
 							</iframe>
+						{:else if question.media.type === 'x'}
+							<XPost url={question.media.url} />
 						{/if}
 					{/if}
 				</div>

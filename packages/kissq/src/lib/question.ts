@@ -35,7 +35,9 @@ export function parseComment<Q extends { comment: string }>(
 
 		const [type, locator] = /(.+?):(.+)/.exec(footer)!.slice(1) as [Media['type'], string];
 
-		return type === 'img' ? { type, url: locator } : { type, videoID: parseYouTubeURL(locator) };
+		return type === 'img' || type === 'x'
+			? { type, url: locator }
+			: { type, videoID: parseYouTubeURL(locator) };
 	})();
 
 	return { ...q, comment: comment.trim(), media };
@@ -48,14 +50,9 @@ function parseYouTubeURL(url: string): string {
 }
 
 export type Media =
-	| {
-			type: 'img';
-			url: string;
-	  }
-	| {
-			type: 'youtube';
-			videoID: string;
-	  };
+	| { type: 'img'; url: string }
+	| { type: 'youtube'; videoID: string }
+	| { type: 'x'; url: string };
 export type APIQuestion = InferResponseType<
 	APIClient['api']['questions'][':session_id']['$get'],
 	200

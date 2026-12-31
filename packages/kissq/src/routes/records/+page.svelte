@@ -224,20 +224,22 @@
 						{/if}
 					</td>
 				</tr>
-				{#if q.comment}
+				{#if q.comment || q.media}
 					<tr>
 						<td colspan="2" class="comment">
-							<p>
-								{#each q.comment.split(/(https?:\/\/[^\s)）]+)/) as part, i}
-									{#if i % 2 === 1}
-										<a href={part} target="_blank" rel="noopener noreferrer">
+							{#if q.comment}
+								<p>
+									{#each q.comment.split(/(https?:\/\/[^\s)）]+)/) as part, i}
+										{#if i % 2 === 1}
+											<a href={part} target="_blank" rel="noopener noreferrer">
+												{part}
+											</a>
+										{:else}
 											{part}
-										</a>
-									{:else}
-										{part}
-									{/if}
-								{/each}
-							</p>
+										{/if}
+									{/each}
+								</p>
+							{/if}
 
 							{#if q.media}
 								<p>
@@ -246,6 +248,10 @@
 									{:else if q.media.type === 'youtube'}
 										<a href="https://youtu.be/{q.media.videoID}">
 											youtu.be/{q.media.videoID}
+										</a>
+									{:else if q.media.type === 'x'}
+										<a href={q.media.url}>
+											{q.media.url.replace(/^https:\/\//, '')}
 										</a>
 									{/if}
 								</p>
@@ -607,6 +613,11 @@
 			font-family: monospace;
 			letter-spacing: 0.05em;
 			text-underline-offset: 0.3em;
+		}
+
+		a,
+		a:visited {
+			color: blue;
 		}
 
 		.likes {

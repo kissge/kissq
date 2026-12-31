@@ -8,6 +8,14 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+
+	interface Window {
+		twttr?: {
+			widgets?: {
+				load: (element?: HTMLElement) => Promise<void>;
+			};
+		};
+	}
 }
 
 export {};
