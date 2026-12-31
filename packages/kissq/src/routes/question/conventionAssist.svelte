@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isUnlocked } from 'kissunlocklib';
 	import { onMount, untrack } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import Toastify from 'toastify-js';
@@ -297,6 +298,11 @@
 	}
 
 	async function linkSpreadsheet() {
+		if (!(await isUnlocked())) {
+			Toastify({ text: '機能アンロックが必要です。', close: true }).showToast();
+			return;
+		}
+
 		try {
 			const picked = await pickSpreadsheet();
 
@@ -938,9 +944,11 @@
 					{:else}
 						<button
 							onclick={linkSpreadsheet}
-							{@attach tooltip('プレイヤーリストを取り込んだり、結果を自動で書き出したりできます')}
+							{@attach tooltip(
+								'プレイヤーリストを取り込んだり、結果を自動で書き出したりできます（※ 機能アンロックが必要です）'
+							)}
 						>
-							Google Sheets連携
+							Google Sheets連携🔒
 						</button>
 					{/if}
 				{/if}
