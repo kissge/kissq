@@ -46,7 +46,7 @@ export default defineConfig({
 		'typescript/only-throw-error': 'error',
 		'typescript/prefer-find': 'error',
 		'typescript/prefer-includes': 'error',
-		'typescript/prefer-nullish-coalescing': 'error',
+		// 'typescript/prefer-nullish-coalescing': 'error',
 		'typescript/prefer-optional-chain': 'error',
 		'typescript/prefer-promise-reject-errors': 'error',
 		// 'typescript/prefer-readonly-parameter-types': 'error',

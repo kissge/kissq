@@ -84,7 +84,9 @@ function buildResultCells(
 
 	if (!att) {
 		// 不参加
-		return ABSENT_RESULT_CELLS;
+		const cells = [...ABSENT_RESULT_CELLS];
+		cells[5] = bonus.at(fai) || '';
+		return cells;
 	}
 
 	let life: string = att.life;

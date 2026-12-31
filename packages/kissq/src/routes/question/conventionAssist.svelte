@@ -904,17 +904,15 @@
 					}}
 				>
 					<option>ボーナス点付与</option>
-					{#if gameInProgress}
-						{#each [1, 2, 3] as num}
-							<optgroup label={`+${num}点`}>
-								{#each gameInProgress.attendantIDs as fai (fai)}
-									<option value={fai}>
-										{fullAttendants[fai].name || `プレイヤー${fai + 1}`}
-									</option>
-								{/each}
-							</optgroup>
-						{/each}
-					{/if}
+					{#each [1, 2, 3] as num}
+						<optgroup label={`+${num}点`}>
+							{#each fullAttendants as { name }, fai (fai)}
+								<option value={fai}>
+									{name || `プレイヤー${fai + 1}`}
+								</option>
+							{/each}
+						</optgroup>
+					{/each}
 				</select>
 
 				{#if show === 'full'}

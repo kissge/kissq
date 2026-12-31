@@ -573,8 +573,7 @@ export function getDisplayText(
 			: null;
 	const name =
 		attendantID != null
-			? // oxlint-disable-next-line typescript/prefer-nullish-coalescing
-				state?.attendants[attendantID]?.name || `プレイヤー${attendantID + 1}`
+			? state?.attendants[attendantID]?.name || `プレイヤー${attendantID + 1}`
 			: null;
 
 	switch (entry.type) {
