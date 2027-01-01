@@ -34,22 +34,32 @@
 	let questions = $derived.by(() => {
 		const questions: RecordQuestion[] = rawQuestions.filter(({ shown }) => shown);
 
-		games?.forEach((game, gi) => {
-			const start = questions.findIndex(({ id }) => game.firstQuestionShownID === id);
-			if (start !== -1) {
-				questions[start] = { ...questions[start], startOf: { game, gameIndex: gi } };
+		if (games && games.length > 0) {
+			games.forEach((game, gi) => {
+				const start = questions.findIndex(({ id }) => game.firstQuestionShownID === id);
+				if (start !== -1) {
+					questions[start] = { ...questions[start], startOf: { game, gameIndex: gi } };
 
-				if (gi > 0) {
-					questions[start - 1] = {
-						...questions[start - 1],
-						endOf: { game: games![gi - 1], gameIndex: gi - 1 }
-					};
+					if (gi > 0) {
+						questions[start - 1] = {
+							...questions[start - 1],
+							endOfGame: { game: games![gi - 1], gameIndex: gi - 1 }
+						};
+					}
 				}
-			}
-		});
+			});
+
+			questions[questions.length - 1] = {
+				...questions[questions.length - 1],
+				endOfGame: {
+					game: games[games.length - 1],
+					gameIndex: games.length - 1
+				}
+			};
+		}
 
 		if (questions.length > 0) {
-			questions[questions.length - 1] = { ...questions[questions.length - 1], endOf: 'used' };
+			questions[questions.length - 1] = { ...questions[questions.length - 1], endOfUsed: true };
 		}
 
 		if (showUnused) {
@@ -174,7 +184,11 @@
 
 	interface RecordQuestion extends APIQuestion {
 		startOf?: 'unused' | { game: LogEntry; gameIndex: number };
-		endOf?: 'used' | { game: LogEntry; gameIndex: number };
+		endOfUsed?: true;
+		endOfGame?: {
+			game: LogEntry;
+			gameIndex: number;
+		};
 	}
 </script>
 
@@ -275,18 +289,17 @@
 					</tr>
 				{/if}
 
-				{#if q.endOf && games}
-					{@const gi = q.endOf === 'used' ? games.length - 1 : q.endOf.gameIndex}
-					{#if showPerGameRanking[gi]}
+				{#if q.endOfGame}
+					{#if showPerGameRanking[q.endOfGame.gameIndex]}
 						<tr class="tr-ranking">
 							<td colspan="3">
 								<div>
 									<h2>結果</h2>
 									<div class="ranking-table with-life">
-										{#if games[gi].mode === 'single'}
-											{#each games[gi].state as att, i (i)}
+										{#if q.endOfGame.game.mode === 'single'}
+											{#each q.endOfGame.game.state as att, i (i)}
 												<div class="rank">
-													{#if i === 0 || games[gi].state.at(i - 1)?.rank !== att.rank}
+													{#if i === 0 || q.endOfGame.game.state.at(i - 1)?.rank !== att.rank}
 														{att.rank}位
 													{/if}
 												</div>
@@ -307,8 +320,8 @@
 												</div>
 											{/each}
 										{:else}
-											{#each games[gi].teams ?? [] as teamName, ti (ti)}
-												{@const { teamRank, teamScore, teamLife } = games[gi].state.find(
+											{#each q.endOfGame.game.teams ?? [] as teamName, ti (ti)}
+												{@const { teamRank, teamScore, teamLife } = q.endOfGame.game.state.find(
 													({ team }) => team === ti
 												)!}
 												<div class="rank">
@@ -334,7 +347,7 @@
 					{/if}
 				{/if}
 
-				{#if q.endOf === 'used'}
+				{#if q.endOfUsed}
 					{#if showTotalRanking}
 						<tr class="tr-ranking">
 							<td colspan="3">
