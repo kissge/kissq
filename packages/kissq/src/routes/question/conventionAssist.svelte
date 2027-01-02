@@ -598,6 +598,19 @@
 								bind:value={attendant.name}
 								type="text"
 								placeholder="プレイヤー{ai + 1}"
+								ondblclick={() => {
+									const value = prompt(
+										'プレイヤーのニックネームを入力してください',
+										attendant.nickname
+									);
+									if (value === null) {
+										return;
+									} else if (!value) {
+										attendant.nickname = undefined;
+									} else {
+										attendant.nickname = value;
+									}
+								}}
 								onchange={() => {
 									if (gameInProgress) {
 										const cai = gameInProgress.attendantIDs.indexOf(FullAttendantID(ai));
@@ -642,6 +655,7 @@
 									}
 								}}
 							/>
+							<div class="nickname">{attendant.nickname}</div>
 						</div>
 					{/each}
 					<div class="header-left filler"></div>
@@ -1114,6 +1128,12 @@
 
 		input[type='text'] {
 			text-align: right !important;
+		}
+
+		.nickname {
+			position: absolute;
+			bottom: -0.125em;
+			font-size: 0.8em;
 		}
 	}
 
